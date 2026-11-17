@@ -1,7 +1,8 @@
 """Workout Engine API"""
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Optional
+
 from app.services.workout_engine import workout_engine_service
 
 router = APIRouter()
@@ -14,7 +15,7 @@ class SetLogRequest(BaseModel):
     session_id: str; exercise_name: str; set_num: int; reps: int; weight: float = 0; rpe: int = 5
 
 @router.get("/exercises")
-async def get_exercises(muscle_group: Optional[str] = None, difficulty: Optional[str] = None, equipment: Optional[str] = None, page: int = 1):
+async def get_exercises(muscle_group: str | None = None, difficulty: str | None = None, equipment: str | None = None, page: int = 1):
     return workout_engine_service.get_exercises(muscle_group, difficulty, equipment, page)
 
 @router.get("/exercises/{exercise_id}")

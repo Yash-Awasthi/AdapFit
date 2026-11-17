@@ -1,7 +1,6 @@
-import React from 'react';
+
 import { View, Text, StyleSheet } from 'react-native';
 import { useTheme, CARD_SHADOW } from '../services/theme';
-import { colors, spacing, radius } from '../theme';
 
 interface Props {
   label: string;

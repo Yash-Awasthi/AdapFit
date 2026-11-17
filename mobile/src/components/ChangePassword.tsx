@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '../services/theme';
 import { authedFetch, setTokens } from '../services/authToken';

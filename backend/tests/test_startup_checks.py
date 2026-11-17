@@ -11,7 +11,7 @@ Verifies:
 """
 import os
 import sys
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 
 def _reload_settings(**env_overrides):

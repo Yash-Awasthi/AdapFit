@@ -1,9 +1,10 @@
 """Nutrition tracking: calorie and macro logging, daily summaries."""
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime
+
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
-from typing import List, Optional
+
 from app.core.durable import durable_dict
 
 router = APIRouter()
@@ -16,7 +17,7 @@ class MealLog(BaseModel):
     carbs_g: float = Field(ge=0, default=0, examples=[40])
     fat_g: float = Field(ge=0, default=0, examples=[12])
     meal_type: str = Field(default="snack", examples=["breakfast", "lunch", "dinner", "snack"])
-    notes: Optional[str] = Field(None, max_length=200)
+    notes: str | None = Field(None, max_length=200)
 
 
 class MealResponse(BaseModel):
@@ -27,9 +28,9 @@ class MealResponse(BaseModel):
     carbs_g: float
     fat_g: float
     meal_type: str
-    notes: Optional[str] = None
+    notes: str | None = None
     logged_at: str
-    energy_check: Optional[str] = None
+    energy_check: str | None = None
 
 
 class DailySummary(BaseModel):
@@ -39,10 +40,10 @@ class DailySummary(BaseModel):
     total_carbs: float
     total_fat: float
     meal_count: int
-    calorie_target: Optional[int] = None
-    protein_target: Optional[float] = None
-    remaining_calories: Optional[int] = None
-    remaining_protein: Optional[float] = None
+    calorie_target: int | None = None
+    protein_target: float | None = None
+    remaining_calories: int | None = None
+    remaining_protein: float | None = None
 
 
 # --- In-memory storage ---
@@ -52,9 +53,9 @@ meal_logs = durable_dict("app.api.v1.endpoints.nutrition.meal_logs")  # user_id 
 @router.get("/daily", response_model=DailySummary)
 async def get_daily_summary(
     user_id: str = Query("default"),
-    date: Optional[str] = Query(None),
-    calorie_target: Optional[int] = Query(None, ge=500, le=10000),
-    protein_target: Optional[float] = Query(None, ge=20, le=500),
+    date: str | None = Query(None),
+    calorie_target: int | None = Query(None, ge=500, le=10000),
+    protein_target: float | None = Query(None, ge=20, le=500),
 ):
     """Daily totals against the user's own targets, or none when the profile cannot produce them."""
     if calorie_target is None or protein_target is None:
@@ -62,7 +63,7 @@ async def get_daily_summary(
         if targets.get("status") == "ok":
             calorie_target = calorie_target or targets["calories"]
             protein_target = protein_target or targets["protein_g"]
-    target_date = date or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    target_date = date or datetime.now(UTC).strftime("%Y-%m-%d")
     user_meals = [
         m for m in meal_logs.get(user_id, [])
         if m["logged_at"].startswith(target_date)
@@ -86,13 +87,13 @@ async def get_daily_summary(
     )
 
 
-@router.get("/meals", response_model=List[MealResponse])
+@router.get("/meals", response_model=list[MealResponse])
 async def list_meals(
     user_id: str = Query("default"),
-    date: Optional[str] = Query(None),
+    date: str | None = Query(None),
 ):
     """List meals for a date (default: today)."""
-    target_date = date or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    target_date = date or datetime.now(UTC).strftime("%Y-%m-%d")
     user_meals = [
         m for m in meal_logs.get(user_id, [])
         if m["logged_at"].startswith(target_date)
@@ -107,7 +108,7 @@ async def log_meal(meal: MealLog, user_id: str = Query("default")):
     entry = {
         "id": mid,
         **meal.model_dump(),
-        "logged_at": datetime.now(timezone.utc).isoformat(),
+        "logged_at": datetime.now(UTC).isoformat(),
     }
     meal_logs.setdefault(user_id, []).append(entry)
     from_macros = 4 * meal.protein_g + 4 * meal.carbs_g + 9 * meal.fat_g

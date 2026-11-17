@@ -3,8 +3,10 @@ AdapFit Natural Language Workout Logger
 Parses free-text workout descriptions into structured data.
 "I did 3x10 bench at 80kg RPE 8" → structured workout log.
 """
+import contextlib
 import re
-from typing import Dict, List, Any, Optional, Tuple
+from typing import Any
+
 from app.services.intent_classifier import entity_extractor
 
 
@@ -93,7 +95,7 @@ class NLWorkoutLogger:
     CONNECTORS = {"then", "and", "did", "also", "i", "plus", "after", "next"}
     RPE_EMBED = re.compile(r'(?:rpe|rpe\s*[:=]?)\s*(\d+(?:\.\d+)?)', re.IGNORECASE)
 
-    def parse(self, text: str, timestamp: Optional[str] = None) -> Dict[str, Any]:
+    def parse(self, text: str, timestamp: str | None = None) -> dict[str, Any]:
         """
         Parse a natural language workout description into structured data.
         Returns a workout log entry with exercises, cardio, and metadata.
@@ -122,7 +124,7 @@ class NLWorkoutLogger:
 
         return log_entry
 
-    def _extract_exercises_structured(self, text: str) -> List[Dict[str, Any]]:
+    def _extract_exercises_structured(self, text: str) -> list[dict[str, Any]]:
         """Extract exercise entries with sets, reps, weight."""
         exercises = []
         seen = set()
@@ -223,8 +225,8 @@ class NLWorkoutLogger:
 
     def _build_entry(
         self, name: str, exercise_id: str, sets: int, reps: int,
-        weight_str: Optional[str], text: str
-    ) -> Dict[str, Any]:
+        weight_str: str | None, text: str
+    ) -> dict[str, Any]:
         """Build a single exercise log entry."""
         words = name.split()
         while len(words) > 1 and words[0].lower() in self.CONNECTORS:
@@ -232,10 +234,8 @@ class NLWorkoutLogger:
         name = " ".join(words)
         weight_kg = 0.0
         if weight_str:
-            try:
+            with contextlib.suppress(ValueError):
                 weight_kg = float(weight_str)
-            except ValueError:
-                pass
 
         # Also check for weight in text near the exercise name
         if weight_kg == 0:
@@ -263,7 +263,7 @@ class NLWorkoutLogger:
             "volume_kg": round(sets * reps * weight_kg, 1),
         }
 
-    def _extract_cardio(self, text: str) -> List[Dict[str, Any]]:
+    def _extract_cardio(self, text: str) -> list[dict[str, Any]]:
         """Extract cardio entries."""
         entries = []
 
@@ -304,7 +304,7 @@ class NLWorkoutLogger:
 
         return entries
 
-    def _extract_total_duration(self, text: str, entities: dict) -> Optional[int]:
+    def _extract_total_duration(self, text: str, entities: dict) -> int | None:
         """Extract total workout duration."""
         durations = entities.get("duration", [])
         if durations:
@@ -312,7 +312,7 @@ class NLWorkoutLogger:
             return max(d["value"] for d in durations if d["unit"] == "minutes")
         return None
 
-    def _resolve_exercise_id(self, name: str) -> Optional[str]:
+    def _resolve_exercise_id(self, name: str) -> str | None:
         """Resolve exercise name to ID via aliases."""
         from app.services.intent_classifier import entity_extractor as _ee
         aliases = _ee.EXERCISE_ALIASES

@@ -10,7 +10,7 @@
  * unless it was entered: an invented blood type on an emergency card is the
  * worst possible placeholder.
  */
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, Alert, Linking, TextInput, Modal,
 } from 'react-native';
@@ -341,7 +341,7 @@ export default function EmergencyScreen() {
                 <Text style={styles.medicalLabel}>{group.label}</Text>
                 {group.items?.length ? (
                   <View style={styles.tagRow}>
-                    {group.items.map((item, i) => (
+                    {group.items.map((item, _i) => (
                       <View key={item} style={[styles.medicalTag, { backgroundColor: group.color + '15' }]}>
                         <Text style={[styles.medicalTagText, { color: group.color }]}>{item}</Text>
                       </View>

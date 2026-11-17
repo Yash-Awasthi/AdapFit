@@ -9,10 +9,10 @@
  * flat at zero, which reads as "you did nothing" rather than "nothing was
  * recorded".
  */
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing, radius } from '../../src/theme';
+import { colors, spacing, } from '../../src/theme';
 import { ScreenWrapper } from '../../src/components/ScreenWrapper';
 import { GlassCard, SectionHeaderPremium } from '../../src/components/PremiumComponents';
 import { MetricCardWithChart, InteractiveBarChart, InteractiveRingChart } from '../../src/components/InteractiveCharts';

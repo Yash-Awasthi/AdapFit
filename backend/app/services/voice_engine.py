@@ -8,12 +8,11 @@ All model loads are lazy so the API boots instantly.
 """
 from __future__ import annotations
 
-import asyncio
 import base64
+import contextlib
 import io
 import os
 import tempfile
-from typing import Optional
 
 # --- STT: faster-whisper (lazy) ---
 _whisper_model = None
@@ -35,7 +34,7 @@ def _get_whisper_model():
     return _whisper_model
 
 
-def transcribe_audio_file(path: str, language: Optional[str] = None) -> dict:
+def transcribe_audio_file(path: str, language: str | None = None) -> dict:
     """Transcribe an audio file (wav/mp3/m4a/ogg) to text."""
     model = _get_whisper_model()
     if model is None:
@@ -73,10 +72,8 @@ def transcribe_audio_bytes(data: bytes, filename: str = "audio.wav") -> dict:
     try:
         return transcribe_audio_file(tmp)
     finally:
-        try:
+        with contextlib.suppress(Exception):
             os.unlink(tmp)
-        except Exception:
-            pass
 
 
 # --- TTS: edge-tts (lazy) ---

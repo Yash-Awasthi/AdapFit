@@ -10,8 +10,13 @@ from app.core.storage import storage
 from app.main import app
 from app.models.schemas import ReadinessState, SubjectiveCheckin, WearableBiometrics
 from app.services import personal_baseline
-from app.services.adaptive_workouts import Exercise, UserFitnessProfile, WorkoutPerformance, \
-    select_adaptive_workout, suggest_progression
+from app.services.adaptive_workouts import (
+    Exercise,
+    UserFitnessProfile,
+    WorkoutPerformance,
+    select_adaptive_workout,
+    suggest_progression,
+)
 from app.services.daily_decision import Decision, decide, signals_from_logs
 from app.services.exercise_service import exercise_service
 from app.services.recovery_engine import RecoveryEngine

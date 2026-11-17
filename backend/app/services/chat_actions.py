@@ -5,7 +5,7 @@ Shared by chat.py and ws_chat.py so both the REST and WebSocket chat paths can a
 """
 import re
 from datetime import date
-from typing import Optional, Dict, Any
+from typing import Any
 
 WORKOUT_ACTION_RE = re.compile(
     r"\b(create|generate|build|make|give me|plan out)\b.{0,20}\b(workout|routine|program|training session)\b",
@@ -39,7 +39,7 @@ async def _latest_weight_kg(user_id: str) -> float:
     return 75.0
 
 
-async def _create_workout(user_id: str) -> Dict[str, Any]:
+async def _create_workout(user_id: str) -> dict[str, Any]:
     from app.api.v1.endpoints.workouts import create_workout
     from app.models.schemas import WorkoutGenerateRequest
 
@@ -53,9 +53,9 @@ async def _create_workout(user_id: str) -> Dict[str, Any]:
     return {"type": "workout_created", "reply": reply, "data": {"workout_id": resp.workout_id, "title": resp.title}}
 
 
-async def _create_diet_plan(user_id: str) -> Dict[str, Any]:
-    from app.services.meal_planner import meal_planner
+async def _create_diet_plan(user_id: str) -> dict[str, Any]:
     from app.core.storage import storage
+    from app.services.meal_planner import meal_planner
 
     user = await storage.get_user(user_id)
     goal = _normalize_goal(user.get("primary_goal", "general_fitness")) if user else "general_fitness"
@@ -76,7 +76,7 @@ async def _create_diet_plan(user_id: str) -> Dict[str, Any]:
     return {"type": "diet_plan_created", "reply": reply, "data": plan}
 
 
-async def maybe_execute_action(message: str, user_id: str) -> Optional[Dict[str, Any]]:
+async def maybe_execute_action(message: str, user_id: str) -> dict[str, Any] | None:
     """Detect and run an actionable request (create workout / diet plan). Returns None if the message isn't one."""
     try:
         if WORKOUT_ACTION_RE.search(message):

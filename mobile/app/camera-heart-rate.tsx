@@ -8,9 +8,9 @@
  * POST /api/v1/rppg/estimate-hr-chrom. The final BPM and confidence shown
  * on completion come from that response, not from on-device peak-picking.
  */
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import {
-  View, Text, StyleSheet, TouchableOpacity, Animated, Dimensions,
+  View, Text, StyleSheet, TouchableOpacity, Animated, 
   StatusBar, Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -20,11 +20,10 @@ import {
   Camera, useCameraDevice, useCameraPermission, useFrameOutput,
 } from 'react-native-vision-camera';
 import { scheduleOnRN } from 'react-native-worklets';
-import { colors, typography, spacing } from '../src/theme';
+import { colors, typography, } from '../src/theme';
 import { api } from '../src/services/api';
 import { postJson } from '../src/services/http';
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 // rPPG Signal Processing Constants
 const SAMPLE_RATE = 30; // FPS
@@ -55,7 +54,7 @@ export default function CameraHeartRateScreen() {
   const [signalQuality, setSignalQuality] = useState<'poor' | 'fair' | 'good'>('poor');
 
   const pulseAnim = useRef(new Animated.Value(1)).current;
-  const progressAnim = useRef(new Animated.Value(0)).current;
+  const _progressAnim = useRef(new Animated.Value(0)).current;
   const greenChannelAvg = useRef<number[]>([]);
   const roiPixels = useRef<number[][]>([]);
   const startTimeRef = useRef<number>(0);
@@ -71,7 +70,7 @@ export default function CameraHeartRateScreen() {
     const mean = samples.reduce((a, b) => a + b, 0) / samples.length;
     const threshold = mean * 1.05;
 
-    let peaks: number[] = [];
+    const peaks: number[] = [];
     let lastPeakIdx = -10;
 
     for (let i = 1; i < samples.length - 1; i++) {
@@ -259,7 +258,7 @@ export default function CameraHeartRateScreen() {
 
   const confidenceLabel = confidence >= 0.7 ? 'High' : confidence >= 0.4 ? 'Medium' : 'Low';
   const confidenceColor = confidence >= 0.7 ? colors.health.success : confidence >= 0.4 ? '#F59E0B' : '#EF4444';
-  const stateColor = state === 'measuring' ? colors.health.heart : state === 'complete' ? colors.health.success : colors.primary;
+  const _stateColor = state === 'measuring' ? colors.health.heart : state === 'complete' ? colors.health.success : colors.primary;
 
   return (
     <View style={styles.container}>
@@ -449,7 +448,7 @@ export default function CameraHeartRateScreen() {
           <Text style={[typography.label.md, { color: colors.text.muted, marginBottom: 8 }]}>
             Recent Measurements
           </Text>
-          {readings.slice(0, 5).map((r, i) => (
+          {readings.slice(0, 5).map((r, _i) => (
             <View key={r.timestamp} style={styles.readingRow}>
               <Ionicons name="heart" size={16} color={colors.health.heart} />
               <Text style={[typography.body.md, { color: colors.text.primary, flex: 1 }]}>

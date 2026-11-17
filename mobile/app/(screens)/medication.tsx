@@ -5,7 +5,7 @@
  * adherence figure above the list is computed server-side from the same logs,
  * so an optimistic tick would disagree with the score next to it.
  */
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet,
   ActivityIndicator, RefreshControl, Alert, Modal, TextInput, AppState, Linking, Platform,
@@ -359,7 +359,7 @@ export default function MedicationScreen() {
           </TouchableOpacity>
           {interactions !== null && (interactions.length === 0 ? (
             <Text style={styles.emptyBody}>No known interactions between these medicines in our database. Your pharmacist can double-check.</Text>
-          ) : interactions.map((it, i) => (
+          ) : interactions.map((it, _i) => (
             <View key={`${it.drug_1}-${it.drug_2}`} style={{ marginTop: 10 }}>
               <Text style={[styles.medName, { color: it.severity === 'major' || it.severity === 'contraindicated' ? '#EF4444' : '#F59E0B' }]}>
                 {it.drug_1} + {it.drug_2} ({it.severity})

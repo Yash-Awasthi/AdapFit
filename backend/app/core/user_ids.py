@@ -8,7 +8,6 @@ lost write rather than an error, so the mapping happens once here instead of at
 each call site.
 """
 import uuid
-from typing import Optional
 
 # Derived rather than random so the same identity is produced on every machine
 # and across restarts without needing to be stored anywhere.
@@ -17,7 +16,7 @@ DEV_USER_UUID = str(uuid.uuid5(uuid.NAMESPACE_DNS, "adapfit.dev.default"))
 _ALIASES = {"default", "dev", "demo", "me", ""}
 
 
-def normalize_user_id(user_id: Optional[str]) -> str:
+def normalize_user_id(user_id: str | None) -> str:
     """
     Return a value usable as a `uuid` column.
 

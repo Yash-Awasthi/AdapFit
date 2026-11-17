@@ -9,9 +9,9 @@ Based on 2025 peer support research:
 - Progress sharing and encouragement
 """
 
-import time
 import random
-from typing import Dict, List, Any
+import time
+from typing import Any
 
 from app.services.safety_policy import CRISIS_LINES
 
@@ -20,12 +20,12 @@ class PeerSupportService:
     """Peer support matching and accountability partnerships."""
 
     def __init__(self):
-        self.profiles: Dict[str, Dict] = {}
-        self.matches: Dict[str, List] = {}
-        self.circles: Dict[str, Dict] = {}
-        self.check_ins: Dict[str, List] = {}
+        self.profiles: dict[str, dict] = {}
+        self.matches: dict[str, list] = {}
+        self.circles: dict[str, dict] = {}
+        self.check_ins: dict[str, list] = {}
 
-    def create_profile(self, user_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    def create_profile(self, user_id: str, data: dict[str, Any]) -> dict[str, Any]:
         """Create peer support profile."""
         self.profiles[user_id] = {
             "user_id": user_id,
@@ -39,7 +39,7 @@ class PeerSupportService:
         }
         return self.profiles[user_id]
 
-    def find_peer(self, user_id: str) -> Dict[str, Any]:
+    def find_peer(self, user_id: str) -> dict[str, Any]:
         """Find a compatible peer match using AI matching."""
         profile = self.profiles.get(user_id, {})
         goals = set(profile.get("goals", []))
@@ -62,7 +62,7 @@ class PeerSupportService:
 
         return {"match_found": best_match is not None, "match": best_match, "message": f"Found a match: {best_match['anonymous_name']}" if best_match else "No matches available right now — we'll notify you when someone compatible joins"}
 
-    def check_in(self, user_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    def check_in(self, user_id: str, data: dict[str, Any]) -> dict[str, Any]:
         """Daily check-in with peer."""
         if user_id not in self.check_ins:
             self.check_ins[user_id] = []
@@ -88,7 +88,7 @@ class PeerSupportService:
             "partner_notified": True,
         }
 
-    def create_circle(self, creator_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    def create_circle(self, creator_id: str, data: dict[str, Any]) -> dict[str, Any]:
         """Create a support circle."""
         circle_id = f"circle_{int(time.time())}"
         self.circles[circle_id] = {
@@ -103,7 +103,7 @@ class PeerSupportService:
         }
         return self.circles[circle_id]
 
-    def join_circle(self, user_id: str, circle_id: str) -> Dict[str, Any]:
+    def join_circle(self, user_id: str, circle_id: str) -> dict[str, Any]:
         """Join a support circle."""
         circle = self.circles.get(circle_id)
         if not circle:
@@ -113,7 +113,7 @@ class PeerSupportService:
         circle["members"].append(user_id)
         return {"joined": True, "circle_name": circle["name"], "members": len(circle["members"])}
 
-    def escalate_crisis(self, user_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    def escalate_crisis(self, user_id: str, data: dict[str, Any]) -> dict[str, Any]:
         """Escalate to professional help when crisis detected."""
         return {
             "escalated": True,
@@ -123,7 +123,7 @@ class PeerSupportService:
             "message": "You're not alone. Professional help is available 24/7. Please reach out.",
         }
 
-    def get_partner_messages(self, user_id: str) -> List[Dict]:
+    def get_partner_messages(self, user_id: str) -> list[dict]:
         """Get recent messages from support partner."""
         partner_checks = []
         for partner_id, checks in self.check_ins.items():

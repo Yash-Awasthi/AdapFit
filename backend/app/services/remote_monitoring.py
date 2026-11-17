@@ -3,7 +3,6 @@ Remote Patient Monitoring — IoT Device Integration & Vital Trends
 Continuous monitoring, alert thresholds, care team notifications
 """
 from datetime import datetime, timedelta
-from typing import Dict, List, Optional
 
 
 class RemoteMonitoringService:
@@ -60,7 +59,7 @@ class RemoteMonitoringService:
             {"role": "caregiver", "notifications": ["critical_alerts", "daily_check_in"]},
         ]
 
-    def register_device(self, patient_id: str, device_type: str, device_info: Dict) -> Dict:
+    def register_device(self, patient_id: str, device_type: str, device_info: dict) -> dict:
         """Register a monitoring device for a patient"""
         if device_type not in self.device_types:
             return {"success": False, "error": f"Unknown device type: {device_type}"}
@@ -81,7 +80,7 @@ class RemoteMonitoringService:
         self._devices.setdefault(patient_id, []).append(device)
         return {"success": True, **device}
 
-    def _get_setup_instructions(self, device_type: str) -> List[str]:
+    def _get_setup_instructions(self, device_type: str) -> list[str]:
         """Get device setup instructions"""
         instructions = {
             "blood_pressure_monitor": [
@@ -111,7 +110,7 @@ class RemoteMonitoringService:
         }
         return instructions.get(device_type, ["Follow manufacturer instructions", "Pair with app via Bluetooth"])
 
-    def process_vital_reading(self, patient_id: str, device_type: str, readings: Dict) -> Dict:
+    def process_vital_reading(self, patient_id: str, device_type: str, readings: dict) -> dict:
         """Process a vital sign reading and check for alerts"""
         config = self.device_types.get(device_type, {})
         alerts = []
@@ -140,8 +139,8 @@ class RemoteMonitoringService:
                     alerts.append({"metric": "glucose", "value": value, "severity": "high", "message": f"Blood glucose low: {value} mg/dL"})
                     status = "alert"
 
-            if metric == "oxygen_saturation" and isinstance(value, (int, float)):
-                if value < thresholds.get("o2_low", 92):
+            if (metric == "oxygen_saturation" and isinstance(value, (int, float))
+                    and value < thresholds.get("o2_low", 92)):
                     alerts.append({"metric": "SpO2", "value": value, "severity": "high", "message": f"Oxygen saturation low: {value}%"})
                     status = "alert"
 
@@ -161,7 +160,6 @@ class RemoteMonitoringService:
             )
 
         return {
-            "status": "ok",
             "patient_id": patient_id,
             "device_type": device_type,
             "readings": readings,
@@ -183,7 +181,7 @@ class RemoteMonitoringService:
             return (now + timedelta(days=1)).isoformat()
         return (now + timedelta(hours=4)).isoformat()
 
-    def get_vital_trends(self, patient_id: str, metric: str, days: int = 30) -> Dict:
+    def get_vital_trends(self, patient_id: str, metric: str, days: int = 30) -> dict:
         """
         Trend for one metric across this patient's recorded readings.
 
@@ -228,7 +226,7 @@ class RemoteMonitoringService:
             "data_points": len(readings),
         }
 
-    def get_monitoring_dashboard(self, patient_id: str) -> Dict:
+    def get_monitoring_dashboard(self, patient_id: str) -> dict:
         """Comprehensive monitoring dashboard, built from what this patient's devices have actually reported."""
         devices = self._devices.get(patient_id, [])
         readings = self._readings.get(patient_id, [])
@@ -240,7 +238,7 @@ class RemoteMonitoringService:
             "oxygen_saturation": "%", "weight": "kg", "steps": "steps",
         }
 
-        def latest_and_trend(metric: str) -> Optional[Dict]:
+        def latest_and_trend(metric: str) -> dict | None:
             points = [r for r in readings if r["metric"] == metric]
             if not points:
                 return None
@@ -253,7 +251,7 @@ class RemoteMonitoringService:
             unit = units.get(metric, "")
             return {"latest": f"{latest['value']:g}{(' ' + unit) if unit else ''}", "trend": trend}
 
-        vital_summary: Dict[str, Dict] = {}
+        vital_summary: dict[str, dict] = {}
         systolic = latest_and_trend("systolic")
         diastolic = latest_and_trend("diastolic")
         if systolic and diastolic:

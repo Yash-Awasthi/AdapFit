@@ -1,9 +1,9 @@
 """
 Hospital at Home API
 """
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Optional
 
 router = APIRouter(prefix="/hospital-at-home", tags=["Hospital at Home"])
 
@@ -12,14 +12,14 @@ class AdmitRequest(BaseModel):
     user_id: str
     condition: str
     physician: str
-    admission_date: Optional[str] = None
+    admission_date: str | None = None
 
 
 class VitalReadingRequest(BaseModel):
     user_id: str
     vital_type: str
     value: float
-    timestamp: Optional[str] = None
+    timestamp: str | None = None
 
 
 class DischargeRequest(BaseModel):

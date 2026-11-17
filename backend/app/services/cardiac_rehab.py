@@ -12,8 +12,7 @@ Based on 2025 AHA/ACC cardiac rehab guidelines:
 """
 
 import time
-from typing import Dict, List, Any
-
+from typing import Any
 
 EFFORT_GUIDE = ("Aim for RPE 11-14 on the 6-20 scale: you can talk but not sing. Stop and rest for chest pain, "
                 "dizziness or unusual breathlessness; call 108 if chest pain lasts more than a few minutes of rest.")
@@ -32,8 +31,8 @@ class CardiacRehabService:
     """Cardiac rehabilitation and heart failure management."""
 
     def __init__(self):
-        self.profiles: Dict[str, Dict] = {}
-        self.daily_logs: Dict[str, List] = {}
+        self.profiles: dict[str, dict] = {}
+        self.daily_logs: dict[str, list] = {}
         self._init_rehab_phases()
 
     def _init_rehab_phases(self):
@@ -87,7 +86,7 @@ class CardiacRehabService:
             ],
         }
 
-    def setup_program(self, user_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    def setup_program(self, user_id: str, data: dict[str, Any]) -> dict[str, Any]:
         """
         Set up a cardiac rehabilitation program.
 
@@ -136,7 +135,7 @@ class CardiacRehabService:
             },
         }
 
-    def log_daily(self, user_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    def log_daily(self, user_id: str, data: dict[str, Any]) -> dict[str, Any]:
         """Log daily cardiac rehab data."""
         if user_id not in self.daily_logs:
             self.daily_logs[user_id] = []
@@ -189,7 +188,7 @@ class CardiacRehabService:
 
         return {"entry": entry, "alerts": alerts}
 
-    def get_program(self, user_id: str) -> Dict[str, Any]:
+    def get_program(self, user_id: str) -> dict[str, Any]:
         """
         This user's program, in the same shape setup_program returns.
 
@@ -212,7 +211,7 @@ class CardiacRehabService:
             },
         }
 
-    def get_exercise_program(self, user_id: str) -> Dict[str, Any]:
+    def get_exercise_program(self, user_id: str) -> dict[str, Any]:
         """Current phase exercises, with the target zone only if one exists."""
         profile = self.profiles.get(user_id)
         if not profile:
@@ -232,11 +231,11 @@ class CardiacRehabService:
             "precautions": program["precautions"],
         }
 
-    def get_diet_plan(self) -> Dict[str, Any]:
+    def get_diet_plan(self) -> dict[str, Any]:
         """Get heart-healthy diet recommendations."""
         return self.heart_healthy_diet
 
-    def get_progress_summary(self, user_id: str) -> Dict[str, Any]:
+    def get_progress_summary(self, user_id: str) -> dict[str, Any]:
         """Get rehab progress summary."""
         logs = self.daily_logs.get(user_id, [])
         if not logs:

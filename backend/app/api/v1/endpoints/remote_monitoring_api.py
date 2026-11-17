@@ -1,8 +1,8 @@
 """
 Remote Patient Monitoring API Endpoints
 """
+
 from fastapi import APIRouter
-from typing import Dict, List
 from pydantic import BaseModel
 
 router = APIRouter(prefix="/remote-monitoring", tags=["Remote Patient Monitoring"])
@@ -11,13 +11,13 @@ router = APIRouter(prefix="/remote-monitoring", tags=["Remote Patient Monitoring
 class DeviceRegistrationRequest(BaseModel):
     patient_id: str
     device_type: str
-    device_info: Dict = {}
+    device_info: dict = {}
 
 
 class VitalReadingRequest(BaseModel):
     patient_id: str
     device_type: str
-    readings: Dict
+    readings: dict
 
 
 @router.post("/register-device")

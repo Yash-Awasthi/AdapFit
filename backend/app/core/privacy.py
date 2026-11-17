@@ -15,8 +15,7 @@ import hashlib
 import logging
 import secrets
 import time
-from datetime import date, datetime, timezone
-from typing import Dict, Optional
+from datetime import UTC, date, datetime
 
 from app.core.config import settings
 from app.core.durable import durable_dict
@@ -35,7 +34,7 @@ GUARDIAN_WAIT_DAYS = 7
 INACTIVE_DAYS = 3 * 365
 INACTIVE_NOTICE_HOURS = 48
 
-PURPOSES: Dict[str, dict] = {
+PURPOSES: dict[str, dict] = {
     "health_data": {
         "required": True,
         "title": "Store and use my health and fitness data",
@@ -70,16 +69,16 @@ _deletions = durable_dict("app.core.privacy.deletions")
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
-def _is_account(uid: Optional[str]) -> bool:
+def _is_account(uid: str | None) -> bool:
     """The signed-in caller (whose token was checked against the account), or anyone with a consent record."""
     from app.core.per_user import CURRENT_USER
     return bool(uid) and uid != SHARED and (uid == CURRENT_USER.get() or _records.peek(uid) is not None)
 
 
-def age_from(birth_date: str, today: Optional[date] = None) -> int:
+def age_from(birth_date: str, today: date | None = None) -> int:
     """Whole years. Raises ValueError for a malformed, future or implausible date."""
     born = date.fromisoformat(birth_date)
     today = today or date.today()
@@ -89,12 +88,12 @@ def age_from(birth_date: str, today: Optional[date] = None) -> int:
     return years
 
 
-def validate_signup(birth_date: str, choices: dict, guardian_email: Optional[str], own_email: str) -> bool:
+def validate_signup(birth_date: str, choices: dict, guardian_email: str | None, own_email: str) -> bool:
     """Checks a signup's privacy fields before the account exists. Returns whether the user is a minor."""
     try:
         age = age_from(birth_date)
     except (TypeError, ValueError):
-        raise ValueError("Enter your date of birth as YYYY-MM-DD")
+        raise ValueError("Enter your date of birth as YYYY-MM-DD") from None
     if age < MIN_AGE:
         raise ValueError(f"AdapFit is for people aged {MIN_AGE} and over")
     minor = age < ADULT_AGE
@@ -120,7 +119,7 @@ def _append(uid: str, choices: dict, source: str) -> None:
     _records[uid] = record
 
 
-def start(uid: str, birth_date: str, choices: dict, guardian_email: Optional[str]) -> dict:
+def start(uid: str, birth_date: str, choices: dict, guardian_email: str | None) -> dict:
     """Record a new account's privacy state; for a minor, nothing is granted until the guardian confirms."""
     minor = age_from(birth_date) < ADULT_AGE
     _records[uid] = {"events": [], "birth_date": birth_date, "minor": minor,
@@ -131,7 +130,7 @@ def start(uid: str, birth_date: str, choices: dict, guardian_email: Optional[str
     return state(uid)
 
 
-def current(uid: str) -> Dict[str, dict]:
+def current(uid: str) -> dict[str, dict]:
     """Latest decision per purpose. A decision under an older policy version is reported but not granted."""
     events = (_records.peek(uid) or {}).get("events", [])
     out = {}
@@ -171,7 +170,7 @@ def update(uid: str, choices: dict) -> dict:
     return state(uid)
 
 
-def allowed(purpose: str, uid: Optional[str] = None) -> bool:
+def allowed(purpose: str, uid: str | None = None) -> bool:
     """Whether a purpose may run for the caller. Requests without an account (dev bypass, jobs) are not gated."""
     uid = uid or current_user_id()
     if not _is_account(uid):
@@ -179,7 +178,7 @@ def allowed(purpose: str, uid: Optional[str] = None) -> bool:
     return current(uid)[purpose]["granted"] and current(uid)["health_data"]["granted"]
 
 
-def blocked(uid: str) -> Optional[str]:
+def blocked(uid: str) -> str | None:
     """Why an account may not use its data right now, or None."""
     if not _is_account(uid):
         return None
@@ -221,7 +220,7 @@ async def send_guardian_link(uid: str) -> bool:
     return await send_mail(record["guardian_email"], "Consent needed for a child's AdapFit account", body)
 
 
-def guardian_link(token: str) -> Optional[dict]:
+def guardian_link(token: str) -> dict | None:
     link = _guardian_links.peek(_digest(token))
     if not link or link["expires_at"] < time.time():
         return None
@@ -257,7 +256,7 @@ async def guardian_decline(token: str) -> None:
 # ── Account erasure ─────────────────────────────────────────────────────────
 
 def request_deletion(uid: str, seconds: int = DELETION_GRACE_SECONDS, reason: str = "user",
-                     now: Optional[float] = None) -> float:
+                     now: float | None = None) -> float:
     now = now or time.time()
     due = now + seconds
     _deletions[uid] = {"user_id": uid, "due_at": due, "requested_at": now, "reason": reason}
@@ -271,7 +270,7 @@ def on_login(uid: str) -> None:
         _deletions.pop(uid, None)
 
 
-async def schedule_retention(now: Optional[float] = None) -> int:
+async def schedule_retention(now: float | None = None) -> int:
     """Schedule erasure for unconfirmed child accounts and long-unused accounts. Returns how many."""
     from app.core.auth import user_manager
     from app.core.mailer import send_mail
@@ -301,7 +300,7 @@ def cancel_deletion(uid: str) -> bool:
     return _deletions.pop(uid, None) is not None
 
 
-async def run_due_deletions(now: Optional[float] = None) -> int:
+async def run_due_deletions(now: float | None = None) -> int:
     from app.core.auth import user_manager
 
     now = now or time.time()

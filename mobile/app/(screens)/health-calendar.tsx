@@ -1,7 +1,7 @@
 /**
  * Health Calendar — Menstrual cycle tracker, appointments, medications
  */
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, typography, spacing, radius, presets, glass } from '../../src/theme';
@@ -67,7 +67,7 @@ export default function HealthCalendarScreen() {
           {predictions.predictions?.length > 0 && (
             <View style={[presets.card, { marginHorizontal: spacing.lg, marginBottom: spacing.lg }]}>
               <Text style={[typography.heading.h4 as any, { marginBottom: spacing.md }]}>Upcoming Predictions</Text>
-              {predictions.predictions.slice(0, 3).map((p: any, i: number) => (
+              {predictions.predictions.slice(0, 3).map((p: any, _i: number) => (
                 <View key={p.cycle} style={ns.predictionRow}>
                   <View style={[ns.predictionDot, { backgroundColor: colors.health.heart }]} />
                   <View style={{ flex: 1 }}>
@@ -96,7 +96,7 @@ export default function HealthCalendarScreen() {
           <Text style={[typography.heading.h4 as any, { marginBottom: spacing.md }]}>Upcoming Appointments</Text>
           {appointments.length === 0 ? (
             <Text style={[typography.body.sm as any, { color: colors.text.muted, textAlign: 'center', padding: spacing.xl }]}>No upcoming appointments</Text>
-          ) : appointments.map((a, i) => (
+          ) : appointments.map((a, _i) => (
             <View key={`${a.title}-${a.date}-${a.time}`} style={ns.appointmentRow}>
               <Ionicons name="calendar" size={18} color={colors.primary} />
               <View style={{ flex: 1 }}>
@@ -118,7 +118,7 @@ export default function HealthCalendarScreen() {
           <Text style={[typography.heading.h4 as any, { marginBottom: spacing.md }]}>Medication Schedule</Text>
           {medications.length === 0 ? (
             <Text style={[typography.body.sm as any, { color: colors.text.muted, textAlign: 'center', padding: spacing.xl }]}>No medications scheduled</Text>
-          ) : medications.map((m, i) => (
+          ) : medications.map((m, _i) => (
             <View key={`${m.name}-${m.dosage}`} style={ns.medRow}>
               <View style={[ns.medIcon, { backgroundColor: colors.health.sleep + '20' }]}>
                 <Ionicons name="medical" size={18} color={colors.health.sleep} />

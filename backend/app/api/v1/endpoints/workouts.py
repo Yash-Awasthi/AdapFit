@@ -1,21 +1,24 @@
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 from fastapi import APIRouter, HTTPException, status
-from app.models.schemas import (
-    WorkoutGenerateRequest, WorkoutGenerateResponse,
-    WorkoutCompleteRequest, WorkoutCompleteResponse,
-    ReadinessState, ACWRStatus, SemanticSearchRequest, ExerciseSubstitutionRequest,
-)
+
 from app.api.v1.endpoints.decision import decision_for
-from app.services.daily_decision import Decision
-from app.services.recommendation_engine import recommendation_engine
-from app.services.recovery_engine import RecoveryEngine
-from app.services.vector_store import vector_store
-from app.services.agent.evolution_engine import evolution_engine
-from app.services.nlp_pipeline import nlp_pipeline
-from app.core.config import settings
 from app.core import workout_metrics
 from app.core.storage import storage
+from app.models.schemas import (
+    ACWRStatus,
+    ReadinessState,
+    WorkoutCompleteRequest,
+    WorkoutCompleteResponse,
+    WorkoutGenerateRequest,
+    WorkoutGenerateResponse,
+)
+from app.services.agent.evolution_engine import evolution_engine
+from app.services.daily_decision import Decision
+from app.services.nlp_pipeline import nlp_pipeline
+from app.services.recommendation_engine import recommendation_engine
+from app.services.recovery_engine import RecoveryEngine
 
 router = APIRouter()
 
@@ -99,9 +102,9 @@ async def complete_workout(workout_id: str, req: WorkoutCompleteRequest):
                     message="Workout already logged.",
                 )
         session_load = float(req.actual_duration_minutes * req.session_rpe)
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         done_at = req.completed_at or now
-        done_at = min(now, done_at if done_at.tzinfo else done_at.replace(tzinfo=timezone.utc))
+        done_at = min(now, done_at if done_at.tzinfo else done_at.replace(tzinfo=UTC))
         entry = {"session_load": session_load, "session_rpe": req.session_rpe, "recorded_at": done_at.isoformat()}
         history = await storage.get_workload_history(req.user_id, workout_metrics.HISTORY_ENTRIES)
         acute_load, chronic_load = workout_metrics.acwr(history + [entry], done_at.date())

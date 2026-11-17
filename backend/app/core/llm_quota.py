@@ -6,27 +6,27 @@ one unit of today's quota; over the cap the caller takes its rule-based
 fallback. Counts reset at UTC midnight.
 """
 import os
-from datetime import datetime, timezone
-from typing import Optional
+from datetime import UTC, datetime
 
 from app.core.durable import durable_dict
-from app.core.privacy import _is_account, allowed, current_user_id
+from app.core.per_user import current_user_id
+from app.core.privacy import _is_account, allowed
 
 DAILY_CALLS = int(os.getenv("LLM_DAILY_CALLS", "60"))
 _used = durable_dict("app.core.llm_quota.used")  # user id -> [day, calls]
 
 
 def _today() -> str:
-    return datetime.now(timezone.utc).date().isoformat()
+    return datetime.now(UTC).date().isoformat()
 
 
-def remaining(uid: Optional[str] = None) -> int:
+def remaining(uid: str | None = None) -> int:
     uid = uid or current_user_id()
     day, calls = _used.get(uid) or [_today(), 0]
     return DAILY_CALLS - (calls if day == _today() else 0)
 
 
-def ai_call_allowed(uid: Optional[str] = None) -> bool:
+def ai_call_allowed(uid: str | None = None) -> bool:
     """AI consent granted and a call left today; counts the call."""
     uid = uid or current_user_id()
     if not allowed("ai", uid):

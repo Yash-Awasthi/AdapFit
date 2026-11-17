@@ -3,8 +3,6 @@ Health API Rate Limiter & Quota Management
 Per-user rate limiting, quota tracking, and abuse prevention.
 """
 from datetime import datetime, timedelta
-from typing import Dict, List, Optional
-import uuid
 
 
 class APIRateLimiter:
@@ -15,9 +13,9 @@ class APIRateLimiter:
     }
 
     def __init__(self):
-        self.user_tiers: Dict[str, str] = {}
-        self.request_logs: Dict[str, List[dict]] = {}
-        self.quota_usage: Dict[str, dict] = {}
+        self.user_tiers: dict[str, str] = {}
+        self.request_logs: dict[str, list[dict]] = {}
+        self.quota_usage: dict[str, dict] = {}
 
     def set_user_tier(self, user_id: str, tier: str) -> dict:
         if tier not in self.RATE_LIMITS:
@@ -111,4 +109,12 @@ class APIRateLimiter:
         }
 
 
-rate_limiter = APIRateLimiter()
+from app.core.durable import shared  # noqa: E402
+
+# Tiers and request logs are per-user records read back through /rate-limit: a
+# restart must not hand a premium account its free quota.
+rate_limiter = shared(
+    "app.services.health_api_rate_limiter.rate_limiter",
+    APIRateLimiter(),
+    state=("user_tiers", "request_logs"),
+)

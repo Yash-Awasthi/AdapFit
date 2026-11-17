@@ -6,9 +6,9 @@
  * what people chose to share; an empty community reads as empty rather than
  * as five invented members with streaks.
  */
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, StyleSheet, Dimensions, Alert, RefreshControl,
+  View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, RefreshControl,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -20,7 +20,6 @@ import { postJson, asArray } from '../../src/services/http';
 import { openModeration } from '../../src/services/moderation';
 import { useUserStore } from '../../src/stores';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 type Tab = 'challenges' | 'leaderboard' | 'feed';
 

@@ -12,15 +12,13 @@ Generates:
 - Family connections
 - Health metrics (heart rate, steps, calories)
 """
-import time
 import random
-import math
-from datetime import datetime, timezone, timedelta
+from datetime import UTC, datetime, timedelta
 
 
 def _days_ago(n: int) -> float:
     """Return timestamp for n days ago."""
-    return (datetime.now(timezone.utc) - timedelta(days=n)).timestamp()
+    return (datetime.now(UTC) - timedelta(days=n)).timestamp()
 
 
 def seed_recovery_logs(user_id: str, storage) -> int:
@@ -29,7 +27,7 @@ def seed_recovery_logs(user_id: str, storage) -> int:
     for day in range(30):
         ts = _days_ago(day)
         # Realistic patterns: weekend recovery, weekday stress
-        weekday = (datetime.now(timezone.utc) - timedelta(days=day)).weekday()
+        weekday = (datetime.now(UTC) - timedelta(days=day)).weekday()
         is_weekend = weekday >= 5
         
         base_score = 72 if is_weekend else 65
@@ -50,7 +48,7 @@ def seed_recovery_logs(user_id: str, storage) -> int:
             "mood": round(random.gauss(8 if is_weekend else 6, 1), 0),
             "energy": round(random.gauss(8 if is_weekend else 6, 1.2), 0),
             "timestamp": ts,
-            "log_date": datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d"),
+            "log_date": datetime.fromtimestamp(ts, tz=UTC).strftime("%Y-%m-%d"),
         }
         if not hasattr(storage, 'recovery_logs'):
             storage.recovery_logs = {}
@@ -104,7 +102,7 @@ def seed_workouts(user_id: str, storage) -> int:
                 for name, muscle, sets, reps, weight in template
             ],
             "timestamp": ts,
-            "created_at": datetime.fromtimestamp(ts, tz=timezone.utc).isoformat(),
+            "created_at": datetime.fromtimestamp(ts, tz=UTC).isoformat(),
         }
         if not hasattr(storage, 'workouts'):
             storage.workouts = {}
@@ -119,7 +117,7 @@ def seed_health_metrics(user_id: str, storage) -> int:
     count = 0
     for day in range(30):
         ts = _days_ago(day)
-        weekday = (datetime.now(timezone.utc) - timedelta(days=day)).weekday()
+        weekday = (datetime.now(UTC) - timedelta(days=day)).weekday()
         is_weekend = weekday >= 5
         
         metrics = [
@@ -189,7 +187,7 @@ def seed_sleep_sessions(user_id: str, storage) -> int:
     count = 0
     for day in range(30):
         ts = _days_ago(day)
-        weekday = (datetime.now(timezone.utc) - timedelta(days=day)).weekday()
+        weekday = (datetime.now(UTC) - timedelta(days=day)).weekday()
         is_weekend = weekday >= 5
         
         hours = random.gauss(7.8 if is_weekend else 6.9, 0.8)

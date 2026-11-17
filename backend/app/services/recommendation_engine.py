@@ -1,19 +1,21 @@
 import json
 import uuid
+from typing import Any
+
 import httpx
-from typing import Optional, Dict, Any, List
+
 from app.core.config import settings
-from app.services.safety_policy import screen_reply
-from app.models.schemas import (
-    WorkoutGenerateRequest,
-    WorkoutGenerateResponse,
-    ReadinessState,
-    PrescribedExercise,
-    WarmupCooldownItem
-)
-from app.services.exercise_service import exercise_service, fit_to_minutes, session_minutes
 from app.core.gemini import gemini_endpoint
 from app.core.llm_quota import ai_call_allowed
+from app.models.schemas import (
+    PrescribedExercise,
+    ReadinessState,
+    WarmupCooldownItem,
+    WorkoutGenerateResponse,
+)
+from app.services.exercise_service import exercise_service, fit_to_minutes, session_minutes
+from app.services.safety_policy import screen_reply
+
 
 class RecommendationEngine:
     """
@@ -27,9 +29,9 @@ class RecommendationEngine:
         user_id: str,
         target_date: str,
         readiness_state: ReadinessState,
-        recovery_score: Optional[int],
-        sore_muscles: Optional[List[str]] = None,
-        equipment_access: Optional[List[str]] = None,
+        recovery_score: int | None,
+        sore_muscles: list[str] | None = None,
+        equipment_access: list[str] | None = None,
         target_duration: int = 45,
         goal: str = "hypertrophy"
     ) -> WorkoutGenerateResponse:
@@ -92,12 +94,12 @@ class RecommendationEngine:
     async def _generate_via_gemini(
         cls,
         readiness_state: ReadinessState,
-        recovery_score: Optional[int],
-        sore_muscles: List[str],
-        equipment: List[str],
+        recovery_score: int | None,
+        sore_muscles: list[str],
+        equipment: list[str],
         duration: int,
         goal: str
-    ) -> Optional[Dict[str, Any]]:
+    ) -> dict[str, Any] | None:
         """
         Calls Google Gemini 2.0 Flash / 1.5 Flash API via REST with Structured JSON mode.
         """

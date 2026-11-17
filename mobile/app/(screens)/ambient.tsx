@@ -5,9 +5,8 @@
  * device reporting to it, so the screen leads with that instead of a
  * roomful of numbers nobody's sensor produced.
  */
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, TextInput, ActivityIndicator } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing } from '../../src/theme';
 import { ScreenWrapper } from '../../src/components/ScreenWrapper';
 import { GlassCard, SectionHeaderPremium, ScoreRing } from '../../src/components/PremiumComponents';

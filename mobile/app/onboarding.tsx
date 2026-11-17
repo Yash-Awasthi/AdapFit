@@ -3,10 +3,9 @@
  * Premium glassmorphism design with animated transitions,
  * health goal selection, device pairing, and personalized setup.
  */
-import React, { useState, useRef } from 'react';
+import { useState, } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, StyleSheet,
-  Animated, Dimensions, TextInput, StatusBar, Platform, Alert,
+  View, Text, ScrollView, TouchableOpacity, StyleSheet,TextInput, StatusBar, Platform, Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -15,7 +14,6 @@ import { colors, spacing, radius, typography } from '../src/theme';
 import { useUserStore } from '../src/stores';
 import { postJson } from '../src/services/http';
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 // ─── Step Data ────────────────────────────────────────────────
 const HEALTH_GOALS = [
@@ -349,7 +347,7 @@ const TRAINING_DAYS: Record<string, number> = {
 
 export default function OnboardingScreen() {
   const router = useRouter();
-  const userId = useUserStore((state) => state.userId);
+  const _userId = useUserStore((state) => state.userId);
   const setUser = useUserStore((state) => state.setUser);
   // Sign-up already collected the name, so this asks only what it does not have and creates the profile at the end.
   const [step, setStep] = useState(1);
@@ -365,7 +363,7 @@ export default function OnboardingScreen() {
     setSelectedGoals(prev => prev.includes(id) ? prev.filter(g => g !== id) : [...prev, id]);
   };
 
-  const [saving, setSaving] = useState(false);
+  const [_saving, setSaving] = useState(false);
 
   const finish = async () => {
     // Everything collected here was discarded on the last step, so the app

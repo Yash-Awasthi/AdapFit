@@ -1,7 +1,9 @@
 """Meditation API — guided meditation sessions and recommendations."""
 
 from __future__ import annotations
+
 from fastapi import APIRouter, Query
+
 from app.services.meditation import meditation_service
 
 router = APIRouter()

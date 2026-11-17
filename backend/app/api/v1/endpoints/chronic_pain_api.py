@@ -1,7 +1,9 @@
 """Chronic Pain Management API endpoints."""
+from typing import Any
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Dict, Any
+
 from app.services.chronic_pain import chronic_pain_service
 
 router = APIRouter(prefix="/chronic-pain", tags=["Chronic Pain Management"])
@@ -9,12 +11,12 @@ router = APIRouter(prefix="/chronic-pain", tags=["Chronic Pain Management"])
 
 class ProfileRequest(BaseModel):
     user_id: str
-    data: Dict[str, Any]
+    data: dict[str, Any]
 
 
 class PainLogRequest(BaseModel):
     user_id: str
-    data: Dict[str, Any]
+    data: dict[str, Any]
 
 
 @router.post("/profile")

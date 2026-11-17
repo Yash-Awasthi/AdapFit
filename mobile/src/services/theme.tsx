@@ -3,7 +3,7 @@
  * Dark/light mode combined with a selectable accent palette.
  * Preference persists across launches; initial value follows the OS setting.
  */
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 import { Appearance } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 

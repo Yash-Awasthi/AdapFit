@@ -11,8 +11,7 @@ Based on 2025 research (Nature, Medsi AI, Sonaphi):
 
 import secrets
 import time
-import math
-from typing import Dict, List, Optional, Any
+from typing import Any
 
 
 def _is_number(value) -> bool:
@@ -23,8 +22,8 @@ class VoiceBiomarkerService:
     """AI-powered voice analysis for health biomarker detection."""
 
     def __init__(self):
-        self.analyses: Dict[str, Dict] = {}
-        self.user_baselines: Dict[str, Dict] = {}
+        self.analyses: dict[str, dict] = {}
+        self.user_baselines: dict[str, dict] = {}
 
     # The acoustic measurements a recording must supply. They previously
     # defaulted to random values, so a request carrying no audio at all came
@@ -34,7 +33,7 @@ class VoiceBiomarkerService:
         "tremor", "breath_support", "spectral", "jitter", "shimmer",
     )
 
-    def analyze_voice(self, user_id: str, audio_features: Dict[str, Any]) -> Dict[str, Any]:
+    def analyze_voice(self, user_id: str, audio_features: dict[str, Any]) -> dict[str, Any]:
         """
         Record this sample's acoustic features and how they compare to the
         user's own previous samples.
@@ -85,7 +84,7 @@ class VoiceBiomarkerService:
     # before it is worth pointing out, rather than being ordinary variation.
     NOTABLE_CHANGE = 0.15
 
-    def _notable_changes(self, comparison: Dict[str, Any]) -> List[Dict[str, Any]]:
+    def _notable_changes(self, comparison: dict[str, Any]) -> list[dict[str, Any]]:
         if comparison.get("status") != "compared":
             return []
         return [
@@ -94,7 +93,7 @@ class VoiceBiomarkerService:
             if abs(entry["change"]) >= self.NOTABLE_CHANGE
         ]
 
-    def get_feature_history(self, user_id: str, feature: str, limit: int = 30) -> Dict[str, Any]:
+    def get_feature_history(self, user_id: str, feature: str, limit: int = 30) -> dict[str, Any]:
         """One acoustic feature across this user's recordings, oldest first."""
         points = [
             {"timestamp": a["timestamp"], "value": a["voice_features"][feature]}
@@ -127,7 +126,7 @@ class VoiceBiomarkerService:
             "history": points,
         }
 
-    def get_voice_exercises(self, target: str) -> List[Dict]:
+    def get_voice_exercises(self, target: str) -> list[dict]:
         """Get voice exercises to improve specific biomarkers."""
         exercises = {
             "depression": [
@@ -149,7 +148,7 @@ class VoiceBiomarkerService:
 
         return exercises.get(target, exercises["depression"])
 
-    def _extract_features(self, audio_features: Dict[str, Any]) -> Dict[str, float]:
+    def _extract_features(self, audio_features: dict[str, Any]) -> dict[str, float]:
         """Name the supplied measurements consistently. Callers check them first."""
         return {
             "speech_rate": float(audio_features["speech_rate"]),
@@ -164,7 +163,7 @@ class VoiceBiomarkerService:
             "shimmer": float(audio_features["shimmer"]),
         }
 
-    def _compare_to_baseline(self, user_id: str, features: Dict[str, float]) -> Dict[str, Any]:
+    def _compare_to_baseline(self, user_id: str, features: dict[str, float]) -> dict[str, Any]:
         baseline = self.user_baselines.get(user_id)
         if not baseline:
             return {"status": "no_baseline", "message": "First analysis - baseline being established"}
@@ -177,7 +176,7 @@ class VoiceBiomarkerService:
 
         return {"status": "compared", "changes": changes}
 
-    def _update_baseline(self, user_id: str, features: Dict[str, float]):
+    def _update_baseline(self, user_id: str, features: dict[str, float]):
         if user_id not in self.user_baselines:
             self.user_baselines[user_id] = features.copy()
         else:

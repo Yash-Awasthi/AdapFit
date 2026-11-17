@@ -3,7 +3,7 @@
  * Premium glassmorphism design with animated health score ring,
  * today's summary, quick actions, medications, challenges, activity feed.
  */
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet,
   Animated, Dimensions, RefreshControl, StatusBar, ActivityIndicator,
@@ -11,8 +11,8 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { colors, spacing, radius, glass, typography, shadows } from '../../src/theme';
-import { ScoreRing, GlassCard, AnimatedHeader, HealthMetricMini, SectionHeaderPremium, ProgressBarPremium } from '../../src/components/PremiumComponents';
+import { colors, spacing, typography, } from '../../src/theme';
+import { ScoreRing, SectionHeaderPremium, } from '../../src/components/PremiumComponents';
 import { useUserStore } from '../../src/stores/userStore';
 import { api } from '../../src/services/api';
 import { getJson } from '../../src/services/http';
@@ -124,7 +124,7 @@ function ChallengeCard({ title, progress, daysLeft, icon }: { title: string; pro
 }
 
 // ─── Activity Feed Item ───────────────────────────────────────
-function ActivityItem({ type, title, detail, time, icon, color }: {
+function ActivityItem({ type: _type, title, detail, time, icon, color }: {
   type: string; title: string; detail: string; time: string; icon: string; color: string;
 }) {
   return (
@@ -254,7 +254,7 @@ export default function DashboardScreen() {
         }
       }
 
-    } catch (err) {
+    } catch (_err) {
       // No sensible default exists here; state simply keeps its last value.
     } finally {
       setLoading(false);

@@ -1,9 +1,11 @@
 """
 Voice Workout Logging API endpoints.
 """
+from typing import Any
+
 from fastapi import APIRouter
-from pydantic import BaseModel, Field, AliasChoices
-from typing import Optional, List, Dict, Any
+from pydantic import AliasChoices, BaseModel, Field
+
 from app.services.voice_workout import voice_workout_logger
 
 router = APIRouter()
@@ -42,14 +44,14 @@ async def normalize_transcript(transcript: str):
 
 
 @router.post("/confirm")
-async def format_confirmation(data: Dict[str, Any]):
+async def format_confirmation(data: dict[str, Any]):
     """Generate spoken confirmation text from parsed data."""
     confirmation = voice_workout_logger.format_confirmation(data)
     return {"confirmation": confirmation}
 
 
 @router.post("/prompts")
-async def get_voice_prompts(partial_parse: Dict[str, Any]):
+async def get_voice_prompts(partial_parse: dict[str, Any]):
     """Get follow-up voice prompts for missing data."""
     prompts = voice_workout_logger.generate_voice_prompts(partial_parse)
     return {"prompts": prompts}

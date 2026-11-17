@@ -10,7 +10,7 @@ Based on 2025 cognitive training research:
 """
 
 import time
-from typing import Dict, List, Optional, Any
+from typing import Any
 
 
 def _domain_score(sessions, domain: str):
@@ -25,8 +25,8 @@ class CognitiveTrainingService:
     """Brain training, cognitive assessment, and neuroplasticity exercises."""
 
     def __init__(self):
-        self.profiles: Dict[str, Dict] = {}
-        self.sessions: Dict[str, List] = {}
+        self.profiles: dict[str, dict] = {}
+        self.sessions: dict[str, list] = {}
         self._init_exercises()
 
     def _init_exercises(self):
@@ -71,7 +71,7 @@ class CognitiveTrainingService:
             {"name": "Social Engagement", "description": "Have meaningful conversations with new people", "frequency": "weekly", "evidence_level": "strong"},
         ]
 
-    def create_profile(self, user_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    def create_profile(self, user_id: str, data: dict[str, Any]) -> dict[str, Any]:
         """Create cognitive training profile."""
         self.profiles[user_id] = {
             "user_id": user_id,
@@ -87,7 +87,7 @@ class CognitiveTrainingService:
         }
         return self.profiles[user_id]
 
-    def start_exercise(self, user_id: str, exercise_id: str) -> Dict[str, Any]:
+    def start_exercise(self, user_id: str, exercise_id: str) -> dict[str, Any]:
         """Start a cognitive exercise session."""
         exercise = self._find_exercise(exercise_id)
         if not exercise:
@@ -100,7 +100,7 @@ class CognitiveTrainingService:
             "session_id": f"cs_{user_id}_{int(time.time())}",
         }
 
-    def complete_exercise(self, user_id: str, session_id: str, results: Dict[str, Any]) -> Dict[str, Any]:
+    def complete_exercise(self, user_id: str, session_id: str, results: dict[str, Any]) -> dict[str, Any]:
         """Complete a cognitive exercise and record results."""
         profile = self.profiles.get(user_id)
         if not profile:
@@ -134,7 +134,7 @@ class CognitiveTrainingService:
             "next_exercise": self._recommend_next(user_id),
         }
 
-    def get_adhd_tools(self) -> Dict[str, Any]:
+    def get_adhd_tools(self) -> dict[str, Any]:
         """Get ADHD management tools and strategies."""
         return {
             "immediate_tools": [
@@ -157,7 +157,7 @@ class CognitiveTrainingService:
             ],
         }
 
-    def get_brain_health_assessment(self, user_id: str) -> Dict[str, Any]:
+    def get_brain_health_assessment(self, user_id: str) -> dict[str, Any]:
         """Assess cognitive health based on training data."""
         sessions = self.sessions.get(user_id, [])
         profile = self.profiles.get(user_id, {})
@@ -190,7 +190,7 @@ class CognitiveTrainingService:
                     return ex
         return None
 
-    def _get_exercise_instructions(self, exercise_id: str) -> List[str]:
+    def _get_exercise_instructions(self, exercise_id: str) -> list[str]:
         instructions = {
             "mem_1": ["Numbers will appear on screen", "Memorize the sequence", "Re-enter the numbers from memory"],
             "mem_2": ["Read the word list carefully", "Complete the distraction task", "Recall as many words as possible"],
@@ -219,7 +219,7 @@ class CognitiveTrainingService:
             return f"Improving! +{(recent_avg - earlier_avg):.0f}% since you started"
         return "Stable performance. Try new exercises to challenge yourself"
 
-    def _recommend_next(self, user_id: str) -> Dict[str, str]:
+    def _recommend_next(self, user_id: str) -> dict[str, str]:
         sessions = self.sessions.get(user_id, [])
         if not sessions:
             return {"name": "Number Sequence", "reason": "Great starting point for memory training"}

@@ -10,7 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import settings
-from app.core.per_user import CURRENT_USER, PerUserProxy, SHARED, current_user_id, per_user
+from app.core.per_user import CURRENT_USER, SHARED, current_user_id, per_user
 from app.main import app
 from tests.conftest import register_user
 

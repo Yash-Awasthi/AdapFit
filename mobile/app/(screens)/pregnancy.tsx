@@ -198,7 +198,7 @@ export default function PregnancyScreen() {
             {history.length === 0 ? (
               <Text style={[styles.emptyText, { marginTop: 8 }]}>No kick sessions logged yet.</Text>
             ) : (
-              history.map((s, i) => (
+              history.map((s, _i) => (
                 <View key={`${s.date}-${s.kicks}-${s.duration_minutes}`} style={styles.sessionRow}>
                   <Text style={[typography.body.sm, { color: colors.text.muted }]}>{s.date}</Text>
                   <Text style={[typography.body.md, { color: colors.text.primary }]}>{s.kicks} kicks / {s.duration_minutes} min</Text>

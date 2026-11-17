@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -27,7 +27,7 @@ export function MusicPlayer({ compact = false, onStateChange }: MusicPlayerProps
   const userId = useUserStore((s) => s.userId);
   const [playing, setPlaying] = useState(false);
   const [track, setTrack] = useState<Track | null>(null);
-  const [playlist, setPlaylist] = useState<string | null>(null);
+  const [_playlist, setPlaylist] = useState<string | null>(null);
 
 
   const fetchState = useCallback(async () => {

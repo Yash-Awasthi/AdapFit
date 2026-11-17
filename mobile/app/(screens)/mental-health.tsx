@@ -3,7 +3,7 @@
  * GAD-7) and crisis lines. Scores are screening results with a next step,
  * never a diagnosis.
  */
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, StatusBar, TextInput,
   ActivityIndicator, RefreshControl, Alert, Linking,

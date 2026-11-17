@@ -10,9 +10,8 @@ Features:
 - Emergency call integration
 - Location sharing during emergency
 """
-import time
 import secrets
-from typing import Optional
+import time
 from dataclasses import dataclass, field
 from enum import Enum
 
@@ -23,6 +22,7 @@ class SOSStatus(Enum):
     CONFIRMED = "confirmed"
     CANCELLED = "cancelled"
     RESOLVED = "resolved"
+    EXPIRED = "expired"  # nobody confirmed or cancelled it; the sweep closed it
 
 
 @dataclass
@@ -50,9 +50,11 @@ class SOSAlert:
     alert_id: str
     status: SOSStatus
     activated_at: float
-    location: Optional[dict] = None
+    location: dict | None = None
     contacts_notified: list = field(default_factory=list)
-    resolved_at: Optional[float] = None
+    contact_outcomes: list = field(default_factory=list)  # [{name, phone, status, detail}]
+    resolved_at: float | None = None
+    updated_at: float = field(default_factory=time.time)
     user_id: str = "default"
 
 
@@ -64,8 +66,8 @@ class SafetyCheck:
     message: str
     notify_contacts: bool
     status: str = "active"  # active | responded | escalated
-    responded_at: Optional[float] = None
-    safe: Optional[bool] = None
+    responded_at: float | None = None
+    safe: bool | None = None
     note: str = ""
     created_at: float = field(default_factory=time.time)
 
@@ -76,6 +78,10 @@ class EmergencySOSService:
     FALL_THRESHOLD_G = 2.5  # g-force threshold for fall detection
     SOS_COUNTDOWN_SECONDS = 5
     AUTO_CANCEL_TIMEOUT = 60  # seconds
+    # An alert nobody confirmed or cancelled stops blocking a new one after this
+    # long. The alternative is a user in danger refused with "SOS already active"
+    # because of an alert they abandoned yesterday.
+    STALE_UNCONFIRMED_SECONDS = 30 * 60
 
     def __init__(self):
         self._contacts: list[EmergencyContact] = []
@@ -134,11 +140,51 @@ class EmergencySOSService:
 
     # === SOS Activation (per-user) ===
 
-    def activate_sos(self, user_id: str = "default", location: Optional[dict] = None) -> dict:
+    def _contact_outcomes(self, contacts: list[EmergencyContact]) -> list[dict]:
+        """What happened to each contact's notification, per contact.
+
+        No delivery channel is configured (no SMS provider, see Appendix A1 of
+        plan.md), so every phone contact is recorded as `no_channel` with the
+        reason. When a provider lands, this is the one place that changes — the
+        record already exists for each contact instead of a fire-and-forget list
+        of names.
+        """
+        outcomes = []
+        for contact in contacts:
+            outcomes.append({
+                "name": contact.name,
+                "phone": contact.phone,
+                "status": "no_channel" if contact.phone else "failed",
+                "detail": "no SMS provider configured" if contact.phone else "contact has no phone number",
+            })
+        return outcomes
+
+    def sweep_stale_alerts(self, user_id: str = "default") -> list[dict]:
+        """Close an activated alert nobody confirmed or cancelled after STALE_UNCONFIRMED_SECONDS.
+
+        Runs on the path that would otherwise answer "SOS already active", so an
+        abandoned alert can never lock the feature for a user who needs it now.
+        """
+        alert = self._active_alerts.get(user_id)
+        if not alert:
+            return []
+        age = time.time() - alert.activated_at
+        if alert.status != SOSStatus.ACTIVATED or age < self.STALE_UNCONFIRMED_SECONDS:
+            return []
+        alert.status = SOSStatus.EXPIRED
+        alert.resolved_at = time.time()
+        alert.updated_at = alert.resolved_at
+        self._alert_history.append(alert)
+        del self._active_alerts[user_id]
+        return [{"alert_id": alert.alert_id, "status": alert.status.value, "age_seconds": int(age)}]
+
+    def activate_sos(self, user_id: str = "default", location: dict | None = None) -> dict:
         """Activate emergency SOS alert. Each user has their own active alert."""
+        expired = self.sweep_stale_alerts(user_id)
         existing = self._active_alerts.get(user_id)
         if existing and existing.status == SOSStatus.ACTIVATED:
-            return {"error": "SOS already active"}
+            return {"error": "SOS already active", "alert_id": existing.alert_id,
+                    "activated_at": existing.activated_at}
 
         alert = SOSAlert(
             alert_id=f"sos_{secrets.token_hex(6)}",
@@ -152,12 +198,15 @@ class EmergencySOSService:
         primary = [c for c in self._user_contacts(user_id) if c.is_primary]
         all_contacts = primary if primary else self._user_contacts(user_id)
         alert.contacts_notified = [c.name for c in all_contacts]
+        alert.contact_outcomes = self._contact_outcomes(all_contacts)
 
         return {
             "activated": True,
             "alert_id": alert.alert_id,
             "countdown_seconds": self.SOS_COUNTDOWN_SECONDS,
             "contacts_notified": alert.contacts_notified,
+            "contact_outcomes": alert.contact_outcomes,
+            "expired_previous_alert": expired[0] if expired else None,
             "message": f"Emergency SOS activated! Notifying {len(alert.contacts_notified)} contacts.",
             "medical_info_sent": self.get_medical_info(user_id),
             "location_shared": location is not None,
@@ -170,6 +219,7 @@ class EmergencySOSService:
         if alert.user_id != user_id:
             return {"error": "Not authorized"}
         alert.status = SOSStatus.CONFIRMED
+        alert.updated_at = time.time()
         return {"confirmed": True, "message": "Emergency services and contacts have been alerted"}
 
     def cancel_sos(self, alert_id: str, user_id: str = "default") -> dict:
@@ -180,6 +230,7 @@ class EmergencySOSService:
             return {"error": "Not authorized"}
         alert.status = SOSStatus.CANCELLED
         alert.resolved_at = time.time()
+        alert.updated_at = alert.resolved_at
         self._alert_history.append(alert)
         del self._active_alerts[user_id]
         return {"cancelled": True, "message": "SOS alert cancelled"}
@@ -218,7 +269,8 @@ class EmergencySOSService:
     def get_alert_history(self, user_id: str = "default") -> list[dict]:
         return [
             {"id": a.alert_id, "status": a.status.value, "activated_at": a.activated_at,
-             "resolved_at": a.resolved_at, "contacts": a.contacts_notified}
+             "resolved_at": a.resolved_at, "updated_at": a.updated_at,
+             "contacts": a.contacts_notified, "contact_outcomes": a.contact_outcomes}
             for a in [h for h in self._alert_history if h.user_id == user_id][-20:]
         ]
 
@@ -227,7 +279,7 @@ class EmergencySOSService:
     def start_safety_check(self, user_id: str, check_in_minutes: int, message: str = "Are you safe?", notify_contacts: bool = True) -> dict:
         """Start a safety check timer. User must respond before deadline or contacts are notified."""
         # Cancel any existing active safety check
-        for cid, check in self._safety_checks.items():
+        for check in self._safety_checks.values():
             if check.user_id == user_id and check.status == "active":
                 check.status = "cancelled"
 
@@ -273,7 +325,7 @@ class EmergencySOSService:
         return {
             "responded": True,
             "safe": safe,
-            "message": f"Safety confirmed. Thank you!" if safe else "Your contacts will be notified that you need help.",
+            "message": "Safety confirmed. Thank you!" if safe else "Your contacts will be notified that you need help.",
             "check_id": check_id,
         }
 

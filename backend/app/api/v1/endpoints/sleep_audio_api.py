@@ -1,7 +1,9 @@
 """Sleep Audio Analyzer API endpoints."""
+from typing import Any
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Dict, Any
+
 from app.services.sleep_audio_analyzer import sleep_audio_analyzer_service
 
 router = APIRouter(prefix="/sleep-audio", tags=["Sleep Audio Analysis"])
@@ -9,7 +11,7 @@ router = APIRouter(prefix="/sleep-audio", tags=["Sleep Audio Analysis"])
 
 class AudioAnalysisRequest(BaseModel):
     user_id: str
-    audio_data: Dict[str, Any]
+    audio_data: dict[str, Any]
 
 
 @router.post("/analyze")

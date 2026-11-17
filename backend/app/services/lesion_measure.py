@@ -10,7 +10,6 @@ The 0-1 feature scales put the screening cutoff at 0.5 for asymmetry and border
 and 0.4 for colour. Those cutoffs are unvalidated screening choices; what a phone
 photo measures reliably is change between photos of the same spot.
 """
-from typing import Optional
 
 import cv2
 import numpy as np
@@ -24,7 +23,7 @@ MAX_EDGE_WIDTH_PX = 9.0
 COINS_MM = {"1_rupee": 20.0, "2_rupee": 23.0, "5_rupee": 25.0, "10_rupee": 27.0}
 
 
-def _decode(data: bytes) -> Optional[np.ndarray]:
+def _decode(data: bytes) -> np.ndarray | None:
     img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
     if img is None:
         return None
@@ -32,7 +31,7 @@ def _decode(data: bytes) -> Optional[np.ndarray]:
     return cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA) if scale < 1 else img
 
 
-def _find_reference(gray: np.ndarray) -> Optional[tuple[int, int, int]]:
+def _find_reference(gray: np.ndarray) -> tuple[int, int, int] | None:
     h, w = gray.shape
     circles = cv2.HoughCircles(cv2.medianBlur(gray, 5), cv2.HOUGH_GRADIENT, dp=1.2, minDist=min(h, w) // 4,
                                param1=100, param2=40, minRadius=min(h, w) // 20, maxRadius=min(h, w) // 3)
@@ -42,7 +41,7 @@ def _find_reference(gray: np.ndarray) -> Optional[tuple[int, int, int]]:
     return int(x), int(y), int(r)
 
 
-def _segment(img: np.ndarray, exclude: Optional[tuple[int, int, int]]) -> Optional[np.ndarray]:
+def _segment(img: np.ndarray, exclude: tuple[int, int, int] | None) -> np.ndarray | None:
     lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB)
     L = cv2.GaussianBlur(lab[:, :, 0], (7, 7), 0)
     _, mask = cv2.threshold(L, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
@@ -105,7 +104,7 @@ def _edge_width(img: np.ndarray, mask: np.ndarray, contour: np.ndarray) -> float
     return contrast / peak if peak > 0 else float("inf")
 
 
-def measure(data: bytes, reference_mm: Optional[float] = None) -> dict:
+def measure(data: bytes, reference_mm: float | None = None) -> dict:
     if len(data) > MAX_UPLOAD_BYTES:
         return {"status": "retake", "message": "That image is too large. Send a normal phone photo."}
     img = _decode(data)

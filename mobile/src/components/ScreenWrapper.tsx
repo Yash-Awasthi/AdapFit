@@ -2,10 +2,11 @@
  * ScreenWrapper — Universal Premium Screen Container
  * Back button, animated header, safe area, pull-to-refresh, loading/empty states
  */
-import React, { useState, useRef, useEffect } from 'react';
+import type React from 'react';
+import { useRef, useEffect } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, StyleSheet,
-  RefreshControl, Animated, Dimensions, Platform, ActivityIndicator,
+  View, Text, TouchableOpacity, StyleSheet,
+  RefreshControl, Animated, ActivityIndicator,
   type ScrollViewInstance,
 } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -15,7 +16,6 @@ import * as Haptics from 'expo-haptics';
 import { colors, spacing, radius } from '../theme';
 import { Skeleton } from './AnimationSystem';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const HEADER_HEIGHT = 160;
 const COLLAPSE_THRESHOLD = 120;
 
@@ -45,7 +45,7 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
   refreshing = false, onRefresh, loading = false, loadingType = 'spinner',
   empty = false, emptyIcon = 'document-text', emptyTitle = 'No Data',
   emptyMessage = 'Nothing to show here yet.', emptyAction,
-  scrollRef, contentContainerStyle, statusBarColor,
+  scrollRef, contentContainerStyle, statusBarColor: _unusedStatusBarColor,
 }) => {
   const router = useRouter();
   const scrollY = useRef(new Animated.Value(0)).current;

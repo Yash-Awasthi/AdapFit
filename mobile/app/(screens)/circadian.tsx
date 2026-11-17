@@ -6,7 +6,7 @@
  * all move with it, and a Wolf shown a Bear's schedule is worse than no
  * schedule at all.
  */
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, Dimensions, Alert,
 } from 'react-native';
@@ -328,7 +328,7 @@ export default function CircadianScreen() {
             <Ionicons name="bulb" size={20} color={colors.primary} />
             <View style={{ flex: 1 }}>
               <Text style={styles.tipTitle}>Circadian Tips</Text>
-              {info.tips.map((tip, i) => (
+              {info.tips.map((tip, _i) => (
                 <Text key={tip} style={styles.tipText}>• {tip}</Text>
               ))}
             </View>

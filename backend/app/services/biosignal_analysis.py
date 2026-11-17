@@ -10,10 +10,6 @@ All pure functions — no DB, no async, just math.
 from __future__ import annotations
 
 import math
-from collections import Counter
-from dataclasses import dataclass, field
-from typing import Optional
-
 
 # --- ECG Peak Detection (Pan-Tompkins inspired) ---
 
@@ -471,7 +467,7 @@ def signal_quality_index(
     # Check for clipping (values at min or max)
     min_val = min(signal)
     max_val = max(signal)
-    clip_count = sum(1 for x in signal if x == min_val or x == max_val)
+    clip_count = sum(1 for x in signal if x in (min_val, max_val))
     clipping = clip_count / n > 0.05  # more than 5% at limits
 
     # Simple SNR estimate: signal variance / noise variance (assumes noise is high-freq)

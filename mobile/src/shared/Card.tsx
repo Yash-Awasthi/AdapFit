@@ -2,8 +2,8 @@
  * Card — reusable card component with consistent styling.
  */
 
-import React from "react";
-import { View, Text, StyleSheet, ViewStyle, TouchableOpacity } from "react-native";
+import type React from "react";
+import { View, Text, StyleSheet, type ViewStyle, TouchableOpacity } from "react-native";
 import { COLORS } from "./styles";
 
 interface CardProps {

@@ -6,13 +6,15 @@ Measures response times for critical paths:
 - Intent classification & NL workout parsing (< 2ms target)
 """
 
-import time
 import json
 import statistics
-from fastapi.testclient import TestClient
+import time
 
 # Suppress warnings
 import warnings
+
+from fastapi.testclient import TestClient
+
 warnings.filterwarnings("ignore")
 
 from app.main import app

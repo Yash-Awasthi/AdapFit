@@ -1,0 +1,37 @@
+{
+  "comment": "Judgement calls for docs/STATE-AUDIT.md, keyed `module.attribute`. The scanner's rule is in backend/scripts/audit_service_state.py; a row appears here only where a person had to read the code and decide. `must-persist` that stays `must-persist` is a defect scheduled for M1.1.2.",
+  "decisions": {
+    "camera_vitals.sample_buffer": {
+      "classification": "cache-safe",
+      "reason": "RPPG session buffer, deque(maxlen=fps*30) cleared by reset() after each measurement (camera_vitals.py:94,163-166); rebuilt from the next 30 s of frames."
+    },
+    "camera_vitals.rgb_buffer": {
+      "classification": "cache-safe",
+      "reason": "Raw RGB window for CHROM, deque(maxlen=fps*10), cleared by reset() (camera_vitals.py:95,164)."
+    },
+    "camera_vitals.bpm_history": {
+      "classification": "cache-safe",
+      "reason": "Last 10 session BPM values, deque(maxlen=10), cleared by reset() (camera_vitals.py:96,165); the result is returned, not stored."
+    },
+    "camera_vitals.quality_history": {
+      "classification": "cache-safe",
+      "reason": "Per-frame signal-quality window, deque(maxlen=fps*10), cleared by reset() (camera_vitals.py:97,166)."
+    },
+    "pose_estimation.angle_history": {
+      "classification": "cache-safe",
+      "reason": "Per-rep joint-angle window for a live form-check session, appended per frame and read for the last-5 variance (pose_estimation.py:155-206); session-scoped, rebuilt from the video stream."
+    },
+    "rag_knowledge._flat_entries": {
+      "classification": "cache-safe",
+      "reason": "Search index flattened from the knowledge base during construction (rag_knowledge.py:514-518); rebuilt on startup from the same source."
+    },
+    "vector_store.exercises": {
+      "classification": "read-only constant",
+      "reason": "Exercise catalogue assigned once by the loader (vector_store.py:142-150); identical for every user, not user data."
+    },
+    "websocket_manager.active_connections": {
+      "classification": "cache-safe",
+      "reason": "Live WebSocket objects (websocket_manager.py:15-35). A socket exists only in the worker that accepted it, so it can be neither shared nor restored."
+    }
+  }
+}

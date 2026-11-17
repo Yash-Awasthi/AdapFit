@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import statistics
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime
 from enum import Enum
 from typing import Any
 
@@ -184,7 +184,7 @@ def calculate_gri(readings: list[GlucoseReading]) -> GlycemicRiskIndex:
     """Calculate Glycemia Risk Index (GRI) per Klonoff et al. 2023."""
     if not readings:
         return GlycemicRiskIndex(0, 0, 0, RiskLevel.LOW, {})
-    values = [r.value for r in readings]
+    [r.value for r in readings]
     tir = calculate_time_in_range(readings)
     variability = calculate_glucose_variability(readings)
     vgl = min(100, (variability.cv / 36) * 50 + (1 - tir.percent_target / 100) * 50)

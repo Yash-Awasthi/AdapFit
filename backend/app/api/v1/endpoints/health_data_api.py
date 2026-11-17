@@ -4,12 +4,15 @@ Health Data API — Normalized Health Records with Source Attribution
 Every record carries source, timestamp, confidence, and provenance metadata.
 Supports all measurement types with proper validation and filtering.
 """
+
+import contextlib
+
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
-from typing import Optional
-from app.core.health_data import health_data_store, MEASUREMENT_TYPES
-from app.core.health_validation import PHYSIOLOGICAL_RANGES, validate, compute_confidence
+
 from app.core.dependencies import require_user
+from app.core.health_data import MEASUREMENT_TYPES, health_data_store
+from app.core.health_validation import PHYSIOLOGICAL_RANGES, compute_confidence, validate
 from app.services.websocket_manager import ws_manager
 
 router = APIRouter()
@@ -21,9 +24,9 @@ class AddRecordRequest(BaseModel):
     source: str = Field(default="manual", description="manual, device, sensor, import, calculated, clinical")
     device: str = ""
     confidence: str = Field(default="medium", description="high, medium, low, estimated — ignored for types with a known physiological range, where confidence is computed instead")
-    timestamp: Optional[float] = None
+    timestamp: float | None = None
     privacy_level: str = Field(default="private", description="private, family, medical")
-    metadata: Optional[dict] = None
+    metadata: dict | None = None
 
 
 class BatchAddRequest(BaseModel):
@@ -65,7 +68,8 @@ async def add_health_record(request: AddRecordRequest, user: dict = Depends(requ
     result = _add_validated_record(user["id"], request)
     # Push a live update only if the record was actually stored (no error key).
     if isinstance(result, dict) and "error" not in result:
-        try:
+        # WebSocket push must never break the ingestion.
+        with contextlib.suppress(Exception):
             await ws_manager.push_health_update(
                 user_id=user["id"],
                 measurement_type=request.measurement_type,
@@ -74,8 +78,6 @@ async def add_health_record(request: AddRecordRequest, user: dict = Depends(requ
                 confidence=result.get("confidence", ""),
                 metadata=result.get("metadata", request.metadata),
             )
-        except Exception:
-            pass  # WebSocket push must never break the ingestion.
     return result
 
 
@@ -88,7 +90,7 @@ async def add_batch_records(request: BatchAddRequest, user: dict = Depends(requi
     results = [_add_validated_record(user["id"], rec) for rec in request.records]
     for rec, result in zip(request.records, results):
         if isinstance(result, dict) and "error" not in result:
-            try:
+            with contextlib.suppress(Exception):
                 await ws_manager.push_health_update(
                     user_id=user["id"],
                     measurement_type=rec.measurement_type,
@@ -97,16 +99,14 @@ async def add_batch_records(request: BatchAddRequest, user: dict = Depends(requi
                     confidence=result.get("confidence", ""),
                     metadata=result.get("metadata", rec.metadata),
                 )
-            except Exception:
-                pass
     return {"added": len(results), "results": results}
 
 
 @router.get("/records")
 async def get_health_records(
     user: dict = Depends(require_user),
-    measurement_type: Optional[str] = None,
-    source: Optional[str] = None,
+    measurement_type: str | None = None,
+    source: str | None = None,
     days: int = Query(30, ge=1, le=365),
     limit: int = Query(100, ge=1, le=1000),
 ):

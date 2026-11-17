@@ -9,11 +9,11 @@ Uses idempotency key header or auto-generated key from request hash.
 """
 
 from __future__ import annotations
+
 import hashlib
 import json
-import time
 import threading
-from typing import Optional
+import time
 from dataclasses import dataclass
 
 
@@ -21,7 +21,7 @@ from dataclasses import dataclass
 class IdempotencyRecord:
     key: str
     status: str  # "processing", "completed", "failed"
-    response: Optional[dict] = None
+    response: dict | None = None
     created_at: float = 0
     expires_at: float = 0
 
@@ -35,7 +35,7 @@ class DeduplicationStore:
         self._store: dict[str, IdempotencyRecord] = {}
         self._lock = threading.Lock()
 
-    def get(self, key: str) -> Optional[IdempotencyRecord]:
+    def get(self, key: str) -> IdempotencyRecord | None:
         with self._lock:
             record = self._store.get(key)
             if record and record.expires_at > time.time():
@@ -83,13 +83,13 @@ class DeduplicationStore:
 _dedup_store = DeduplicationStore()
 
 
-def generate_idempotency_key(method: str, path: str, body: Optional[dict] = None, user_id: str = "") -> str:
+def generate_idempotency_key(method: str, path: str, body: dict | None = None, user_id: str = "") -> str:
     """Generate an idempotency key from request details."""
     content = f"{method}:{path}:{json.dumps(body or {}, sort_keys=True)}:{user_id}"
     return hashlib.sha256(content.encode()).hexdigest()[:32]
 
 
-def check_duplicate(idempotency_key: str) -> Optional[dict]:
+def check_duplicate(idempotency_key: str) -> dict | None:
     """Check if request is a duplicate. Returns cached response or None."""
     record = _dedup_store.get(idempotency_key)
     if record:

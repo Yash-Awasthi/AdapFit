@@ -1,9 +1,9 @@
 """
 Health Chat Moderation API
 """
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Optional
 
 router = APIRouter(prefix="/moderation", tags=["Content Moderation"])
 

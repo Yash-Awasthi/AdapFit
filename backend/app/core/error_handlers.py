@@ -4,18 +4,22 @@ Provides consistent error responses across all endpoints.
 """
 
 from __future__ import annotations
+
+import time
 import traceback
-from fastapi import Request, HTTPException
+import uuid
+from collections.abc import Awaitable, Callable
+
+from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
-import time
-import uuid
+from starlette.responses import Response
 
 
 class ErrorHandlingMiddleware(BaseHTTPMiddleware):
     """Global error handler that returns structured JSON errors."""
 
-    async def dispatch(self, request: Request, call_next):
+    async def dispatch(self, request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
         request_id = str(uuid.uuid4())[:8]
         start = time.perf_counter()
 
@@ -57,9 +61,9 @@ class ErrorHandlingMiddleware(BaseHTTPMiddleware):
                 headers={"X-Request-ID": request_id},
             )
 
-        except Exception as exc:
+        except Exception:
             # Log the full traceback but don't expose internals
-            tb = traceback.format_exc()
+            traceback.format_exc()
             return JSONResponse(
                 status_code=500,
                 content={

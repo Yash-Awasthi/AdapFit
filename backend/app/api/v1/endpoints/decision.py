@@ -1,6 +1,5 @@
 """Today's training decision — the single answer the home screen shows."""
 from datetime import date
-from typing import Optional
 
 from fastapi import APIRouter, Query
 
@@ -31,7 +30,7 @@ async def _latest(getter, *args) -> dict:
 
 @router.get("/today")
 async def decision_today(user_id: str = Query("default"),
-                         day: Optional[str] = Query(None, pattern=r"^\d{4}-\d{2}-\d{2}$",
+                         day: str | None = Query(None, pattern=r"^\d{4}-\d{2}-\d{2}$",
                                                     description="The phone's local date; defaults to the server's")):
     """
     One decision, the reasons behind it, and how confident it is.

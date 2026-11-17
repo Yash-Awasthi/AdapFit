@@ -3,20 +3,20 @@
  * Glassmorphism cards, animated score rings, real-time BPM, stress management
  */
 import { useRouter } from 'expo-router';
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import type React from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet,
-  RefreshControl, Dimensions, ActivityIndicator, Animated, Alert,
+  RefreshControl, ActivityIndicator, Animated, 
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, typography, spacing, radius, shadows, glass, getScoreColor, getScoreLabel } from '../../src/theme';
+import { colors, typography, spacing, radius, getScoreColor, getScoreLabel } from '../../src/theme';
 import {
-  ScoreRing, GlassCard, GradientCard, SectionHeaderPremium,
-  ProgressBarPremium, HealthMetricMini, PillChip,
+  ScoreRing, GlassCard, SectionHeaderPremium,
+  ProgressBarPremium, 
 } from '../../src/components/PremiumComponents';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 import { API_V1 as API } from '../../src/services/config';
 import { SCREEN_HEADER_TOP } from '../../src/theme/layout';
 import { authedFetch } from '../../src/services/authToken';
@@ -30,10 +30,10 @@ const api = async (path: string, opts?: RequestInit) => {
 
 // ===== BPM Camera Section =====
 const BPMSection: React.FC = () => {
-  const [bpm, setBpm] = useState<number | null>(null);
-  const [measuring, setMeasuring] = useState(false);
-  const [elapsed, setElapsed] = useState(0);
-  const [hrv, setHrv] = useState<number | null>(null);
+  const [bpm, _setBpm] = useState<number | null>(null);
+  const [measuring, _setMeasuring] = useState(false);
+  const [elapsed, _setElapsed] = useState(0);
+  const [hrv, _setHrv] = useState<number | null>(null);
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
@@ -120,7 +120,7 @@ const StressSection: React.FC = () => {
   const [level, setLevel] = useState<number | null>(null);
   const [breathing, setBreathing] = useState<any>(null);
   const [activeBreath, setActiveBreath] = useState(false);
-  const [breathPhase, setBreathPhase] = useState('Inhale');
+  const [_breathPhase, _setBreathPhase] = useState('Inhale');
   const breathAnim = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
@@ -243,7 +243,7 @@ const WalkSection: React.FC = () => {
     <GlassCard variant="light" style={styles.sectionCard}>
       <SectionHeaderPremium icon="walk" iconColor={colors.health.activity} title="Activity" />
       <View style={styles.goalsRow}>
-        {goals.map((g, i) => (
+        {goals.map((g, _i) => (
           <View key={g.label} style={styles.goalCard}>
             <View style={[styles.goalIcon, { backgroundColor: g.color + '15' }]}>
               <Ionicons name={g.icon as any} size={18} color={g.color} />

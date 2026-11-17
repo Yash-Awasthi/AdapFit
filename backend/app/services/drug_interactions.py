@@ -6,7 +6,7 @@ through `indian_medicines`. The "action" text is written for prescribers and
 the API replaces it with a next step for the user.
 """
 
-from typing import Dict, List, Any
+from typing import Any
 
 
 class DrugInteractionService:
@@ -49,7 +49,7 @@ class DrugInteractionService:
     def _terms(self, generic: str) -> set:
         return {generic} | self.ALIASES.get(generic, set())
 
-    def check_interactions(self, medications: List[str]) -> Dict[str, Any]:
+    def check_interactions(self, medications: list[str]) -> dict[str, Any]:
         """Check a list of names; each may be a generic or an Indian brand, resolved to its ingredients."""
         from app.services import indian_medicines
 
@@ -101,7 +101,7 @@ class DrugInteractionService:
         "calcium": {"food": "High-oxalate foods (spinach, rhubarb)", "effect": "Reduced calcium absorption", "advice": "Separate calcium from high-oxalate foods"},
     }
 
-    def check_food_interactions(self, medications: List[str]) -> Dict[str, Any]:
+    def check_food_interactions(self, medications: list[str]) -> dict[str, Any]:
         """Check for food-drug interactions."""
         found = []
         for med in medications:

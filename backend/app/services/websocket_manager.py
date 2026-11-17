@@ -2,9 +2,9 @@
 AdapFit WebSocket Manager
 Accepts connections and sends messages to connected users.
 """
+import contextlib
 import json
-from typing import Dict, Set
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 
 class WebSocketManager:
@@ -12,10 +12,10 @@ class WebSocketManager:
     MAX_CONNECTIONS_PER_USER = 5
 
     def __init__(self):
-        self.active_connections: Dict[str, Set] = {}
+        self.active_connections: dict[str, set] = {}
         # Track last activity per websocket so a periodic sweep can detect
         # silently-dropped TCP connections (proxy timeout, mobile sleep, etc.).
-        self._last_seen: Dict[int, float] = {}
+        self._last_seen: dict[int, float] = {}
         import time
         self._time = time  # injectable for tests
 
@@ -27,16 +27,14 @@ class WebSocketManager:
         if len(self.active_connections[user_id]) >= self.MAX_CONNECTIONS_PER_USER:
             oldest = next(iter(self.active_connections[user_id]))
             self.active_connections[user_id].discard(oldest)
-            try:
+            with contextlib.suppress(Exception):
                 await oldest.close(code=1013, reason="max connections")
-            except Exception:
-                pass
         self.active_connections[user_id].add(websocket)
         self._last_seen[id(websocket)] = self._time.time()
         await websocket.send_text(json.dumps({
             "type": "connected",
             "user_id": user_id,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         }))
 
     def disconnect(self, websocket, user_id: str):
@@ -68,7 +66,7 @@ class WebSocketManager:
             "alert_type": alert_type,
             "message": message,
             "severity": severity,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         })
 
     async def push_recovery_update(self, user_id: str, recovery_score: int, state: str):
@@ -77,7 +75,7 @@ class WebSocketManager:
             "type": "recovery_update",
             "recovery_score": recovery_score,
             "readiness_state": state,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         })
 
     async def push_health_update(self, user_id: str, measurement_type: str, value: float,
@@ -95,7 +93,7 @@ class WebSocketManager:
             "source": source,
             "confidence": confidence,
             "metadata": metadata or {},
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         })
 
     async def push_social_update(self, event_type: str, data: dict):
@@ -104,7 +102,7 @@ class WebSocketManager:
             "type": "social_update",
             "event": event_type,
             **data,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         }
         disconnected = set()
         for user_id, connections in self.active_connections.items():
@@ -136,7 +134,6 @@ class WebSocketManager:
         active_connections forever. A periodic sweep keeps the connection map
         honest. Returns the count of swept connections.
         """
-        import asyncio
         now = self._time.time()
         swept = 0
         for user_id, conns in list(self.active_connections.items()):
@@ -147,10 +144,8 @@ class WebSocketManager:
                     conns.discard(ws)
                     self._last_seen.pop(ws_id, None)
                     swept += 1
-                    try:
+                    with contextlib.suppress(Exception):
                         await ws.close(code=1001, reason="idle timeout")
-                    except Exception:
-                        pass
             if not conns:
                 self.active_connections.pop(user_id, None)
         return swept

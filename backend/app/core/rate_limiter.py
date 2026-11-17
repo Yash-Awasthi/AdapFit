@@ -14,7 +14,6 @@ import sqlite3
 import threading
 import time
 from pathlib import Path
-from typing import Optional
 
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
@@ -49,7 +48,7 @@ def _matches(path: str, prefix: str) -> bool:
     return path == prefix[:-1] if prefix.endswith("$") else path.startswith(prefix)
 
 
-def _rule(path: str, method: str = "GET") -> Optional[tuple]:
+def _rule(path: str, method: str = "GET") -> tuple | None:
     for prefixes, capacity, rate, name, *methods in RULES:
         if methods and method not in methods[0]:
             continue
@@ -99,15 +98,14 @@ class _PostgresBuckets:
     async def take(self, key: str, capacity: int, rate: float, now: float) -> float:
         from app.core.db import get_pool
 
-        async with (await get_pool()).acquire() as conn:
-            async with conn.transaction():
-                await conn.execute("INSERT INTO rate_limit_buckets (key, tokens, updated_at) VALUES ($1, $2, $3) "
-                                   "ON CONFLICT (key) DO NOTHING", key, float(capacity), now)
-                row = await conn.fetchrow("SELECT tokens, updated_at FROM rate_limit_buckets WHERE key = $1 "
-                                          "FOR UPDATE", key)
-                tokens, wait = _refill(row["tokens"], row["updated_at"], capacity, rate, now)
-                await conn.execute("UPDATE rate_limit_buckets SET tokens = $2, updated_at = $3 WHERE key = $1",
-                                   key, tokens, now)
+        async with (await get_pool()).acquire() as conn, conn.transaction():
+            await conn.execute("INSERT INTO rate_limit_buckets (key, tokens, updated_at) VALUES ($1, $2, $3) "
+                               "ON CONFLICT (key) DO NOTHING", key, float(capacity), now)
+            row = await conn.fetchrow("SELECT tokens, updated_at FROM rate_limit_buckets WHERE key = $1 "
+                                      "FOR UPDATE", key)
+            tokens, wait = _refill(row["tokens"], row["updated_at"], capacity, rate, now)
+            await conn.execute("UPDATE rate_limit_buckets SET tokens = $2, updated_at = $3 WHERE key = $1",
+                               key, tokens, now)
         return wait
 
     async def prune(self, before: float) -> None:

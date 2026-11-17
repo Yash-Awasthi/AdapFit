@@ -1,26 +1,14 @@
-/**
- * Posture Analysis — assessments the pose detector produced, and what to do
- * about them.
- *
- * Posture is measured from body landmarks. This build has no pose detector
- * wired to the camera, so the screen shows the assessment history, the
- * corrective exercises and the workspace tips — all real — and says plainly
- * that a new assessment needs landmarks, instead of scoring a body it has not
- * seen. The analyser used to pick a finding at random: one call in four
- * reported kyphosis.
- */
-import React from 'react';
+
 import {
-  View, Text, TouchableOpacity, StyleSheet, Dimensions, Alert,
+  View, Text, StyleSheet, Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing, radius } from '../../src/theme';
+import { colors, spacing, } from '../../src/theme';
 import { ScreenWrapper } from '../../src/components/ScreenWrapper';
 import { GlassCard, SectionHeaderPremium, ScoreRing, ProgressBarPremium } from '../../src/components/PremiumComponents';
 import { useApis } from '../../src/hooks/useApi';
-import { asArray, asNumber } from '../../src/services/http';
+import { asArray, } from '../../src/services/http';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 interface ScorePoint {
   score: number;
@@ -145,7 +133,7 @@ export default function PostureScreen() {
           <Text style={styles.emptyText}>The exercise list could not be loaded.</Text>
         </GlassCard>
       ) : (
-        exercises.map((exercise, i) => {
+        exercises.map((exercise, _i) => {
           const tint = targetColor(exercise.target);
           return (
             <GlassCard key={exercise.exercise} variant="light" style={styles.exerciseCard}>
@@ -164,7 +152,7 @@ export default function PostureScreen() {
       )}
 
       <SectionHeaderPremium icon="desktop" iconColor="#F59E0B" title="Workspace Setup" />
-      {tips.map((tip, i) => {
+      {tips.map((tip, _i) => {
         const tint = PRIORITY_COLOR[tip.priority] ?? '#94A3B8';
         return (
           <GlassCard key={tip.tip} variant="light" style={styles.exerciseCard}>
@@ -185,7 +173,7 @@ export default function PostureScreen() {
         <>
           <SectionHeaderPremium icon="calendar" iconColor="#22C55E" title="Daily Habits" />
           <GlassCard variant="light" style={styles.sectionCard}>
-            {asArray<string>(plan.daily_habits).map((habit, i) => (
+            {asArray<string>(plan.daily_habits).map((habit, _i) => (
               <View key={habit} style={styles.habitRow}>
                 <Ionicons name="checkmark-circle-outline" size={16} color="#22C55E" />
                 <Text style={styles.habitText}>{habit}</Text>

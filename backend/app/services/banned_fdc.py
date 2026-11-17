@@ -17,7 +17,6 @@ import csv
 import re
 from functools import lru_cache
 from pathlib import Path
-from typing import List, Optional
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "cdsco_prohibited_fdc.tsv"
 
@@ -78,7 +77,7 @@ def _index() -> dict:
     return out
 
 
-def check(generics: List[str], product_name: str = "") -> Optional[dict]:
+def check(generics: list[str], product_name: str = "") -> dict | None:
     """The listing for exactly this combination (and form), the one in force first; None when not listed."""
     have = _forms(product_name)
     rows = [r for r in _index().get(_key(generics), []) if r["forms"] <= have]

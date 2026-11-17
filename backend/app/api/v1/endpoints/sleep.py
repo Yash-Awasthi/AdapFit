@@ -1,6 +1,6 @@
 """Sleep: the journal, its analysis, and the sensor-based tools built on it."""
 from datetime import datetime
-from typing import List, Literal, Optional
+from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field, model_validator
@@ -18,24 +18,24 @@ CLOCK = r"^([01]\d|2[0-3]):[0-5]\d$"
 class SleepLogRequest(BaseModel):
     bedtime: str = Field(pattern=CLOCK, examples=["23:30"])
     wake_time: str = Field(pattern=CLOCK, examples=["07:00"])
-    date: Optional[str] = Field(None, pattern=r"^\d{4}-\d{2}-\d{2}$", description="Morning of waking")
-    total_minutes: Optional[int] = Field(None, ge=1, le=1440, description="Minutes asleep, if measured")
+    date: str | None = Field(None, pattern=r"^\d{4}-\d{2}-\d{2}$", description="Morning of waking")
+    total_minutes: int | None = Field(None, ge=1, le=1440, description="Minutes asleep, if measured")
     source: Literal["manual", "wearable"] = "manual"
-    efficiency_pct: Optional[float] = Field(None, ge=0, le=100)
-    deep_minutes: Optional[float] = Field(None, ge=0)
-    rem_minutes: Optional[float] = Field(None, ge=0)
-    light_minutes: Optional[float] = Field(None, ge=0)
-    awake_minutes: Optional[float] = Field(None, ge=0)
-    deep_pct: Optional[float] = Field(None, ge=0, le=100)
-    rem_pct: Optional[float] = Field(None, ge=0, le=100)
-    light_pct: Optional[float] = Field(None, ge=0, le=100)
-    awake_pct: Optional[float] = Field(None, ge=0, le=100)
-    interruptions: Optional[int] = Field(None, ge=0, le=100)
-    minutes_to_fall_asleep: Optional[float] = Field(None, ge=0, le=600)
-    quality_rating: Optional[int] = Field(None, ge=1, le=5)
-    heart_rate_avg: Optional[float] = Field(None, ge=20, le=250)
-    hrv_avg: Optional[float] = Field(None, ge=1, le=500)
-    notes: Optional[str] = Field(None, max_length=200)
+    efficiency_pct: float | None = Field(None, ge=0, le=100)
+    deep_minutes: float | None = Field(None, ge=0)
+    rem_minutes: float | None = Field(None, ge=0)
+    light_minutes: float | None = Field(None, ge=0)
+    awake_minutes: float | None = Field(None, ge=0)
+    deep_pct: float | None = Field(None, ge=0, le=100)
+    rem_pct: float | None = Field(None, ge=0, le=100)
+    light_pct: float | None = Field(None, ge=0, le=100)
+    awake_pct: float | None = Field(None, ge=0, le=100)
+    interruptions: int | None = Field(None, ge=0, le=100)
+    minutes_to_fall_asleep: float | None = Field(None, ge=0, le=600)
+    quality_rating: int | None = Field(None, ge=1, le=5)
+    heart_rate_avg: float | None = Field(None, ge=20, le=250)
+    hrv_avg: float | None = Field(None, ge=1, le=500)
+    notes: str | None = Field(None, max_length=200)
 
     @model_validator(mode="after")
     def stages_as_minutes(self):
@@ -49,8 +49,8 @@ class SleepLogRequest(BaseModel):
 
 class ProfileRequest(BaseModel):
     age_group: Literal["teenager", "young_adult", "adult", "older_adult"] = "adult"
-    target_bedtime: Optional[str] = Field(None, pattern=CLOCK)
-    target_wake: Optional[str] = Field(None, pattern=CLOCK)
+    target_bedtime: str | None = Field(None, pattern=CLOCK)
+    target_wake: str | None = Field(None, pattern=CLOCK)
 
 
 @router.post("/logs", status_code=201)
@@ -95,13 +95,13 @@ async def set_profile(req: ProfileRequest):
 class SensorSample(BaseModel):
     timestamp: datetime
     movement: float = Field(ge=0, description="Accelerometer magnitude")
-    heart_rate: Optional[int] = Field(None, ge=20, le=250)
+    heart_rate: int | None = Field(None, ge=20, le=250)
 
 
 class SmartAlarmRequest(BaseModel):
     target_time: datetime
     window_minutes: int = Field(30, ge=5, le=90)
-    samples: List[SensorSample] = Field(min_length=1, max_length=5000)
+    samples: list[SensorSample] = Field(min_length=1, max_length=5000)
 
 
 @router.post("/smart-alarm")
@@ -126,7 +126,7 @@ async def smart_alarm_check(req: SmartAlarmRequest):
 
 
 class HypnogramRequest(BaseModel):
-    stages: List[int] = Field(min_length=10, max_length=4000,
+    stages: list[int] = Field(min_length=10, max_length=4000,
                               description="30-second epochs: 0 wake, 1 N1, 2 N2, 3 N3, 4 REM")
 
 
@@ -140,8 +140,8 @@ async def sleep_architecture(req: HypnogramRequest):
 
 
 class OximetryRequest(BaseModel):
-    readings: List[float] = Field(min_length=2, max_length=50000)
-    timestamps: List[datetime] = Field(min_length=2, max_length=50000)
+    readings: list[float] = Field(min_length=2, max_length=50000)
+    timestamps: list[datetime] = Field(min_length=2, max_length=50000)
 
     @model_validator(mode="after")
     def valid(self):
@@ -173,18 +173,19 @@ async def pap_therapy(req: PapRequest):
 class Epoch(BaseModel):
     timestamp: datetime
     acceleration_magnitude: float = Field(ge=0)
-    heart_rate: Optional[float] = Field(None, ge=20, le=250)
+    heart_rate: float | None = Field(None, ge=20, le=250)
 
 
 class StagingRequest(BaseModel):
-    epochs: List[Epoch] = Field(min_length=10, max_length=50000)
-    time_in_bed_min: Optional[float] = Field(None, ge=0, le=1440)
+    epochs: list[Epoch] = Field(min_length=10, max_length=50000)
+    time_in_bed_min: float | None = Field(None, ge=0, le=1440)
 
 
 @router.post("/stages")
 async def stage_from_sensors(req: StagingRequest):
     """Estimate stages from 30-second accelerometer and heart-rate epochs."""
-    from src.sleep.classifier import Epoch as SensorEpoch, SleepStageClassifier
+    from src.sleep.classifier import Epoch as SensorEpoch
+    from src.sleep.classifier import SleepStageClassifier
 
     epochs = [SensorEpoch(e.timestamp, 0, e.acceleration_magnitude, e.heart_rate) for e in req.epochs]
     try:
@@ -211,7 +212,8 @@ async def stage_from_sensors(req: StagingRequest):
 @router.get("/alertness")
 async def alertness_today():
     """Today's alertness curve from the two-process model, timed by your own logged nights."""
-    from datetime import datetime as dt, timedelta as td
+    from datetime import datetime as dt
+    from datetime import timedelta as td
 
     from app.services.fatigue_prediction import SleepPeriod, alertness_curve, summarise
 

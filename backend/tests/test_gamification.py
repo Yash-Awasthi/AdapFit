@@ -1,13 +1,22 @@
 """Tests for Gamification Service."""
-import pytest
-from datetime import datetime, timedelta
+from datetime import datetime
+
 from app.services.gamification import (
-    Achievement, AchievementProgress, AchievementRarity, LeaderboardEntry,
-    LeaderboardPeriod, PointTransaction, UserStreak,
-    calculate_level_progress, calculate_points, calculate_leaderboard_ranks,
-    calculate_weekly_leaderboard, update_streak, calculate_streak_multiplier,
-    calculate_total_points, calculate_user_level, generate_achievement_summary,
-    RARITY_MULTIPLIER,
+    Achievement,
+    AchievementProgress,
+    AchievementRarity,
+    LeaderboardEntry,
+    PointTransaction,
+    UserStreak,
+    calculate_leaderboard_ranks,
+    calculate_level_progress,
+    calculate_points,
+    calculate_streak_multiplier,
+    calculate_total_points,
+    calculate_user_level,
+    calculate_weekly_leaderboard,
+    generate_achievement_summary,
+    update_streak,
 )
 
 

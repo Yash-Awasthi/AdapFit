@@ -12,13 +12,12 @@ the events, and it now runs on events that happened.
 """
 
 import time
-from typing import Any, Dict, List, Optional
-
+from typing import Any
 
 EVENT_KEYS = ("snoring_events", "breathing_pauses", "talking_events", "noise_events")
 
 
-def _events(audio_data: Dict[str, Any], key: str) -> List[Dict]:
+def _events(audio_data: dict[str, Any], key: str) -> list[dict]:
     value = audio_data.get(key)
     return [e for e in value if isinstance(e, dict)] if isinstance(value, list) else []
 
@@ -29,7 +28,7 @@ class SleepAudioAnalyzerService:
     EVENT_KEYS = EVENT_KEYS
 
     def __init__(self):
-        self.sessions: Dict[str, Dict] = {}
+        self.sessions: dict[str, dict] = {}
         self._init_apnea_risk_factors()
 
     def _init_apnea_risk_factors(self):
@@ -44,7 +43,7 @@ class SleepAudioAnalyzerService:
             "family_history": {"weight": 1, "threshold": "yes"},
         }
 
-    def analyze_night_audio(self, user_id: str, audio_data: Dict[str, Any]) -> Dict[str, Any]:
+    def analyze_night_audio(self, user_id: str, audio_data: dict[str, Any]) -> dict[str, Any]:
         """
         Score one night from the events the recorder detected.
 
@@ -136,7 +135,7 @@ class SleepAudioAnalyzerService:
         self.sessions[session_id] = session
         return session
 
-    def get_snoring_trends(self, user_id: str) -> Dict[str, Any]:
+    def get_snoring_trends(self, user_id: str) -> dict[str, Any]:
         """Get snoring trends over time."""
         user_sessions = [s for s in self.sessions.values() if s["user_id"] == user_id]
         if not user_sessions:
@@ -154,7 +153,7 @@ class SleepAudioAnalyzerService:
             "position_impact": "Sleeping on your side typically reduces snoring by 50%",
         }
 
-    def get_snoring_remediation(self) -> List[Dict]:
+    def get_snoring_remediation(self) -> list[dict]:
         """Get snoring remediation strategies."""
         return [
             {"category": "Position", "tips": ["Sleep on your side", "Elevate head 4 inches", "Avoid sleeping on back"], "evidence": "strong"},
@@ -163,7 +162,7 @@ class SleepAudioAnalyzerService:
             {"category": "Medical", "tips": ["Try nasal strips or dilators", "Treat nasal congestion", "Consider CPAP if severe", "See ENT specialist"], "evidence": "strong"},
         ]
 
-    def _assess_apnea_risk(self, snoring: List, pauses: List, data: Dict) -> Dict[str, Any]:
+    def _assess_apnea_risk(self, snoring: list, pauses: list, data: dict) -> dict[str, Any]:
         score = 0
         risk_factors = []
 
@@ -192,7 +191,7 @@ class SleepAudioAnalyzerService:
             "recommendation": "Consult a sleep specialist for formal evaluation" if risk_level == "high" else "Monitor and consider home sleep study" if risk_level == "moderate" else "Low risk — continue healthy sleep habits",
         }
 
-    def _generate_insights(self, snoring, pauses, talking, apnea_risk) -> List[str]:
+    def _generate_insights(self, snoring, pauses, talking, apnea_risk) -> list[str]:
         insights = []
         if snoring:
             minutes = sum(e.get("duration_min", 0) for e in snoring)

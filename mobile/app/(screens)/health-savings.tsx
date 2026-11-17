@@ -5,7 +5,7 @@
  * true, so the category breakdown and history reflect what was actually
  * logged rather than a always-eligible sample month.
  */
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput,
   StatusBar, ActivityIndicator, RefreshControl, Alert,

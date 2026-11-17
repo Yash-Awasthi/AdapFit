@@ -10,16 +10,16 @@ Based on 2025 research on allergy apps:
 """
 
 import time
-from typing import Dict, List, Optional, Any
+from typing import Any
 
 
 class AllergyTrackerService:
     """Comprehensive allergy tracking and management."""
 
     def __init__(self):
-        self._pollen_readings: Dict[str, Dict[str, Any]] = {}
-        self.profiles: Dict[str, Dict] = {}
-        self.symptom_logs: Dict[str, List] = {}
+        self._pollen_readings: dict[str, dict[str, Any]] = {}
+        self.profiles: dict[str, dict] = {}
+        self.symptom_logs: dict[str, list] = {}
         self._init_allergen_data()
 
     def _init_allergen_data(self):
@@ -37,7 +37,7 @@ class AllergyTrackerService:
             4: {"label": "Very Severe", "symptoms": ["all_above", "breathing_difficulty", "anaphylaxis_risk"], "impact": "Immediate medical attention may be needed"},
         }
 
-    def create_profile(self, user_id: str, profile_data: Dict[str, Any]) -> Dict[str, Any]:
+    def create_profile(self, user_id: str, profile_data: dict[str, Any]) -> dict[str, Any]:
         """Create allergy profile."""
         self.profiles[user_id] = {
             "user_id": user_id,
@@ -45,12 +45,12 @@ class AllergyTrackerService:
             "allergy_types": profile_data.get("types", []),  # environmental, food, drug, contact
             "severity_baseline": profile_data.get("severity", "moderate"),
             "medications": profile_data.get("current_medications", []),
-            "immunotherapy": profile_data.get("immunotherapy", None),
+            "immunotherapy": profile_data.get("immunotherapy"),
             "created_at": time.time(),
         }
         return self.profiles[user_id]
 
-    def log_symptoms(self, user_id: str, date: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    def log_symptoms(self, user_id: str, date: str, data: dict[str, Any]) -> dict[str, Any]:
         """Log daily allergy symptoms."""
         if user_id not in self.symptom_logs:
             self.symptom_logs[user_id] = []
@@ -82,7 +82,7 @@ class AllergyTrackerService:
         self.symptom_logs[user_id].append(entry)
         return entry
 
-    def record_pollen_reading(self, location: str, counts: Dict[str, int]) -> Dict[str, Any]:
+    def record_pollen_reading(self, location: str, counts: dict[str, int]) -> dict[str, Any]:
         """Store a pollen count per type for a location, from a pollen service."""
         self._pollen_readings[location] = {
             "counts": {str(k): int(v) for k, v in counts.items()},
@@ -103,7 +103,7 @@ class AllergyTrackerService:
             return "high"
         return "very_high"
 
-    async def fetch_pollen(self, location: str) -> Dict[str, Any]:
+    async def fetch_pollen(self, location: str) -> dict[str, Any]:
         """Fetch live pollen counts, record them, and return the levels."""
         from app.services import open_meteo
 
@@ -128,16 +128,16 @@ class AllergyTrackerService:
         "mugwort": "weed", "ragweed": "weed",
     }
 
-    def _to_categories(self, counts: Dict[str, float]) -> Dict[str, int]:
+    def _to_categories(self, counts: dict[str, float]) -> dict[str, int]:
         """Sum species counts into the categories this tracker reports."""
-        totals: Dict[str, float] = {}
+        totals: dict[str, float] = {}
         for species, value in counts.items():
             category = self.SPECIES_CATEGORY.get(species)
             if category:
                 totals[category] = totals.get(category, 0) + float(value)
         return {category: int(round(value)) for category, value in totals.items()}
 
-    def get_pollen_forecast(self, location: str, days: int = 3) -> Dict[str, Any]:
+    def get_pollen_forecast(self, location: str, days: int = 3) -> dict[str, Any]:
         """
         Pollen counts for a location, from the last recorded reading.
 
@@ -178,7 +178,7 @@ class AllergyTrackerService:
             "forecast_days_available": 0,
         }
 
-    def analyze_triggers(self, user_id: str) -> Dict[str, Any]:
+    def analyze_triggers(self, user_id: str) -> dict[str, Any]:
         """Analyze symptom patterns to identify triggers."""
         logs = self.symptom_logs.get(user_id, [])
         if len(logs) < 3:
@@ -212,7 +212,7 @@ class AllergyTrackerService:
             "medication_effectiveness": self._analyze_medication_effectiveness(logs),
         }
 
-    def get_medication_reminders(self, user_id: str) -> List[Dict[str, Any]]:
+    def get_medication_reminders(self, user_id: str) -> list[dict[str, Any]]:
         """Get medication reminders based on profile and symptoms."""
         profile = self.profiles.get(user_id, {})
         meds = profile.get("medications", [])
@@ -237,7 +237,7 @@ class AllergyTrackerService:
 
         return reminders
 
-    def get_immunotherapy_progress(self, user_id: str) -> Dict[str, Any]:
+    def get_immunotherapy_progress(self, user_id: str) -> dict[str, Any]:
         """Track immunotherapy progress."""
         profile = self.profiles.get(user_id, {})
         immunotherapy = profile.get("immunotherapy")
@@ -256,17 +256,17 @@ class AllergyTrackerService:
             "next_appointment": "Schedule with allergist",
         }
 
-    def _get_worst_symptoms(self, logs: List[Dict]) -> List[str]:
+    def _get_worst_symptoms(self, logs: list[dict]) -> list[str]:
         symptom_counts = {}
         for log in logs:
             for symptom in log.get("symptoms", []):
                 symptom_counts[symptom] = symptom_counts.get(symptom, 0) + 1
         return sorted(symptom_counts.keys(), key=lambda x: symptom_counts[x], reverse=True)[:5]
 
-    def _detect_seasonal_pattern(self, logs: List[Dict]) -> Dict[str, Any]:
+    def _detect_seasonal_pattern(self, logs: list[dict]) -> dict[str, Any]:
         return {"pattern": "spring_fall", "peak_months": ["March", "September"], "confidence": 0.8}
 
-    def _analyze_medication_effectiveness(self, logs: List[Dict]) -> Dict[str, Any]:
+    def _analyze_medication_effectiveness(self, logs: list[dict]) -> dict[str, Any]:
         med_days = [l for l in logs if l.get("medication_taken")]
         no_med_days = [l for l in logs if not l.get("medication_taken")]
         avg_med = sum(l["severity"] for l in med_days) / max(1, len(med_days))

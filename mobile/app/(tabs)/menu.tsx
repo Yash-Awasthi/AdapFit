@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Switch, Alert } from 'react-native';
+import { useEffect, useState } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Switch, } from 'react-native';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme, AccentName, CARD_SHADOW } from '../../src/services/theme';
+import { useTheme, type AccentName, CARD_SHADOW } from '../../src/services/theme';
 import { api } from '../../src/services/api';
 import { useUserStore } from '../../src/stores';
 import { LoadingScreen } from '../../src/components';

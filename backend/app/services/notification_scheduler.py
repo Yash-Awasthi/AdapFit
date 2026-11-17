@@ -4,14 +4,15 @@ Manages scheduled notifications for workout reminders, recovery check-ins,
 and other time-based alerts.
 """
 import uuid
-from datetime import datetime, timedelta, timezone
-from typing import Optional
+from datetime import UTC, datetime
+from enum import StrEnum
+
 from pydantic import BaseModel, Field
-from enum import Enum
+
 from app.core.durable import durable_dict
 
 
-class NotificationType(str, Enum):
+class NotificationType(StrEnum):
     WORKOUT_REMINDER = "workout_reminder"
     RECOVERY_CHECKIN = "recovery_checkin"
     SLEEP_REMINDER = "sleep_reminder"
@@ -20,7 +21,7 @@ class NotificationType(str, Enum):
     CUSTOM = "custom"
 
 
-class NotificationPriority(str, Enum):
+class NotificationPriority(StrEnum):
     LOW = "low"
     NORMAL = "normal"
     HIGH = "high"
@@ -57,7 +58,7 @@ notification_preferences = durable_dict("app.services.notification_scheduler.not
 
 
 def _now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def create_notification(

@@ -12,10 +12,10 @@ References:
 """
 
 from __future__ import annotations
+
 from dataclasses import dataclass, field
-from typing import Optional
-from datetime import datetime, timezone
-import json
+from datetime import UTC, datetime
+
 from app.core.durable import durable_dict
 
 
@@ -92,7 +92,7 @@ def _adapt(profile: PersonalizationProfile, signal: str, value: float):
         profile.workout_duration_preference = min(120, profile.workout_duration_preference + 5)
 
     profile.total_feedback_signals += 1
-    profile.last_updated = datetime.now(timezone.utc).isoformat()
+    profile.last_updated = datetime.now(UTC).isoformat()
 
 
 def record_workout_accepted(user_id: str, exercise_ids: list[str]):

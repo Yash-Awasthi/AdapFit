@@ -11,12 +11,12 @@ Aggregates data into unified biometric stream for real-time workout analysis.
 """
 
 from __future__ import annotations
-import asyncio
+
+import contextlib
 import json
-import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
-from typing import Optional
 
 from app.core.dependencies import authenticate_websocket
 
@@ -36,10 +36,8 @@ async def _broadcast_to_user(user_id: str, data: dict):
     """Broadcast aggregated data to all of user's sensor connections."""
     connections = _connections.get(user_id, {})
     for ws in connections.values():
-        try:
+        with contextlib.suppress(Exception):
             await ws.send_json(data)
-        except Exception:
-            pass
 
 
 @router.websocket("/ws/{user_id}")
@@ -83,7 +81,7 @@ async def sensor_websocket(websocket: WebSocket, user_id: str):
                 # Buffer the reading
                 reading = {
                     **data,
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "timestamp": datetime.now(UTC).isoformat(),
                     "sensor": sensor,
                 }
                 buffer = _sensor_buffers.setdefault(user_id, {}).setdefault(sensor, [])
@@ -124,7 +122,7 @@ async def sensor_websocket(websocket: WebSocket, user_id: str):
 
     except WebSocketDisconnect:
         pass
-    except Exception as e:
+    except Exception:
         pass
     finally:
         # Clean up
@@ -183,7 +181,7 @@ def _aggregate_biometrics(user_id: str) -> dict:
         result["body_temp_c"] = temp_buffer[-1].get("value", 0)
 
     result["sensors_connected"] = list(buffers.keys())
-    result["last_update"] = datetime.now(timezone.utc).isoformat()
+    result["last_update"] = datetime.now(UTC).isoformat()
 
     return result
 

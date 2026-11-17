@@ -4,10 +4,12 @@ When a user joins, logs progress, or completes a milestone,
 all connected clients in that challenge see the update instantly.
 """
 from __future__ import annotations
+
 import json
 import time
 from collections import defaultdict
-from fastapi import APIRouter, WebSocket, WebSocketDisconnect, Query
+
+from fastapi import APIRouter, Query, WebSocket, WebSocketDisconnect
 
 from app.core.dependencies import authenticate_websocket
 

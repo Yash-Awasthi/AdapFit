@@ -5,10 +5,10 @@
  * which derives them from the real start date and logged cravings, so a new
  * profile shows zero days rather than a stranger's streak.
  */
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput,
-  StatusBar, Dimensions, ActivityIndicator, RefreshControl, Alert,
+  StatusBar, ActivityIndicator, RefreshControl, Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';

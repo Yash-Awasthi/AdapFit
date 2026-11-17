@@ -2,9 +2,8 @@
 Chronic Disease Management Platform
 Tracks multiple chronic conditions, medication adherence, symptom patterns, and care plans.
 """
-from datetime import datetime, timedelta
-from typing import Dict, List, Optional
 import uuid
+from datetime import datetime, timedelta
 
 
 class ChronicDiseaseManager:
@@ -60,13 +59,13 @@ class ChronicDiseaseManager:
     }
 
     def __init__(self):
-        self.patients: Dict[str, dict] = {}
-        self.condition_logs: Dict[str, List[dict]] = {}
-        self.care_plans: Dict[str, dict] = {}
-        self.symptom_diaries: Dict[str, List[dict]] = {}
-        self.medication_logs: Dict[str, List[dict]] = {}
-        self.vital_logs: Dict[str, List[dict]] = {}
-        self.goals: Dict[str, List[dict]] = {}
+        self.patients: dict[str, dict] = {}
+        self.condition_logs: dict[str, list[dict]] = {}
+        self.care_plans: dict[str, dict] = {}
+        self.symptom_diaries: dict[str, list[dict]] = {}
+        self.medication_logs: dict[str, list[dict]] = {}
+        self.vital_logs: dict[str, list[dict]] = {}
+        self.goals: dict[str, list[dict]] = {}
 
     def register_condition(self, user_id: str, condition_key: str, diagnosed_date: str, severity: str = "moderate", notes: str = "") -> dict:
         condition = self.SUPPORTED_CONDITIONS.get(condition_key)
@@ -93,7 +92,7 @@ class ChronicDiseaseManager:
         }
         return entry
 
-    def log_symptoms(self, user_id: str, condition_key: str, symptoms: List[str], severity: int, notes: str = "") -> dict:
+    def log_symptoms(self, user_id: str, condition_key: str, symptoms: list[str], severity: int, notes: str = "") -> dict:
         entry = {
             "id": str(uuid.uuid4()),
             "condition": condition_key,
@@ -124,7 +123,7 @@ class ChronicDiseaseManager:
         self.vital_logs.setdefault(user_id, []).append(entry)
         return entry
 
-    def log_medication(self, user_id: str, medication: str, dosage: str, taken: bool, side_effects: List[str] = None) -> dict:
+    def log_medication(self, user_id: str, medication: str, dosage: str, taken: bool, side_effects: list[str] = None) -> dict:
         entry = {
             "id": str(uuid.uuid4()),
             "medication": medication,

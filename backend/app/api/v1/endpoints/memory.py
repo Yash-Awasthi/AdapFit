@@ -1,9 +1,10 @@
 """
 Conversational Memory API endpoints.
 """
-from fastapi import APIRouter, HTTPException
+
+from fastapi import APIRouter
 from pydantic import BaseModel, Field
-from typing import Optional, List, Dict, Any
+
 from app.services.conversational_memory import conversational_memory
 
 router = APIRouter()
@@ -17,7 +18,7 @@ class TurnRequest(BaseModel):
     session_id: str
     role: str = Field(pattern="^(user|assistant)$")
     content: str = Field(min_length=1, max_length=5000)
-    intent: Optional[str] = None
+    intent: str | None = None
 
 
 class SessionEndRequest(BaseModel):

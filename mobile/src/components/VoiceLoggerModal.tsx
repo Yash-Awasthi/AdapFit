@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -8,7 +8,6 @@ import {
   StyleSheet,
   Animated,
   Easing,
-  Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -36,7 +35,7 @@ const PRESET_PHRASES = [
 ];
 
 // Soundwave bar component
-function SoundwaveBar({ index, isActive }: { index: number; isActive: boolean }) {
+function SoundwaveBar({ index: _index, isActive }: { index: number; isActive: boolean }) {
   const { theme } = useTheme();
   const animValue = useRef(new Animated.Value(0.3)).current;
 
@@ -286,7 +285,7 @@ export function VoiceLoggerModal({ visible, onClose, onSetLogged }: VoiceLoggerM
           {/* Presets */}
           <View style={styles.presetContainer}>
             <Text style={[styles.presetLabel, { color: theme.textMuted }]}>Quick Presets:</Text>
-            {PRESET_PHRASES.map((phrase, i) => (
+            {PRESET_PHRASES.map((phrase, _i) => (
               <TouchableOpacity
                 key={phrase}
                 style={[styles.presetChip, { backgroundColor: theme.background }]}

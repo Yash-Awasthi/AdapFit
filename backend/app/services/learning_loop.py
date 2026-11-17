@@ -3,10 +3,9 @@ AdapFit Continuous Learning Feedback Loop
 Collects user feedback on predictions and recommendations,
 tracks accuracy over time, and triggers model retraining.
 """
-from typing import Dict, List, Any, Optional
-from datetime import datetime, timedelta, timezone
-from dataclasses import dataclass, field, asdict
-import math
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Any
 
 
 @dataclass
@@ -15,11 +14,11 @@ class PredictionRecord:
     user_id: str
     prediction_type: str  # "readiness", "workout_rpe", "volume_capacity", "recovery_score"
     predicted_value: Any
-    context_features: Dict[str, Any]
+    context_features: dict[str, Any]
     timestamp: str
-    actual_value: Optional[Any] = None
-    user_feedback: Optional[str] = None  # "accurate", "too_high", "too_low", "way_off"
-    feedback_timestamp: Optional[str] = None
+    actual_value: Any | None = None
+    user_feedback: str | None = None  # "accurate", "too_high", "too_low", "way_off"
+    feedback_timestamp: str | None = None
 
 
 @dataclass
@@ -28,11 +27,11 @@ class RecommendationRecord:
     user_id: str
     recommendation_type: str  # "workout", "rest", "deload", "nutrition"
     recommendation: str
-    context: Dict[str, Any]
+    context: dict[str, Any]
     timestamp: str
-    user_action: Optional[str] = None  # "followed", "modified", "ignored"
-    outcome_rating: Optional[int] = None  # 1-5
-    feedback_timestamp: Optional[str] = None
+    user_action: str | None = None  # "followed", "modified", "ignored"
+    outcome_rating: int | None = None  # 1-5
+    feedback_timestamp: str | None = None
 
 
 class ContinuousLearningLoop:
@@ -42,10 +41,10 @@ class ContinuousLearningLoop:
     """
 
     def __init__(self):
-        self._predictions: Dict[str, List[PredictionRecord]] = {}  # user_id -> records
-        self._recommendations: Dict[str, List[RecommendationRecord]] = {}
-        self._accuracy_stats: Dict[str, Dict] = {}  # prediction_type -> stats
-        self._feedback_queue: List[Dict] = []  # pending retrain triggers
+        self._predictions: dict[str, list[PredictionRecord]] = {}  # user_id -> records
+        self._recommendations: dict[str, list[RecommendationRecord]] = {}
+        self._accuracy_stats: dict[str, dict] = {}  # prediction_type -> stats
+        self._feedback_queue: list[dict] = []  # pending retrain triggers
 
         # Retrain thresholds
         self.RETRAIN_BATCH_SIZE = 10  # retrain after N new feedbacks
@@ -53,17 +52,17 @@ class ContinuousLearningLoop:
 
     def record_prediction(
         self, user_id: str, prediction_type: str,
-        predicted_value: Any, context_features: Dict[str, Any]
+        predicted_value: Any, context_features: dict[str, Any]
     ) -> str:
         """Record a prediction for later comparison."""
-        pred_id = f"pred_{user_id}_{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S%f')[:16]}"
+        pred_id = f"pred_{user_id}_{datetime.now(UTC).strftime('%Y%m%d%H%M%S%f')[:16]}"
         record = PredictionRecord(
             prediction_id=pred_id,
             user_id=user_id,
             prediction_type=prediction_type,
             predicted_value=predicted_value,
             context_features=context_features,
-            timestamp=datetime.now(timezone.utc).isoformat(),
+            timestamp=datetime.now(UTC).isoformat(),
         )
 
         if user_id not in self._predictions:
@@ -74,7 +73,7 @@ class ContinuousLearningLoop:
 
     def record_feedback(
         self, prediction_id: str, actual_value: Any, user_feedback: str = "accurate"
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Record feedback on a prediction."""
         # Find the prediction
         record = None
@@ -91,7 +90,7 @@ class ContinuousLearningLoop:
 
         record.actual_value = actual_value
         record.user_feedback = user_feedback
-        record.feedback_timestamp = datetime.now(timezone.utc).isoformat()
+        record.feedback_timestamp = datetime.now(UTC).isoformat()
 
         # Update accuracy stats
         self._update_accuracy_stats(record)
@@ -116,8 +115,8 @@ class ContinuousLearningLoop:
         }
 
     def record_recommendation_feedback(
-        self, rec_id: str, user_action: str, outcome_rating: Optional[int] = None
-    ) -> Dict[str, Any]:
+        self, rec_id: str, user_action: str, outcome_rating: int | None = None
+    ) -> dict[str, Any]:
         """Record feedback on a coaching recommendation."""
         record = None
         for user_records in self._recommendations.values():
@@ -133,11 +132,11 @@ class ContinuousLearningLoop:
 
         record.user_action = user_action
         record.outcome_rating = outcome_rating
-        record.feedback_timestamp = datetime.now(timezone.utc).isoformat()
+        record.feedback_timestamp = datetime.now(UTC).isoformat()
 
         return {"status": "recorded", "rec_id": rec_id}
 
-    def get_accuracy_report(self, prediction_type: Optional[str] = None) -> Dict[str, Any]:
+    def get_accuracy_report(self, prediction_type: str | None = None) -> dict[str, Any]:
         """Get accuracy statistics for predictions."""
         if prediction_type:
             stats = self._accuracy_stats.get(prediction_type, {})
@@ -158,7 +157,7 @@ class ContinuousLearningLoop:
             ),
         }
 
-    def get_calibration_data(self, prediction_type: str) -> Dict[str, Any]:
+    def get_calibration_data(self, prediction_type: str) -> dict[str, Any]:
         """
         Get calibration data: how well do confidence scores
         match actual accuracy?
@@ -208,7 +207,7 @@ class ContinuousLearningLoop:
             ),
         }
 
-    def get_retrain_data(self) -> Dict[str, Any]:
+    def get_retrain_data(self) -> dict[str, Any]:
         """Get accumulated feedback data ready for model retraining."""
         features = []
         labels = []
@@ -229,13 +228,13 @@ class ContinuousLearningLoop:
             "feedback_queue_size": len(self._feedback_queue),
         }
 
-    def pop_retrain_batch(self) -> List[Dict]:
+    def pop_retrain_batch(self) -> list[dict]:
         """Pop accumulated feedback for retraining. Clears the queue."""
         batch = self._feedback_queue[:self.RETRAIN_BATCH_SIZE]
         self._feedback_queue = self._feedback_queue[self.RETRAIN_BATCH_SIZE:]
         return batch
 
-    def get_user_feedback_summary(self, user_id: str) -> Dict[str, Any]:
+    def get_user_feedback_summary(self, user_id: str) -> dict[str, Any]:
         """Get feedback summary for a specific user."""
         records = self._predictions.get(user_id, [])
         total = len(records)
@@ -258,7 +257,7 @@ class ContinuousLearningLoop:
             "accuracy_rate": round(accurate_pct, 1),
         }
 
-    def get_status(self) -> Dict[str, Any]:
+    def get_status(self) -> dict[str, Any]:
         return {
             "total_predictions": sum(len(r) for r in self._predictions.values()),
             "total_recommendations": sum(len(r) for r in self._recommendations.values()),
@@ -308,7 +307,7 @@ class ContinuousLearningLoop:
         except (ValueError, TypeError):
             return 0.0
 
-    def _features_to_vector(self, features: Dict[str, Any]) -> Optional[List[float]]:
+    def _features_to_vector(self, features: dict[str, Any]) -> list[float] | None:
         """Convert feature dict to numeric vector for ML training."""
         vector = []
         key_order = [

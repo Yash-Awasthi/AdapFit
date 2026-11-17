@@ -22,10 +22,34 @@ jobs:
       # MediaPipe's native libraries and the pose model, so the pose fixture test runs.
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libegl1 libgles2
       - run: curl -fsSL -o app/data/pose_landmarker_full.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task
-      # Syntax errors and undefined names only; the style backlog is not a release blocker.
-      - run: uv run ruff check app scripts --select E9,F63,F7,F82
+      # The rule set lives in pyproject.toml [tool.ruff.lint]: unused names, real bugs,
+      # import order, dead simplifications, blocking calls in async code, stale annotations.
+      - run: uv run ruff check app scripts tests
+      # mypy --strict over the files that already pass it (backend/scripts/typecheck_files.json).
+      # The list only grows: a file is added at zero errors and never removed.
+      - run: uv run python -m scripts.typecheck
+      # Every service attribute holding records must be durable or an explicit decision (docs/STATE-AUDIT.md).
+      - run: uv run python -m scripts.audit_service_state --check
       - run: uv run python -m pytest tests -q -p no:warnings
       - run: uv export --frozen --no-dev --no-emit-project -o "$RUNNER_TEMP/requirements.txt" && uv run pip-audit --disable-pip -r "$RUNNER_TEMP/requirements.txt"
+
+  # A number the docs quote must come from scripts/repo_facts.py, not a keyboard.
+  docs-drift:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.3.0
+        with:
+          python-version: '3.14'
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --frozen
+      # MediaPipe model so importing app.main is identical to the backend job.
+      - run: curl -fsSL -o app/data/pose_landmarker_full.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task
+      - run: uv run python -m scripts.render_docs --check
 
   mobile:
     runs-on: ubuntu-latest
@@ -40,12 +64,9 @@ jobs:
           cache: npm
           cache-dependency-path: mobile/package-lock.json
       - run: npm ci
-      - run: npx tsc --noEmit
-      - run: npm run check:sections
-      - run: npm run lint
-      - run: for f in src/services/*.check.ts src/theme/*.check.ts; do node "$f" || exit 1; done
-      # High and critical fail the build except the unpatched ones listed in the script (docs/SECURITY.md).
-      - run: node scripts/audit-gate.mjs
+      # tsc -> biome (errors) -> section map -> *.check.ts logic -> dependency audit gate.
+      # Same command a developer runs locally, so CI cannot drift from it.
+      - run: npm run verify
 
   image:
     runs-on: ubuntu-latest

@@ -1,6 +1,6 @@
 """Exercise service behavior contract."""
-from app.services.exercise_service import exercise_service
 from app.models.schemas import ReadinessState
+from app.services.exercise_service import exercise_service
 
 
 def test_catalog_loads():

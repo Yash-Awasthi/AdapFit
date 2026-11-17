@@ -8,16 +8,15 @@ AdapFit Voice Engine API
 from __future__ import annotations
 
 import base64
-from typing import Optional
 
-from fastapi import APIRouter, HTTPException, UploadFile, File, Form
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
 from app.services.voice_engine import (
-    transcribe_audio_bytes,
-    synthesize_speech,
-    list_voices,
     get_status,
+    list_voices,
+    synthesize_speech,
+    transcribe_audio_bytes,
 )
 
 router = APIRouter()
@@ -33,7 +32,7 @@ class SpeakRequest(BaseModel):
 @router.post("/transcribe")
 async def transcribe(
     file: UploadFile = File(...),
-    language: Optional[str] = Form(None),
+    language: str | None = Form(None),
 ):
     """Transcribe an uploaded audio file to text (faster-whisper, fully local)."""
     data = await file.read()
@@ -50,7 +49,7 @@ async def transcribe_base64(payload: dict):
     """Transcribe base64-encoded audio (mobile-friendly)."""
     b64 = payload.get("audio_base64", "")
     filename = payload.get("filename", "audio.wav")
-    language = payload.get("language")
+    payload.get("language")
     if not b64:
         raise HTTPException(status_code=400, detail="audio_base64 required")
     try:

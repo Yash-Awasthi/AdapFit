@@ -16,7 +16,6 @@ import sqlite3
 import threading
 import time
 from pathlib import Path
-from typing import List, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -42,7 +41,7 @@ class _SQLite:
         with self._lock, self._db:
             self._db.execute("INSERT INTO security_audit VALUES (?, ?, ?, ?, ?, ?)", row)
 
-    async def query(self, user_id: Optional[str], limit: int):
+    async def query(self, user_id: str | None, limit: int):
         sql = "SELECT at, event, user_id, actor_id, ip, details FROM security_audit"
         args: list = []
         if user_id:
@@ -67,7 +66,7 @@ class _Postgres:
             await conn.execute("INSERT INTO security_audit (at, event, user_id, actor_id, ip, details) "
                                "VALUES (to_timestamp($1), $2, $3, $4, $5, $6)", *row)
 
-    async def query(self, user_id: Optional[str], limit: int):
+    async def query(self, user_id: str | None, limit: int):
         pool = await self._pool()
         sql = "SELECT extract(epoch FROM at) AS at, event, user_id, actor_id, ip, details FROM security_audit"
         async with pool.acquire() as conn:
@@ -109,7 +108,7 @@ async def record(event: str, user_id: str = "", actor_id: str = "", ip: str = ""
         logger.exception("security audit write failed: %s", event)
 
 
-async def entries(user_id: Optional[str] = None, limit: int = 100) -> List[dict]:
+async def entries(user_id: str | None = None, limit: int = 100) -> list[dict]:
     """Newest first; with a user id, events about that account or done by it."""
     limit = max(1, min(int(limit), 1000))
     return [{"at": float(at), "event": event, "user_id": uid, "actor_id": actor, "ip": ip,
@@ -117,7 +116,7 @@ async def entries(user_id: Optional[str] = None, limit: int = 100) -> List[dict]
             for at, event, uid, actor, ip, details in await _store().query(user_id, limit)]
 
 
-async def purge_expired(now: Optional[float] = None) -> int:
+async def purge_expired(now: float | None = None) -> int:
     return await _store().purge((now or time.time()) - RETENTION_SECONDS)
 
 

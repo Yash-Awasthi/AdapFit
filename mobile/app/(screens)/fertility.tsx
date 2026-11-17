@@ -5,7 +5,7 @@
  * seven. Each stage says what it is waiting for instead of showing day 14
  * of a cycle nobody logged.
  */
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput,
   StatusBar, ActivityIndicator, RefreshControl, Alert,
@@ -63,7 +63,7 @@ export default function FertilityScreen() {
   const predict = data.predict?.data;
   const insights = data.insights?.data;
   const needsProfile = predict?.error === 'Set up profile first';
-  const needsFirstLog = predict?.error === 'No cycle data logged yet' || predict?.error === 'Cannot determine last period start';
+  const _needsFirstLog = predict?.error === 'No cycle data logged yet' || predict?.error === 'Cannot determine last period start';
   const hasPrediction = !!predict && !predict.error;
 
   const setup = useCallback(async () => {

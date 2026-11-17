@@ -1,9 +1,9 @@
 """
 API Rate Limiter & Quota Management API
 """
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Optional
 
 router = APIRouter(prefix="/rate-limit", tags=["API Rate Limiting"])
 

@@ -2,7 +2,7 @@
  * Subtle sync status indicator: Synced / Syncing / Offline / Sync Error.
  */
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { getSyncState, onSyncStateChange, type SyncState } from '../services/sync';
 import { useTheme } from '../services/theme';

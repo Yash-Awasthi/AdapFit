@@ -2,8 +2,6 @@
 Health Accessibility — WCAG compliance and accessibility features
 """
 from datetime import datetime
-from typing import Dict, List, Optional
-import uuid
 
 
 class HealthAccessibility:
@@ -30,8 +28,8 @@ class HealthAccessibility:
     }
 
     def __init__(self):
-        self.user_preferences: Dict[str, dict] = {}
-        self.accessibility_audit: Dict[str, dict] = {}
+        self.user_preferences: dict[str, dict] = {}
+        self.accessibility_audit: dict[str, dict] = {}
 
     def set_preferences(self, user_id: str, preferences: dict) -> dict:
         current = self.user_preferences.get(user_id, {})
@@ -70,7 +68,7 @@ class HealthAccessibility:
     def get_voice_commands(self) -> dict:
         return self.VOICE_COMMANDS
 
-    def get_color_blind_palettes(self) -> List[dict]:
+    def get_color_blind_palettes(self) -> list[dict]:
         return [
             {"name": "Deuteranopia (Red-Green)", "primary": "#0077BB", "secondary": "#EE7733", "danger": "#CC3311", "success": "#009988"},
             {"name": "Protanopia (Red-Green)", "primary": "#004488", "secondary": "#DDAA33", "danger": "#BB5566", "success": "#000000"},

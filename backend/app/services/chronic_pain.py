@@ -11,16 +11,15 @@ Based on 2025 chronic pain app research:
 """
 
 import time
-import random
-from typing import Dict, List, Optional, Any
+from typing import Any
 
 
 class ChronicPainService:
     """Comprehensive chronic pain management and tracking."""
 
     def __init__(self):
-        self.profiles: Dict[str, Dict] = {}
-        self.pain_logs: Dict[str, List] = {}
+        self.profiles: dict[str, dict] = {}
+        self.pain_logs: dict[str, list] = {}
         self._init_pain_resources()
 
     def _init_pain_resources(self):
@@ -80,7 +79,7 @@ class ChronicPainService:
             10: {"label": "Unbearable", "color": "#450A0A", "function": "Emergency care needed"},
         }
 
-    def create_profile(self, user_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    def create_profile(self, user_id: str, data: dict[str, Any]) -> dict[str, Any]:
         """Create chronic pain profile."""
         conditions = data.get("conditions", ["back_pain"])
 
@@ -98,7 +97,7 @@ class ChronicPainService:
 
         return self.profiles[user_id]
 
-    def log_pain(self, user_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    def log_pain(self, user_id: str, data: dict[str, Any]) -> dict[str, Any]:
         """Log pain entry."""
         if user_id not in self.pain_logs:
             self.pain_logs[user_id] = []
@@ -126,11 +125,11 @@ class ChronicPainService:
         self.pain_logs[user_id].append(entry)
         return entry
 
-    def get_pain_history(self, user_id: str, limit: int = 30) -> List[Dict[str, Any]]:
+    def get_pain_history(self, user_id: str, limit: int = 30) -> list[dict[str, Any]]:
         """This user's diary entries, oldest first."""
         return self.pain_logs.get(user_id, [])[-limit:]
 
-    def analyze_triggers(self, user_id: str) -> Dict[str, Any]:
+    def analyze_triggers(self, user_id: str) -> dict[str, Any]:
         """Analyze pain triggers and correlations."""
         logs = self.pain_logs.get(user_id, [])
         if len(logs) < 5:
@@ -171,7 +170,7 @@ class ChronicPainService:
             "recommendation": f"Focus on managing {triggers[0]['trigger']}" if triggers else "Keep logging to identify patterns",
         }
 
-    def get_treatment_effectiveness(self, user_id: str) -> Dict[str, Any]:
+    def get_treatment_effectiveness(self, user_id: str) -> dict[str, Any]:
         """Analyze treatment effectiveness."""
         logs = self.pain_logs.get(user_id, [])
         if not logs:
@@ -198,7 +197,7 @@ class ChronicPainService:
         treatments.sort(key=lambda x: x["avg_relief_percent"], reverse=True)
         return {"treatments": treatments, "best_treatment": treatments[0] if treatments else None}
 
-    def get_flare_management(self) -> Dict[str, Any]:
+    def get_flare_management(self) -> dict[str, Any]:
         """Get flare management plan."""
         return {
             "flare_recognition": [
@@ -228,7 +227,7 @@ class ChronicPainService:
             ],
         }
 
-    def get_cbt_techniques(self) -> List[Dict]:
+    def get_cbt_techniques(self) -> list[dict]:
         return self.cbt_techniques
 
 

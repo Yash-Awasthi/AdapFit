@@ -5,18 +5,17 @@ Workouts become workout logs and Garmin nights become sleep-journal entries,
 so imported history feeds training form, the briefing and achievements like
 anything logged in the app. Re-importing the same file adds nothing twice.
 """
-from datetime import datetime, timedelta, timezone
-from typing import Optional
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
+from app.core.durable import durable_dict
 from app.core.per_user import current_user_id
 from app.core.storage import storage
 from app.services.garmin_import import import_sleep_records, import_workouts
 from app.services.sleep_tracker import sleep_journal
 from app.services.strava_import import import_activities
-from app.core.durable import durable_dict
 
 router = APIRouter()
 MAX_GPX_BYTES = 5_000_000
@@ -24,8 +23,8 @@ _import_log = durable_dict("app.api.v1.endpoints.wearable_api._import_log")
 
 
 class GarminImportInput(BaseModel):
-    workouts: Optional[list[dict]] = Field(None, max_length=5000)
-    sleep_records: Optional[list[dict]] = Field(None, max_length=5000)
+    workouts: list[dict] | None = Field(None, max_length=5000)
+    sleep_records: list[dict] | None = Field(None, max_length=5000)
 
 
 class StravaImportInput(BaseModel):
@@ -51,7 +50,7 @@ async def _save_workout(uid: str, seen: set[str], external_id: str, entry: dict)
 
 def _log(uid: str, source: str, imported: int, skipped: int) -> None:
     _import_log.setdefault(uid, []).append({"source": source, "imported": imported, "skipped": skipped,
-                                            "timestamp": datetime.now(timezone.utc).isoformat()})
+                                            "timestamp": datetime.now(UTC).isoformat()})
 
 
 @router.post("/garmin/import")

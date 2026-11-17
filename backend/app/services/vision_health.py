@@ -2,9 +2,8 @@
 Vision Health & Eye Care Tracking
 Eye exam reminders, prescription tracking, screen time eye strain, vision exercises.
 """
-from datetime import datetime, timedelta
-from typing import Dict, List, Optional
 import uuid
+from datetime import datetime, timedelta
 
 
 class VisionHealthService:
@@ -29,11 +28,11 @@ class VisionHealthService:
     ]
 
     def __init__(self):
-        self.prescriptions: Dict[str, List[dict]] = {}
-        self.eye_exams: Dict[str, List[dict]] = {}
-        self.screen_time_logs: Dict[str, List[dict]] = {}
-        self.exercise_logs: Dict[str, List[dict]] = {}
-        self.strain_logs: Dict[str, List[dict]] = {}
+        self.prescriptions: dict[str, list[dict]] = {}
+        self.eye_exams: dict[str, list[dict]] = {}
+        self.screen_time_logs: dict[str, list[dict]] = {}
+        self.exercise_logs: dict[str, list[dict]] = {}
+        self.strain_logs: dict[str, list[dict]] = {}
 
     def add_prescription(self, user_id: str, right_eye: dict, left_eye: dict, pupillary_distance: float, doctor: str, date_issued: str, expiry: str) -> dict:
         rx = {
@@ -50,7 +49,7 @@ class VisionHealthService:
         self.prescriptions.setdefault(user_id, []).append(rx)
         return rx
 
-    def log_eye_exam(self, user_id: str, exam_type: str, date: str, visual_acuity_right: str, visual_acuity_left: str, intraocular_pressure: Optional[float] = None, notes: str = "") -> dict:
+    def log_eye_exam(self, user_id: str, exam_type: str, date: str, visual_acuity_right: str, visual_acuity_left: str, intraocular_pressure: float | None = None, notes: str = "") -> dict:
         exam = {
             "id": str(uuid.uuid4()),
             "exam_type": exam_type,
@@ -76,7 +75,7 @@ class VisionHealthService:
         self.screen_time_logs.setdefault(user_id, []).append(entry)
         return entry
 
-    def log_strain(self, user_id: str, symptoms: List[str], severity: int, duration_hours: float) -> dict:
+    def log_strain(self, user_id: str, symptoms: list[str], severity: int, duration_hours: float) -> dict:
         entry = {
             "id": str(uuid.uuid4()),
             "symptoms": symptoms,
@@ -87,7 +86,7 @@ class VisionHealthService:
         self.strain_logs.setdefault(user_id, []).append(entry)
         return entry
 
-    def get_exercise_plan(self, strain_level: int) -> List[dict]:
+    def get_exercise_plan(self, strain_level: int) -> list[dict]:
         if strain_level >= 7:
             return [e for e in self.VISION_EXERCISES if e["difficulty"] == "beginner"][:3]
         elif strain_level >= 4:
@@ -127,7 +126,7 @@ class VisionHealthService:
             "blue_light_tips": self.BLUE_LIGHT_TIPS[:3],
         }
 
-    def get_prescription_expiry_alert(self, user_id: str) -> List[dict]:
+    def get_prescription_expiry_alert(self, user_id: str) -> list[dict]:
         rxs = self.prescriptions.get(user_id, [])
         alerts = []
         for rx in rxs:

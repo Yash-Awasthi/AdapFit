@@ -1,9 +1,9 @@
 """
 Substance Use Disorder & MAT Tracking API
 """
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import List, Optional
 
 router = APIRouter(prefix="/substance-use", tags=["Substance Use & Recovery"])
 
@@ -12,7 +12,7 @@ class CreateRecoveryProfileRequest(BaseModel):
     user_id: str
     substance: str
     start_date: str
-    mat_medication: Optional[str] = None
+    mat_medication: str | None = None
 
 
 class LogCravingRequest(BaseModel):
@@ -21,22 +21,22 @@ class LogCravingRequest(BaseModel):
     trigger: str
     location: str
     duration_min: int
-    coping_strategy_used: Optional[str] = None
+    coping_strategy_used: str | None = None
 
 
 class LogMATDoseRequest(BaseModel):
     user_id: str
     medication: str
     dosage_mg: float
-    taken_at: Optional[str] = None
-    side_effects: List[str] = []
+    taken_at: str | None = None
+    side_effects: list[str] = []
 
 
 class JournalEntryRequest(BaseModel):
     user_id: str
     mood: int
     content: str
-    gratitude: List[str] = []
+    gratitude: list[str] = []
 
 
 class AddSupportContactRequest(BaseModel):

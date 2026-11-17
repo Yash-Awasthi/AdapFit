@@ -1,9 +1,10 @@
 """
 Digital Wellbeing API — Screen Time, App Usage & Digital Health
 """
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Optional
+
 from app.services.digital_wellbeing import digital_wellbeing_service
 
 router = APIRouter()

@@ -10,17 +10,17 @@ Based on 2025 AI ergonomics research:
 - Work wellness scoring
 """
 
-import time
 import random
-from typing import Dict, List, Optional, Any
+import time
+from typing import Any
 
 
 class WorkplaceErgonomicsService:
     """Workplace ergonomics, desk health, and RSI prevention."""
 
     def __init__(self):
-        self.profiles: Dict[str, Dict] = {}
-        self.sessions: Dict[str, List] = {}
+        self.profiles: dict[str, dict] = {}
+        self.sessions: dict[str, list] = {}
         self._init_desk_exercises()
 
     def _init_desk_exercises(self):
@@ -83,7 +83,7 @@ class WorkplaceErgonomicsService:
             ],
         }
 
-    def create_profile(self, user_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    def create_profile(self, user_id: str, data: dict[str, Any]) -> dict[str, Any]:
         """Create workplace ergonomics profile."""
         self.profiles[user_id] = {
             "user_id": user_id,
@@ -98,7 +98,7 @@ class WorkplaceErgonomicsService:
         }
         return self.profiles[user_id]
 
-    def assess_desk_setup(self, user_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    def assess_desk_setup(self, user_id: str, data: dict[str, Any]) -> dict[str, Any]:
         """Assess desk setup from user-provided data."""
         issues = []
         score = 100
@@ -130,7 +130,7 @@ class WorkplaceErgonomicsService:
             "recommendation": "Your setup looks good!" if not issues else f"Fix {len(issues)} issues for better ergonomics",
         }
 
-    def start_sitting_session(self, user_id: str) -> Dict[str, Any]:
+    def start_sitting_session(self, user_id: str) -> dict[str, Any]:
         """Start a sitting timer with break reminders."""
         session_id = f"sit_{user_id}_{int(time.time())}"
         if user_id not in self.sessions:
@@ -144,7 +144,7 @@ class WorkplaceErgonomicsService:
             "break_exercises": random.sample(self.desk_exercises, 3),
         }
 
-    def log_break(self, user_id: str, session_id: str, exercise_done: str) -> Dict[str, Any]:
+    def log_break(self, user_id: str, session_id: str, exercise_done: str) -> dict[str, Any]:
         """Log a break taken during sitting session."""
         for session in self.sessions.get(user_id, []):
             if session["session_id"] == session_id:
@@ -156,7 +156,7 @@ class WorkplaceErgonomicsService:
                 }
         return {"error": "Session not found"}
 
-    def get_work_wellness_score(self, user_id: str) -> Dict[str, Any]:
+    def get_work_wellness_score(self, user_id: str) -> dict[str, Any]:
         """Calculate work wellness score."""
         profile = self.profiles.get(user_id, {})
         sessions = self.sessions.get(user_id, [])
@@ -181,7 +181,7 @@ class WorkplaceErgonomicsService:
             ],
         }
 
-    def get_20_20_20_timer(self) -> Dict[str, Any]:
+    def get_20_20_20_timer(self) -> dict[str, Any]:
         """Get 20-20-20 eye rule timer."""
         return {
             "rule": "Every 20 minutes, look at something 20 feet away for 20 seconds",

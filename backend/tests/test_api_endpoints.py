@@ -1,6 +1,7 @@
 """API behavior contract — compact parameterized tests for all endpoints."""
 import pytest
 from fastapi.testclient import TestClient
+
 from app.main import app
 
 c = TestClient(app)
@@ -377,6 +378,7 @@ def test_body_trend_ignores_entries_without_the_measure():
 
 def test_modules_health_reports_each_module_instead_of_failing_validation():
     from fastapi.testclient import TestClient
+
     from app.main import app
     resp = TestClient(app).get("/api/v1/modules-health/health")
     assert resp.status_code == 200

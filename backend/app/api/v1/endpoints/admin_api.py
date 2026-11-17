@@ -1,14 +1,14 @@
 """Admin API — User management, system stats, analytics overview"""
+
 from fastapi import APIRouter, Header, HTTPException
-from pydantic import BaseModel
-from typing import Optional
-from app.core.auth import user_manager, decode_token
+
+from app.core.auth import decode_token, user_manager
 from app.core.storage import storage
 
 router = APIRouter()
 
 
-async def _require_admin(authorization: Optional[str] = None) -> dict:
+async def _require_admin(authorization: str | None = None) -> dict:
     """Verify admin role from Authorization header."""
     if not authorization:
         raise HTTPException(status_code=401, detail="Authentication required")
@@ -23,7 +23,7 @@ async def _require_admin(authorization: Optional[str] = None) -> dict:
 
 
 @router.get("/stats")
-async def get_system_stats(authorization: Optional[str] = Header(None)):
+async def get_system_stats(authorization: str | None = Header(None)):
     """Get system-wide statistics."""
     await _require_admin(authorization)
     db_stats = await storage.get_stats()
@@ -38,7 +38,7 @@ async def get_system_stats(authorization: Optional[str] = Header(None)):
 
 
 @router.get("/users")
-async def list_users(limit: int = 50, offset: int = 0, authorization: Optional[str] = Header(None)):
+async def list_users(limit: int = 50, offset: int = 0, authorization: str | None = Header(None)):
     """List all users (admin only)."""
     await _require_admin(authorization)
     users = await user_manager.list_users(limit=limit)
@@ -46,7 +46,7 @@ async def list_users(limit: int = 50, offset: int = 0, authorization: Optional[s
 
 
 @router.get("/users/{user_id}")
-async def get_user_detail(user_id: str, authorization: Optional[str] = Header(None)):
+async def get_user_detail(user_id: str, authorization: str | None = Header(None)):
     """Get user details (admin only)."""
     await _require_admin(authorization)
     user = await user_manager.get_user(user_id)
@@ -56,7 +56,7 @@ async def get_user_detail(user_id: str, authorization: Optional[str] = Header(No
 
 
 @router.post("/users/{user_id}/suspend")
-async def suspend_user(user_id: str, authorization: Optional[str] = Header(None)):
+async def suspend_user(user_id: str, authorization: str | None = Header(None)):
     """Suspend a user account (admin only)."""
     admin = await _require_admin(authorization)
     if admin["id"] == user_id:
@@ -68,7 +68,7 @@ async def suspend_user(user_id: str, authorization: Optional[str] = Header(None)
 
 
 @router.delete("/users/{user_id}")
-async def delete_user(user_id: str, authorization: Optional[str] = Header(None)):
+async def delete_user(user_id: str, authorization: str | None = Header(None)):
     """Delete a user account (admin only)."""
     admin = await _require_admin(authorization)
     if admin["id"] == user_id:
@@ -80,7 +80,7 @@ async def delete_user(user_id: str, authorization: Optional[str] = Header(None))
 
 
 @router.get("/analytics")
-async def get_analytics(authorization: Optional[str] = Header(None)):
+async def get_analytics(authorization: str | None = Header(None)):
     """Get health analytics overview (admin only)."""
     await _require_admin(authorization)
     db_stats = await storage.get_stats()

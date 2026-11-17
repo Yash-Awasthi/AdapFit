@@ -1,14 +1,14 @@
 """
 Content Hub API — YouTube-like Health Video/GIF Feed
 """
-from fastapi import APIRouter, Query
-from pydantic import BaseModel
-from typing import Optional
 from urllib.parse import quote_plus
 
-from app.services.content_platform import content_platform_service
-from app.services.content_media import media_for, SEARCH_TEMPLATE
+from fastapi import APIRouter, Query
+from pydantic import BaseModel
+
 from app.services import youtube_search as youtube
+from app.services.content_media import SEARCH_TEMPLATE, media_for
+from app.services.content_platform import content_platform_service
 
 router = APIRouter()
 
@@ -43,9 +43,9 @@ class RecommendationRequest(BaseModel):
 
 @router.get("/feed")
 async def get_content_feed(
-    category: Optional[str] = None,
-    content_type: Optional[str] = None,
-    difficulty: Optional[str] = None,
+    category: str | None = None,
+    content_type: str | None = None,
+    difficulty: str | None = None,
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=50),
 ):
@@ -144,7 +144,7 @@ async def get_workout_playlist(workout_type: str, level: str = "all_levels"):
 
 
 @router.get("/knowledge")
-async def get_health_knowledge(topic: Optional[str] = None):
+async def get_health_knowledge(topic: str | None = None):
     """Get health knowledge articles and tips."""
     return {"articles": content_platform_service.get_health_knowledge(topic)}
 

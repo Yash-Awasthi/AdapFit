@@ -1,9 +1,10 @@
 """
 Location Tracking API — GPS Walk Tracking & Distance Counter
 """
+
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
-from typing import Optional
+
 from app.services.location_tracker import location_tracker_service
 
 router = APIRouter()
@@ -23,7 +24,7 @@ class LocationPointRequest(BaseModel):
     longitude: float = Field(ge=-180, le=180)
     altitude: float = 0.0
     accuracy: float = 10.0
-    heart_rate: Optional[int] = None
+    heart_rate: int | None = None
 
 
 @router.post("/profile")

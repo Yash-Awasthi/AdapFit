@@ -1,7 +1,9 @@
 """Workplace Ergonomics API endpoints."""
+from typing import Any
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Dict, Any
+
 from app.services.workplace_ergonomics import workplace_ergonomics_service
 
 router = APIRouter(prefix="/ergonomics", tags=["Workplace Ergonomics"])
@@ -9,12 +11,12 @@ router = APIRouter(prefix="/ergonomics", tags=["Workplace Ergonomics"])
 
 class ProfileRequest(BaseModel):
     user_id: str
-    data: Dict[str, Any]
+    data: dict[str, Any]
 
 
 class AssessmentRequest(BaseModel):
     user_id: str
-    data: Dict[str, Any]
+    data: dict[str, Any]
 
 
 class BreakRequest(BaseModel):

@@ -7,7 +7,6 @@ to reduce sleep inertia.
 """
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import IntEnum
@@ -117,17 +116,16 @@ def find_optimal_wake_time(
 
     # Check if current time is near target and stage is REM (acceptable)
     latest = window_samples[-1]
-    if latest.timestamp >= target_time - timedelta(minutes=5):
-        if latest.stage <= SleepStage.REM:
-            return SmartAlarmResult(
-                should_wake=True,
-                wake_time=target_time,
-                target_time=target_time,
-                window_start=window_start,
-                window_end=window_end,
-                current_stage=latest.stage,
-                reason="Target time reached, REM stage (acceptable)",
-            )
+    if latest.timestamp >= target_time - timedelta(minutes=5) and latest.stage <= SleepStage.REM:
+        return SmartAlarmResult(
+            should_wake=True,
+            wake_time=target_time,
+            target_time=target_time,
+            window_start=window_start,
+            window_end=window_end,
+            current_stage=latest.stage,
+            reason="Target time reached, REM stage (acceptable)",
+        )
 
     # Still in deep sleep, wait
     return SmartAlarmResult(

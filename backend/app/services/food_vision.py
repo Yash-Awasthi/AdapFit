@@ -10,17 +10,17 @@ References:
 """
 
 from __future__ import annotations
+
 import json
 import re
-from typing import Optional
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+
 from app.core.gemini import gemini_endpoint
 
 
 @dataclass
 class FoodItem:
     name: str
-    confidence: float
     portion_grams: float
     calories: float
     protein_g: float
@@ -28,6 +28,8 @@ class FoodItem:
     fat_g: float
     fiber_g: float = 0
     sodium_mg: float = 0
+    # Only what the model itself reported. None means "not measured", never a default.
+    confidence: float | None = None
 
 
 @dataclass
@@ -38,9 +40,10 @@ class MealAnalysis:
     total_carbs: float
     total_fat: float
     total_fiber: float
-    meal_quality_score: float  # 0-100
+    meal_quality_score: float  # 0-100, from the macro balance rule below
     suggestions: list[str]
-    confidence: float
+    confidence: float | None = None  # None when nothing measured one
+    source: str = "none"  # "model_estimate" | "database" | "none"
 
 
 # Common food database for fallback
@@ -95,7 +98,6 @@ def analyze_food_from_description(description: str) -> MealAnalysis:
             scale = portion / 100 if data.get("per_100g") else 1
             foods.append(FoodItem(
                 name=food_name.title(),
-                confidence=0.8,
                 portion_grams=portion,
                 calories=round(data["calories"] * scale, 1),
                 protein_g=round(data["protein"] * scale, 1),
@@ -105,10 +107,9 @@ def analyze_food_from_description(description: str) -> MealAnalysis:
             ))
 
     if not foods:
-        # Generic estimate
+        # Nothing matched: a generic placeholder meal, explicitly marked as unmeasured.
         foods.append(FoodItem(
             name="Unknown Food",
-            confidence=0.3,
             portion_grams=200,
             calories=300,
             protein_g=15,
@@ -116,7 +117,7 @@ def analyze_food_from_description(description: str) -> MealAnalysis:
             fat_g=10,
         ))
 
-    return _compute_totals(foods)
+    return _compute_totals(foods, source="database")
 
 
 def analyze_food_from_gemini_vision(image_base64: str, api_key: str = "") -> MealAnalysis:
@@ -130,7 +131,7 @@ def analyze_food_from_gemini_vision(image_base64: str, api_key: str = "") -> Mea
             foods=[], total_calories=0, total_protein=0,
             total_carbs=0, total_fat=0, total_fiber=0,
             meal_quality_score=0, suggestions=["Set GEMINI_API_KEY for photo analysis"],
-            confidence=0,
+            confidence=None, source="none",
         )
 
     try:
@@ -166,7 +167,7 @@ def analyze_food_from_gemini_vision(image_base64: str, api_key: str = "") -> Mea
                 foods = [
                     FoodItem(
                         name=item["name"],
-                        confidence=0.85,
+                        confidence=_reported_confidence(item),
                         portion_grams=item.get("portion_grams", 100),
                         calories=item.get("calories", 0),
                         protein_g=item.get("protein_g", 0),
@@ -176,7 +177,7 @@ def analyze_food_from_gemini_vision(image_base64: str, api_key: str = "") -> Mea
                     )
                     for item in items
                 ]
-                return _compute_totals(foods)
+                return _compute_totals(foods, source="model_estimate")
 
     except Exception:
         pass
@@ -185,11 +186,26 @@ def analyze_food_from_gemini_vision(image_base64: str, api_key: str = "") -> Mea
         foods=[], total_calories=0, total_protein=0,
         total_carbs=0, total_fat=0, total_fiber=0,
         meal_quality_score=0, suggestions=["Vision analysis unavailable"],
-        confidence=0,
+        confidence=None, source="none",
     )
 
 
-def _compute_totals(foods: list[FoodItem]) -> MealAnalysis:
+def _reported_confidence(item: dict) -> float | None:
+    """The model's own confidence for one item, passed through unchanged or None.
+
+    Only a number in [0, 1] is a confidence; anything else (missing, a string, a
+    percentage) is dropped rather than converted, because a converted guess reads
+    exactly like a measurement.
+    """
+    value = item.get("confidence")
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    if not 0 <= value <= 1:
+        return None
+    return float(value)
+
+
+def _compute_totals(foods: list[FoodItem], source: str = "none") -> MealAnalysis:
     """Compute totals and quality score from food items."""
     total_cal = sum(f.calories for f in foods)
     total_protein = sum(f.protein_g for f in foods)
@@ -225,7 +241,8 @@ def _compute_totals(foods: list[FoodItem]) -> MealAnalysis:
     if not suggestions:
         suggestions.append("Good balanced meal!")
 
-    avg_confidence = sum(f.confidence for f in foods) / len(foods) if foods else 0
+    reported = [f.confidence for f in foods if f.confidence is not None]
+    avg_confidence = round(sum(reported) / len(reported), 2) if reported else None
 
     return MealAnalysis(
         foods=foods,
@@ -236,7 +253,8 @@ def _compute_totals(foods: list[FoodItem]) -> MealAnalysis:
         total_fiber=round(total_fiber, 1),
         meal_quality_score=min(100, max(0, round(score))),
         suggestions=suggestions,
-        confidence=round(avg_confidence, 2),
+        confidence=avg_confidence,
+        source=source,
     )
 
 

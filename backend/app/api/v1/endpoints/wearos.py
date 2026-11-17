@@ -1,13 +1,13 @@
 """Wearable device sync: ingest data from WearOS/HealthKit companion apps."""
 import uuid
-from datetime import datetime, timezone
-from fastapi import APIRouter, HTTPException, Query
+from datetime import UTC, datetime
+
+from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
-from typing import List, Optional
 
 from app.core import health_validation
-from app.core.health_data import health_data_store
 from app.core.durable import durable_dict
+from app.core.health_data import health_data_store
 
 router = APIRouter()
 
@@ -15,13 +15,13 @@ router = APIRouter()
 class WearableDataBatch(BaseModel):
     """Batch of wearable data points from a companion device."""
     device_type: str = Field(examples=["wearos", "apple_watch", "garmin", "fitbit"])
-    device_id: Optional[str] = Field(None, examples=["Pixel Watch 3"])
-    hrv_readings: List[dict] = Field(default_factory=list, description="[{timestamp, value_ms}]")
-    sleep_sessions: List[dict] = Field(default_factory=list, description="[{start, end, deep_min, rem_min, light_min}]")
-    heart_rate_readings: List[dict] = Field(default_factory=list, description="[{timestamp, bpm}]")
-    step_counts: List[dict] = Field(default_factory=list, description="[{date, count}]")
-    body_measurements: List[dict] = Field(default_factory=list, description="[{date, weight_kg, body_fat_pct}]")
-    stress_readings: List[dict] = Field(default_factory=list, description="[{timestamp, score_0_100}]")
+    device_id: str | None = Field(None, examples=["Pixel Watch 3"])
+    hrv_readings: list[dict] = Field(default_factory=list, description="[{timestamp, value_ms}]")
+    sleep_sessions: list[dict] = Field(default_factory=list, description="[{start, end, deep_min, rem_min, light_min}]")
+    heart_rate_readings: list[dict] = Field(default_factory=list, description="[{timestamp, bpm}]")
+    step_counts: list[dict] = Field(default_factory=list, description="[{date, count}]")
+    body_measurements: list[dict] = Field(default_factory=list, description="[{date, weight_kg, body_fat_pct}]")
+    stress_readings: list[dict] = Field(default_factory=list, description="[{timestamp, score_0_100}]")
 
 
 class SyncResponse(BaseModel):
@@ -48,7 +48,7 @@ sync_history = durable_dict("app.api.v1.endpoints.wearos.sync_history")  # user_
 device_registry = durable_dict("app.api.v1.endpoints.wearos.device_registry")  # user_id -> {device_id -> info}
 
 
-def _parse_ts(value) -> Optional[float]:
+def _parse_ts(value) -> float | None:
     if value is None:
         return None
     if isinstance(value, (int, float)):
@@ -59,7 +59,7 @@ def _parse_ts(value) -> Optional[float]:
         return None
 
 
-def _sleep_duration_hours(session: dict) -> Optional[float]:
+def _sleep_duration_hours(session: dict) -> float | None:
     start, end = session.get("start"), session.get("end")
     if start and end:
         try:
@@ -75,7 +75,7 @@ def _sleep_duration_hours(session: dict) -> Optional[float]:
 
 
 def _ingest(
-    user_id: str, device_type: str, readings: List[dict],
+    user_id: str, device_type: str, readings: list[dict],
     value_key: str, physiological_type: str, storage_type: str,
     timestamp_key: str = "timestamp",
 ) -> tuple[int, int]:
@@ -105,7 +105,7 @@ def _ingest(
     return accepted, rejected
 
 
-def _ingest_stress(user_id: str, device_type: str, readings: List[dict]) -> tuple[int, int]:
+def _ingest_stress(user_id: str, device_type: str, readings: list[dict]) -> tuple[int, int]:
     """Stress score has no physiological plausible-range table; only bound-check it."""
     accepted = rejected = 0
     for item in readings:
@@ -128,7 +128,7 @@ def _ingest_stress(user_id: str, device_type: str, readings: List[dict]) -> tupl
 @router.post("/sync", response_model=SyncResponse)
 async def sync_wearable_data(batch: WearableDataBatch, user_id: str = Query("default")):
     """Sync data from a wearable companion device, validating and persisting each reading."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     sync_id = str(uuid.uuid4())[:8]
     device_type = batch.device_type
 
@@ -183,7 +183,7 @@ async def sync_wearable_data(batch: WearableDataBatch, user_id: str = Query("def
     )
 
 
-@router.get("/devices", response_model=List[DeviceInfo])
+@router.get("/devices", response_model=list[DeviceInfo])
 async def list_devices(user_id: str = Query("default")):
     """List registered companion devices."""
     devices = device_registry.get(user_id, {})

@@ -13,7 +13,9 @@
     "release:aab": "expo prebuild -p android && cd android && gradlew bundleRelease",
     "postinstall": "patch-package",
     "e2e": "sh e2e/run.sh",
-    "lint": "biome lint --diagnostic-level=error ."
+    "lint": "biome lint --diagnostic-level=error .",
+    "check:logic": "node scripts/check-logic.mjs",
+    "verify": "npm run typecheck && npm run lint && npm run check:sections && npm run check:logic && node scripts/audit-gate.mjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",

@@ -2,10 +2,11 @@
  * Navigation Helpers — Back Button, Headers, Bottom Sheet, Navigation Utilities
  * Consistent navigation patterns across the app
  */
-import React, { useState, useRef, useEffect } from 'react';
+import type React from 'react';
+import { useRef, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, Animated,
-  Dimensions, Platform, Modal, ScrollView,
+  Dimensions, Platform, ScrollView,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -13,7 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, radius } from '../theme';
 import * as Haptics from 'expo-haptics';
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 // ===== BACK BUTTON =====
 interface BackButtonProps {

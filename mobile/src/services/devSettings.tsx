@@ -3,7 +3,7 @@
  * reduce-motion switch that screens can check before firing entrance
  * animations. Session-only: this does not persist across app restarts.
  */
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import { FadeInDown } from 'react-native-reanimated';
 
 export type LlmProvider = 'gemini' | 'groq' | 'custom';

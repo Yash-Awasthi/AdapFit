@@ -10,15 +10,15 @@ Based on 2025 research on AI wound assessment:
 """
 
 import time
-from typing import Dict, List, Optional, Any
+from typing import Any
 
 
 class WoundCareService:
     """AI-powered wound assessment and care management."""
 
     def __init__(self):
-        self.wounds: Dict[str, Dict] = {}
-        self.assessments: Dict[str, List] = {}
+        self.wounds: dict[str, dict] = {}
+        self.assessments: dict[str, list] = {}
         self._init_wound_types()
 
     def _init_wound_types(self):
@@ -70,7 +70,7 @@ class WoundCareService:
             "purulent_discharge", "foul_odor", "fever", "red_streaks",
         ]
 
-    def register_wound(self, user_id: str, wound_data: Dict[str, Any]) -> Dict[str, Any]:
+    def register_wound(self, user_id: str, wound_data: dict[str, Any]) -> dict[str, Any]:
         """Register a new wound for tracking."""
         wound_id = f"wound_{user_id}_{int(time.time())}"
 
@@ -103,7 +103,7 @@ class WoundCareService:
         self.assessments[wound_id] = []
         return wound
 
-    def assess_wound(self, wound_id: str, assessment_data: Dict[str, Any]) -> Dict[str, Any]:
+    def assess_wound(self, wound_id: str, assessment_data: dict[str, Any]) -> dict[str, Any]:
         """Perform wound assessment with AI analysis."""
         wound = self.wounds.get(wound_id)
         if not wound:
@@ -174,7 +174,7 @@ class WoundCareService:
         self.assessments[wound_id].append(assessment)
         return assessment
 
-    def get_healing_progress(self, wound_id: str) -> Dict[str, Any]:
+    def get_healing_progress(self, wound_id: str) -> dict[str, Any]:
         """Track wound healing progress over time."""
         assessments = self.assessments.get(wound_id, [])
         if not assessments:
@@ -199,7 +199,7 @@ class WoundCareService:
             "estimated_healing_weeks": self._estimate_healing_time(healing_rate, assessments[-1]["infection_risk"]),
         }
 
-    def get_care_protocols(self, wound_type: str) -> Dict[str, Any]:
+    def get_care_protocols(self, wound_type: str) -> dict[str, Any]:
         """Get care protocols for a wound type."""
         info = self.wound_types.get(wound_type, self.wound_types["surgical_wound"])
 
@@ -237,10 +237,10 @@ class WoundCareService:
         }
 
     @staticmethod
-    def _measured(features: Dict, *keys: str) -> bool:
+    def _measured(features: dict, *keys: str) -> bool:
         return all(isinstance(features.get(k), (int, float)) for k in keys)
 
-    def _assess_wound_bed(self, features: Dict) -> Dict[str, Any]:
+    def _assess_wound_bed(self, features: dict) -> dict[str, Any]:
         """
         Classify the wound bed from measured tissue percentages.
 
@@ -258,7 +258,7 @@ class WoundCareService:
             "needs_debridement": yellow + black > 30,
         }
 
-    def _assess_wound_edges(self, features: Dict) -> Dict[str, Any]:
+    def _assess_wound_edges(self, features: dict) -> dict[str, Any]:
         """Edge findings the photo supports. Attachment and undermining need a clinician."""
         if not self._measured(features, "pink_pct"):
             return {"status": "not_measured"}
@@ -270,7 +270,7 @@ class WoundCareService:
             "undermining": features.get("undermining"),
         }
 
-    def _assess_surrounding_skin(self, features: Dict) -> Dict[str, Any]:
+    def _assess_surrounding_skin(self, features: dict) -> dict[str, Any]:
         """
         Periwound findings, each absent unless observed.
 
@@ -287,7 +287,7 @@ class WoundCareService:
             return {"status": "not_observed", "message": "No periwound observations were recorded."}
         return {"status": "observed", **observed}
 
-    def _assess_infection_risk(self, wound: Dict, data: Dict) -> Dict[str, Any]:
+    def _assess_infection_risk(self, wound: dict, data: dict) -> dict[str, Any]:
         risk_score = 0
         risk_factors = []
 
@@ -317,7 +317,7 @@ class WoundCareService:
             "action": "Seek medical attention" if risk_level == "high" else "Continue monitoring" if risk_level == "moderate" else "Routine care",
         }
 
-    def _assess_healing(self, wound: Dict, data: Dict, area_change: float) -> Dict[str, Any]:
+    def _assess_healing(self, wound: dict, data: dict, area_change: float) -> dict[str, Any]:
         if area_change < -10:
             return {"status": "healing_well", "description": "Wound area reducing - healing on track"}
         elif area_change < 0:
@@ -327,7 +327,7 @@ class WoundCareService:
         else:
             return {"status": "deteriorating", "description": "Wound area increasing - needs medical review"}
 
-    def _generate_care_recommendations(self, wound: Dict, infection_risk: Dict, healing: Dict) -> List[str]:
+    def _generate_care_recommendations(self, wound: dict, infection_risk: dict, healing: dict) -> list[str]:
         recs = []
         if infection_risk["risk_level"] == "high":
             recs.append("URGENT: Seek medical attention for infection evaluation")
@@ -340,7 +340,7 @@ class WoundCareService:
         recs.append("Maintain wound moisture balance with appropriate dressing")
         return recs
 
-    def _estimate_healing_time(self, healing_rate: float, infection_risk: Dict) -> Dict[str, Any]:
+    def _estimate_healing_time(self, healing_rate: float, infection_risk: dict) -> dict[str, Any]:
         if healing_rate > 20:
             return {"weeks": 2, "confidence": "high", "status": "On track"}
         elif healing_rate > 0:

@@ -1,10 +1,15 @@
 """HealthKit data import and analysis — transform, query, summarize."""
+
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field
-from typing import Optional
+from pydantic import BaseModel
+
 from app.services.healthkit_bridge import (
-    transform_batch, daily_averages, weekly_trends,
-    monthly_summaries, resting_hr_trend, check_healthkit_compatibility,
+    check_healthkit_compatibility,
+    daily_averages,
+    monthly_summaries,
+    resting_hr_trend,
+    transform_batch,
+    weekly_trends,
 )
 
 router = APIRouter()

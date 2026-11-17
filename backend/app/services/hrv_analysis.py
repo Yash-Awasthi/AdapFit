@@ -11,9 +11,7 @@ Patterns extracted:
 """
 
 import math
-from typing import List, Dict, Optional, Tuple
 from dataclasses import dataclass
-from enum import Enum
 
 
 @dataclass
@@ -65,8 +63,8 @@ class HRVReport:
     duration_seconds: float
     sample_count: int
     time_domain: TimeDomainFeatures
-    frequency_domain: Optional[FrequencyDomainFeatures]
-    nonlinear: Optional[NonlinearFeatures]
+    frequency_domain: FrequencyDomainFeatures | None
+    nonlinear: NonlinearFeatures | None
     quality_score: float  # 0-100 based on signal quality
     interpretation: str
 
@@ -88,13 +86,13 @@ class HRVAnalyzer:
     # ── RRI Processing ────────────────────────────────────────────────────
 
     @staticmethod
-    def compute_rri(rr_intervals_ms: List[float], min_ms: float = 300,
-                    max_ms: float = 2000) -> List[float]:
+    def compute_rri(rr_intervals_ms: list[float], min_ms: float = 300,
+                    max_ms: float = 2000) -> list[float]:
         """Filter RR intervals to plausible range."""
         return [rr for rr in rr_intervals_ms if min_ms <= rr <= max_ms]
 
     @staticmethod
-    def detect_outliers(rr_ms: List[float], threshold: float = 250) -> List[bool]:
+    def detect_outliers(rr_ms: list[float], threshold: float = 250) -> list[bool]:
         """Detect outlier RR intervals (diff > threshold from neighbors)."""
         if len(rr_ms) < 3:
             return [False] * len(rr_ms)
@@ -105,7 +103,7 @@ class HRVAnalyzer:
         return outliers
 
     @staticmethod
-    def interpolate_outliers(rr_ms: List[float], outliers: List[bool]) -> List[float]:
+    def interpolate_outliers(rr_ms: list[float], outliers: list[bool]) -> list[float]:
         """Replace outliers with linear interpolation from neighbors."""
         result = rr_ms[:]
         for i in range(len(rr_ms)):
@@ -128,7 +126,7 @@ class HRVAnalyzer:
         return result
 
     @staticmethod
-    def detrend_linear(rr_ms: List[float]) -> Tuple[List[float], float]:
+    def detrend_linear(rr_ms: list[float]) -> tuple[list[float], float]:
         """Remove linear trend from RR intervals."""
         n = len(rr_ms)
         if n < 2:
@@ -144,7 +142,7 @@ class HRVAnalyzer:
     # ── Time Domain Features ──────────────────────────────────────────────
 
     @classmethod
-    def time_domain(cls, rr_ms: List[float]) -> TimeDomainFeatures:
+    def time_domain(cls, rr_ms: list[float]) -> TimeDomainFeatures:
         """Compute all time-domain HRV features."""
         if len(rr_ms) < 2:
             return TimeDomainFeatures(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0.0)
@@ -205,7 +203,7 @@ class HRVAnalyzer:
     # ── Frequency Domain Features ─────────────────────────────────────────
 
     @staticmethod
-    def frequency_domain(rr_ms: List[float], sampling_rate: float = 4.0) -> FrequencyDomainFeatures:
+    def frequency_domain(rr_ms: list[float], sampling_rate: float = 4.0) -> FrequencyDomainFeatures:
         """Compute frequency-domain HRV features using periodogram."""
         if len(rr_ms) < 16:
             return FrequencyDomainFeatures(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
@@ -290,7 +288,7 @@ class HRVAnalyzer:
     # ── Nonlinear Features ────────────────────────────────────────────────
 
     @staticmethod
-    def poincare(rr_ms: List[float]) -> Tuple[float, float]:
+    def poincare(rr_ms: list[float]) -> tuple[float, float]:
         """Compute Poincare plot features (SD1, SD2)."""
         if len(rr_ms) < 3:
             return 0.0, 0.0
@@ -301,7 +299,7 @@ class HRVAnalyzer:
         return round(sd1, 2), round(abs(sd2), 2)
 
     @staticmethod
-    def sample_entropy(rr_ms: List[float], m: int = 2, r: float = 0.2) -> float:
+    def sample_entropy(rr_ms: list[float], m: int = 2, r: float = 0.2) -> float:
         """Approximate sample entropy (SampEn)."""
         if len(rr_ms) < 30:
             return float('nan')
@@ -327,7 +325,7 @@ class HRVAnalyzer:
         return round(-math.log(a / b), 4)
 
     @staticmethod
-    def approximate_entropy(rr_ms: List[float], m: int = 2, r: float = 0.2) -> float:
+    def approximate_entropy(rr_ms: list[float], m: int = 2, r: float = 0.2) -> float:
         """Approximate entropy (ApEn)."""
         if len(rr_ms) < 30:
             return float('nan')
@@ -353,7 +351,7 @@ class HRVAnalyzer:
         return round(phi(m) - phi(m + 1), 4)
 
     @classmethod
-    def nonlinear(cls, rr_ms: List[float]) -> NonlinearFeatures:
+    def nonlinear(cls, rr_ms: list[float]) -> NonlinearFeatures:
         """Compute nonlinear HRV features."""
         sd1, sd2 = cls.poincare(rr_ms)
         sd_ratio = sd1 / sd2 if sd2 > 0 else 0
@@ -382,7 +380,7 @@ class HRVAnalyzer:
     # ── Quality Assessment ────────────────────────────────────────────────
 
     @staticmethod
-    def signal_quality(rr_ms: List[float]) -> float:
+    def signal_quality(rr_ms: list[float]) -> float:
         """Assess signal quality (0-100) based on outlier ratio and duration."""
         if not rr_ms:
             return 0.0
@@ -395,7 +393,7 @@ class HRVAnalyzer:
     # ── Main Analysis ─────────────────────────────────────────────────────
 
     @classmethod
-    def analyze(cls, rr_intervals_ms: List[float]) -> Optional[HRVReport]:
+    def analyze(cls, rr_intervals_ms: list[float]) -> HRVReport | None:
         """Full HRV analysis from RR intervals."""
         if not rr_intervals_ms or len(rr_intervals_ms) < 10:
             return None
@@ -454,7 +452,7 @@ class HRVAnalyzer:
         return "; ".join(parts)
 
     @staticmethod
-    def get_hrv_reference() -> Dict:
+    def get_hrv_reference() -> dict:
         return {
             "time_domain": {
                 "rmssd_normal": {"young": "27-45 ms", "adult": "19-35 ms", "elderly": "10-25 ms"},

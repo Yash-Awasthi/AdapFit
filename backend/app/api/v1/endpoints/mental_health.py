@@ -3,13 +3,14 @@ AdapFit Mental Health Module
 Mood tracking, breathing exercises, stress visualization.
 """
 import uuid
-from typing import List, Literal, Optional
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from typing import Literal
+
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from app.core.storage import storage
 from app.core.cache import api_response_cache as cache
+from app.core.storage import storage
 
 router = APIRouter()
 
@@ -21,8 +22,8 @@ class MoodLogRequest(BaseModel):
     mood: int = Field(ge=1, le=10, description="1 (very low) to 10 (excellent)")
     energy: int = Field(ge=1, le=10, description="1 (exhausted) to 10 (energized)")
     anxiety: int = Field(ge=1, le=10, description="1 (calm) to 10 (very anxious)")
-    notes: Optional[str] = Field(None, max_length=500)
-    tags: List[str] = []  # e.g., ["work_stress", "good_sleep", "social"]
+    notes: str | None = Field(None, max_length=500)
+    tags: list[str] = []  # e.g., ["work_stress", "good_sleep", "social"]
 
 
 class MoodLogResponse(BaseModel):
@@ -30,14 +31,14 @@ class MoodLogResponse(BaseModel):
     mood: int
     energy: int
     anxiety: int
-    notes: Optional[str]
-    tags: List[str]
+    notes: str | None
+    tags: list[str]
     logged_at: str
 
 
 class MoodTrendResponse(BaseModel):
     user_id: str
-    entries: List[dict]
+    entries: list[dict]
     avg_mood: float
     avg_energy: float
     avg_anxiety: float
@@ -124,7 +125,7 @@ async def log_mood(request: Request, req: MoodLogRequest):
         "anxiety": req.anxiety,
         "notes": req.notes,
         "tags": req.tags,
-        "logged_at": datetime.now(timezone.utc).isoformat(),
+        "logged_at": datetime.now(UTC).isoformat(),
     }
 
     # Store in agent_memory under mood_logs key
@@ -183,7 +184,7 @@ async def get_mood_trend(user_id: str, days: int = 14):
     )
 
 
-@router.get("/breathing-exercises", response_model=List[BreathingExercise])
+@router.get("/breathing-exercises", response_model=list[BreathingExercise])
 async def list_breathing_exercises():
     """List available breathing exercises."""
     cached = cache.get("breathing-exercises")
@@ -211,7 +212,7 @@ QuestionnaireId = Literal["phq9", "gad7", "who5"]
 
 class AnswersRequest(BaseModel):
     user_id: str
-    answers: List[int] = Field(min_length=5, max_length=9)
+    answers: list[int] = Field(min_length=5, max_length=9)
 
 
 @router.get("/questionnaires/{qid}")
@@ -225,7 +226,7 @@ async def submit_questionnaire(qid: QuestionnaireId, req: AnswersRequest):
         result = questionnaires.score(qid, req.answers)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    result["taken_at"] = datetime.now(timezone.utc).isoformat()
+    result["taken_at"] = datetime.now(UTC).isoformat()
     memory = await storage.get_agent_memory(req.user_id)
     history = (memory.get("questionnaires", []) + [{k: v for k, v in result.items() if k != "crisis"}])[-60:]
     await storage.update_agent_memory(req.user_id, {"questionnaires": history})
@@ -259,7 +260,7 @@ class ThoughtRecordRequest(BaseModel):
 @router.post("/thought-records", status_code=201)
 async def add_thought_record(req: ThoughtRecordRequest):
     record = {"id": str(uuid.uuid4()), **req.model_dump(exclude={"user_id"}),
-              "created_at": datetime.now(timezone.utc).isoformat()}
+              "created_at": datetime.now(UTC).isoformat()}
     memory = await storage.get_agent_memory(req.user_id)
     records = (memory.get("thought_records", []) + [record])[-200:]
     await storage.update_agent_memory(req.user_id, {"thought_records": records})

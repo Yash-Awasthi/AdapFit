@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 import statistics
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 
@@ -154,7 +154,7 @@ def _calculate_interdaily_stability(counts: list[int]) -> float:
             end = min(start + 60, len(day))
             hour_counts.extend(day[start:end])
         hourly_means.append(statistics.mean(hour_counts) if hour_counts else 0)
-    overall_mean = statistics.mean(hourly_means) if hourly_means else 1
+    statistics.mean(hourly_means) if hourly_means else 1
     overall_var = statistics.variance(hourly_means) if len(hourly_means) > 1 else 0
     total_var = statistics.variance(counts) if len(counts) > 1 else 1
     if total_var <= 0:

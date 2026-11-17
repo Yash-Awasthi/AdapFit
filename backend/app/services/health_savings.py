@@ -1,10 +1,8 @@
 """
 Health Savings Account (HSA/FSA) — Expense tracking, receipt management, eligible expenses
 """
-from datetime import datetime, timedelta
-from typing import Dict, List, Optional
 import uuid
-import hashlib
+from datetime import datetime
 
 
 class HealthSavingsService:
@@ -58,10 +56,10 @@ class HealthSavingsService:
     ]
 
     def __init__(self):
-        self.accounts: Dict[str, dict] = {}
-        self.transactions: Dict[str, List[dict]] = {}
-        self.receipts: Dict[str, dict] = {}
-        self.recurring: Dict[str, List[dict]] = {}
+        self.accounts: dict[str, dict] = {}
+        self.transactions: dict[str, list[dict]] = {}
+        self.receipts: dict[str, dict] = {}
+        self.recurring: dict[str, list[dict]] = {}
 
     def create_account(self, user_id: str, account_type: str, provider: str = "", plan_year: int = None) -> dict:
         config = self.ACCOUNT_TYPES.get(account_type)
@@ -185,7 +183,7 @@ class HealthSavingsService:
             "recent_transactions": transactions[-10:],
         }
 
-    def get_transaction_history(self, user_id: str, limit: int = 50, transaction_type: str = None) -> List[dict]:
+    def get_transaction_history(self, user_id: str, limit: int = 50, transaction_type: str = None) -> list[dict]:
         transactions = self.transactions.get(user_id, [])
         if transaction_type:
             transactions = [t for t in transactions if t["type"] == transaction_type]

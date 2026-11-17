@@ -1,8 +1,7 @@
 """Workout music: playlists, BPM-matched recommendations, provider detection."""
-import uuid
+
 from fastapi import APIRouter, HTTPException, Query
-from pydantic import BaseModel, Field
-from typing import List, Optional
+from pydantic import BaseModel
 
 router = APIRouter()
 
@@ -12,22 +11,22 @@ class Track(BaseModel):
     title: str
     artist: str
     duration_ms: int
-    bpm: Optional[int] = None
-    uri: Optional[str] = None
+    bpm: int | None = None
+    uri: str | None = None
 
 
 class Playlist(BaseModel):
     id: str
     name: str
-    tracks: List[Track]
+    tracks: list[Track]
     total_duration_ms: int
-    bpm_range: Optional[List[int]] = None  # [min, max]
+    bpm_range: list[int] | None = None  # [min, max]
 
 
 class MusicState(BaseModel):
     is_playing: bool
-    current_track: Optional[Track] = None
-    playlist_id: Optional[str] = None
+    current_track: Track | None = None
+    playlist_id: str | None = None
     volume: float = 0.7
     provider: str = "none"
 
@@ -77,7 +76,7 @@ PRESETS = {
 music_states: dict = {}  # user_id -> MusicState
 
 
-@router.get("/presets", response_model=List[Playlist])
+@router.get("/presets", response_model=list[Playlist])
 async def list_presets():
     """List available workout playlists."""
     return list(PRESETS.values())
@@ -95,7 +94,7 @@ async def get_preset(preset_id: str):
 async def play_playlist(
     user_id: str = Query("default"),
     playlist_id: str = Query(...),
-    track_id: Optional[str] = Query(None),
+    track_id: str | None = Query(None),
 ):
     """Start playing a playlist (or specific track)."""
     playlist = PRESETS.get(playlist_id)

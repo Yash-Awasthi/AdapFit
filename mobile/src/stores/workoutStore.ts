@@ -47,7 +47,7 @@ interface WorkoutStore {
   endWorkout: () => void;
 }
 
-export const useWorkoutStore = create<WorkoutStore>((set, get) => ({
+export const useWorkoutStore = create<WorkoutStore>((set, _get) => ({
   workouts: [],
   loading: false,
   generating: false,
@@ -61,7 +61,7 @@ export const useWorkoutStore = create<WorkoutStore>((set, get) => ({
     try {
       const res = await api.getWorkouts(userId, 7);
       set({ workouts: res.items || [], loading: false });
-    } catch (e) {
+    } catch (_e) {
       set({ error: 'Failed to fetch workouts', loading: false });
     }
   },
@@ -79,7 +79,7 @@ export const useWorkoutStore = create<WorkoutStore>((set, get) => ({
         generating: false,
       }));
       return workout;
-    } catch (e) {
+    } catch (_e) {
       set({ error: 'Failed to generate workout', generating: false });
       return null;
     }

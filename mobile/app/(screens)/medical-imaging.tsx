@@ -3,19 +3,18 @@
  * from the user's own assessment when a photo will not work. A score is a
  * prompt to see a dermatologist, not a diagnosis.
  */
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, TextInput, Dimensions, Alert,
+  View, Text, TouchableOpacity, StyleSheet, TextInput, Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { colors, spacing, radius } from '../../src/theme';
 import { ScreenWrapper } from '../../src/components/ScreenWrapper';
-import { GlassCard, SectionHeaderPremium, ProgressBarPremium } from '../../src/components/PremiumComponents';
+import { GlassCard, SectionHeaderPremium, } from '../../src/components/PremiumComponents';
 import { postJson } from '../../src/services/http';
 import { COINS, photographAndMeasure } from '../../src/services/photoMeasure';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 interface ABCDEDetail {
   score: string;

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime
 from enum import Enum
 from typing import Any
 
@@ -148,7 +148,7 @@ def calculate_weekly_leaderboard(
 ) -> list[LeaderboardEntry]:
     """Calculate leaderboard from daily user scores."""
     user_totals: dict[str, float] = {}
-    for date_str, user_scores in daily_scores.items():
+    for user_scores in daily_scores.values():
         for user_id, score in user_scores.items():
             user_totals[user_id] = user_totals.get(user_id, 0) + score
     entries = [

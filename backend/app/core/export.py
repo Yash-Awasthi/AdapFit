@@ -2,11 +2,11 @@
 import csv
 import io
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 
-def to_csv(rows: list[dict]) -> str:
+def to_csv(rows: list[dict[str, Any]]) -> str:
     """Rows with differing keys become one table; nested values are JSON-encoded."""
     if not rows:
         return ""
@@ -21,6 +21,6 @@ def to_csv(rows: list[dict]) -> str:
     return out.getvalue()
 
 
-def envelope(user_id: str, data: Any) -> dict:
-    return {"export_date": datetime.now(timezone.utc).isoformat(), "app": "AdapFit",
+def envelope(user_id: str, data: Any) -> dict[str, Any]:
+    return {"export_date": datetime.now(UTC).isoformat(), "app": "AdapFit",
             "format_version": "3", "user_id": user_id, "data": data}

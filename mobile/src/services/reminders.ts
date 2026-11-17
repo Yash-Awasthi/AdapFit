@@ -8,7 +8,7 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { getJson } from './http';
-import { Medication, plan, Preferences, ServerReminder } from './reminderPlan';
+import { type Medication, plan, type Preferences, type ServerReminder } from './reminderPlan';
 
 const CHANNEL = 'reminders';
 const TAG = 'adapfit-reminder';

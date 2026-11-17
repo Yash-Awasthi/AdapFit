@@ -9,10 +9,7 @@ All pure functions — no DB, no async.
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass, field
-from typing import Optional
-
 
 # Sleep stage constants (following standard PSG scoring)
 WAKE = 0

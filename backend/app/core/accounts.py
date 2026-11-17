@@ -9,11 +9,13 @@ otherwise, so local development survives a restart too.
 Credentials are already hashed by the time they arrive; this layer never sees
 a plaintext password.
 """
+import contextlib
 import json
 import os
 import stat
+from datetime import UTC
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 from app.core.config import settings
 
@@ -35,7 +37,7 @@ def use_database() -> bool:
 class AccountStore:
     """Load and persist account records. Postgres when configured, JSON file otherwise."""
 
-    async def load_all(self) -> List[Dict[str, Any]]:
+    async def load_all(self) -> list[dict[str, Any]]:
         if use_database():
             from app.core.db import get_pool
 
@@ -49,16 +51,16 @@ class AccountStore:
             return [_from_row(dict(r)) for r in rows]
         return self._read_file()
 
-    async def get(self, user_id: str) -> Optional[Dict[str, Any]]:
+    async def get(self, user_id: str) -> dict[str, Any] | None:
         return await self._one("id = $1", _uuid(user_id), lambda a: a.get("id") == user_id)
 
-    async def find(self, login: str) -> Optional[Dict[str, Any]]:
+    async def find(self, login: str) -> dict[str, Any] | None:
         """The account whose email or username is login, case-insensitively."""
         login = login.strip().lower()
         return await self._one("(LOWER(email) = $1 OR LOWER(username) = $1)", login,
                                lambda a: login in ((a.get("email") or "").lower(), (a.get("username") or "").lower()))
 
-    async def _one(self, where: str, arg: Any, match) -> Optional[Dict[str, Any]]:
+    async def _one(self, where: str, arg: Any, match) -> dict[str, Any] | None:
         if use_database():
             from app.core.db import get_pool
 
@@ -71,7 +73,7 @@ class AccountStore:
                 return _from_row(dict(row)) if row else None
         return next((a for a in self._read_file() if match(a)), None)
 
-    async def save(self, account: Dict[str, Any]) -> None:
+    async def save(self, account: dict[str, Any]) -> None:
         if use_database():
             from app.core.db import get_pool
 
@@ -93,7 +95,7 @@ class AccountStore:
         rows = [a for a in self._read_file() if a.get("id") != user_id]
         self._write_file(rows)
 
-    async def _save_row(self, pool, account: Dict[str, Any]) -> None:
+    async def _save_row(self, pool, account: dict[str, Any]) -> None:
         from app.core.repository import _to_pg
 
         data = _to_row(account)
@@ -109,30 +111,28 @@ class AccountStore:
             )
 
     # ── JSON fallback ────────────────────────────────────────────────────
-    def _read_file(self) -> List[Dict[str, Any]]:
+    def _read_file(self) -> list[dict[str, Any]]:
         if not ACCOUNTS_FILE.exists():
             return []
         try:
-            with open(ACCOUNTS_FILE, "r", encoding="utf-8") as f:
+            with open(ACCOUNTS_FILE, encoding="utf-8") as f:
                 data = json.load(f)
             return data if isinstance(data, list) else []
         except (ValueError, OSError):
             return []
 
-    def _write_file(self, accounts: List[Dict[str, Any]]) -> None:
+    def _write_file(self, accounts: list[dict[str, Any]]) -> None:
         ACCOUNTS_FILE.parent.mkdir(parents=True, exist_ok=True)
         tmp = ACCOUNTS_FILE.with_suffix(".tmp")
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(accounts, f, indent=2)
         # Password hashes: readable by the owner only, and never world-readable
         # even for the moment between write and chmod.
-        try:
+        with contextlib.suppress(OSError):
             os.chmod(tmp, stat.S_IRUSR | stat.S_IWUSR)
-        except OSError:
-            pass
         os.replace(tmp, ACCOUNTS_FILE)
 
-    def _write_file_upsert(self, account: Dict[str, Any]) -> None:
+    def _write_file_upsert(self, account: dict[str, Any]) -> None:
         accounts = [a for a in self._read_file() if a.get("id") != account.get("id")]
         accounts.append(account)
         self._write_file(accounts)
@@ -147,7 +147,7 @@ def _uuid(value: str):
         return uuid.uuid5(uuid.NAMESPACE_DNS, f"adapfit.user.{value}")
 
 
-def _to_row(account: Dict[str, Any]) -> Dict[str, Any]:
+def _to_row(account: dict[str, Any]) -> dict[str, Any]:
     """Account dict to database column names."""
     row = {k: v for k, v in account.items() if k in _ACCOUNT_COLUMNS}
     if "height" in account:
@@ -155,9 +155,9 @@ def _to_row(account: Dict[str, Any]) -> Dict[str, Any]:
     if "weight" in account:
         row["weight_kg"] = account["weight"] or None
     if account.get("last_login"):
-        from datetime import datetime, timezone
+        from datetime import datetime
 
-        row["last_login"] = datetime.fromtimestamp(float(account["last_login"]), tz=timezone.utc)
+        row["last_login"] = datetime.fromtimestamp(float(account["last_login"]), tz=UTC)
     else:
         row["last_login"] = None
     for key in ("avatar_url", "date_of_birth", "gender"):
@@ -165,7 +165,7 @@ def _to_row(account: Dict[str, Any]) -> Dict[str, Any]:
     return row
 
 
-def _from_row(row: Dict[str, Any]) -> Dict[str, Any]:
+def _from_row(row: dict[str, Any]) -> dict[str, Any]:
     """Database row to the account dict shape UserManager works in."""
     out = dict(row)
     out["id"] = str(out["id"])
@@ -189,7 +189,7 @@ class SessionStore:
     has already signed out of. Only the SHA-256 of each token is kept.
     """
 
-    async def consume(self, token_hash: str) -> Optional[Tuple[str, float]]:
+    async def consume(self, token_hash: str) -> tuple[str, float] | None:
         """Remove a session and return (user id, expiry); None if it was not there. One caller wins a race."""
         if use_database():
             from app.core.db import get_pool
@@ -209,8 +209,9 @@ class SessionStore:
     async def add_rotated(self, token_hash: str, user_id: str, expires_at: float) -> None:
         """Remember a refresh token that was used, so presenting it again is seen as theft."""
         if use_database():
+            from datetime import datetime
+
             from app.core.db import get_pool
-            from datetime import datetime, timezone
 
             pool = await get_pool()
             if pool is not None:
@@ -219,14 +220,14 @@ class SessionStore:
                     await conn.execute(
                         "INSERT INTO rotated_refresh_tokens (token_hash, user_id, expires_at) VALUES ($1, $2, $3) "
                         "ON CONFLICT (token_hash) DO NOTHING",
-                        token_hash, _uuid(user_id), datetime.fromtimestamp(expires_at, tz=timezone.utc))
+                        token_hash, _uuid(user_id), datetime.fromtimestamp(expires_at, tz=UTC))
                 return
         now = _now()
         rotated = {h: v for h, v in _read_json(ROTATED_FILE, {}).items() if v[1] > now}
         rotated[token_hash] = [user_id, expires_at]
         _write_json(ROTATED_FILE, rotated)
 
-    async def rotated_owner(self, token_hash: str) -> Optional[str]:
+    async def rotated_owner(self, token_hash: str) -> str | None:
         if use_database():
             from app.core.db import get_pool
 
@@ -240,14 +241,15 @@ class SessionStore:
         found = _read_json(ROTATED_FILE, {}).get(token_hash)
         return found[0] if found and found[1] > _now() else None
 
-    def _read(self) -> Dict[str, list]:
+    def _read(self) -> dict[str, list]:
         # Files written before sessions carried a user id hold a bare expiry; those sessions are dropped.
         return {h: v for h, v in _read_json(SESSIONS_FILE, {}).items() if isinstance(v, list)}
 
     async def add(self, token_hash: str, user_id: str, expires_at: float) -> None:
         if use_database():
+            from datetime import datetime
+
             from app.core.db import get_pool
-            from datetime import datetime, timezone
 
             pool = await get_pool()
             if pool is not None:
@@ -255,7 +257,7 @@ class SessionStore:
                     await conn.execute(
                         "INSERT INTO user_sessions (token_hash, user_id, expires_at) VALUES ($1, $2, $3) "
                         "ON CONFLICT (token_hash) DO UPDATE SET expires_at = EXCLUDED.expires_at",
-                        token_hash, _uuid(user_id), datetime.fromtimestamp(expires_at, tz=timezone.utc),
+                        token_hash, _uuid(user_id), datetime.fromtimestamp(expires_at, tz=UTC),
                     )
                 return
         sessions = self._read()
@@ -302,7 +304,7 @@ def _read_json(path: Path, default):
     if not path.exists():
         return default
     try:
-        with open(path, "r", encoding="utf-8") as f:
+        with open(path, encoding="utf-8") as f:
             return json.load(f)
     except (ValueError, OSError):
         return default
@@ -313,10 +315,8 @@ def _write_json(path: Path, payload) -> None:
     tmp = path.with_suffix(".tmp")
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(payload, f)
-    try:
+    with contextlib.suppress(OSError):
         os.chmod(tmp, stat.S_IRUSR | stat.S_IWUSR)
-    except OSError:
-        pass
     os.replace(tmp, path)
 
 

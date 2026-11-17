@@ -7,7 +7,6 @@ adult check-ups. It lists what to ask for; a doctor decides what applies.
 """
 import time
 from datetime import date
-from typing import Optional
 
 # (id, name, who: "all"|"female"|"male", start_age, end_age, every_years, where)
 CHECKS = [
@@ -49,7 +48,7 @@ class PreventiveScreeningService:
             if who not in ("all", sex) or not start <= age <= end:
                 continue
             done = sorted(h["done_on"] for h in self.history if h["check_id"] == cid)
-            last: Optional[date] = date.fromisoformat(done[-1]) if done else None
+            last: date | None = date.fromisoformat(done[-1]) if done else None
             due = last is None or (today - last).days >= every * 365
             items.append({"id": cid, "name": name, "every_years": every, "where": where,
                           "last_done": last.isoformat() if last else None, "due": due})

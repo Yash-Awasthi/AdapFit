@@ -5,8 +5,8 @@ For LLM calls, post-workout processing, and periodic maintenance.
 """
 import asyncio
 import logging
-from typing import Callable, Any, Optional
-from datetime import datetime, timezone
+from collections.abc import Callable
+from datetime import UTC, datetime
 
 logger = logging.getLogger("adapfit.background")
 
@@ -20,31 +20,31 @@ class BackgroundTaskManager:
 
     async def submit(self, name: str, coro_fn: Callable, *args, **kwargs) -> str:
         """Submit a background task. Returns task ID."""
-        task_id = f"{name}_{datetime.now(timezone.utc).strftime('%H%M%S%f')}"
+        task_id = f"{name}_{datetime.now(UTC).strftime('%H%M%S%f')}"
 
         async def wrapper():
-            start = datetime.now(timezone.utc)
+            start = datetime.now(UTC)
             try:
                 result = await coro_fn(*args, **kwargs)
-                elapsed = (datetime.now(timezone.utc) - start).total_seconds()
+                elapsed = (datetime.now(UTC) - start).total_seconds()
                 self._completed.append({
                     "task_id": task_id,
                     "name": name,
                     "status": "completed",
                     "elapsed_seconds": round(elapsed, 2),
-                    "completed_at": datetime.now(timezone.utc).isoformat(),
+                    "completed_at": datetime.now(UTC).isoformat(),
                 })
                 logger.info(f"Background task {task_id} completed in {elapsed:.2f}s")
                 return result
             except Exception as e:
-                elapsed = (datetime.now(timezone.utc) - start).total_seconds()
+                elapsed = (datetime.now(UTC) - start).total_seconds()
                 self._completed.append({
                     "task_id": task_id,
                     "name": name,
                     "status": "failed",
                     "error": str(e),
                     "elapsed_seconds": round(elapsed, 2),
-                    "completed_at": datetime.now(timezone.utc).isoformat(),
+                    "completed_at": datetime.now(UTC).isoformat(),
                 })
                 logger.exception(f"Background task {task_id} failed")
                 return None

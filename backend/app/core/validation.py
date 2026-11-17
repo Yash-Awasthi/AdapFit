@@ -11,13 +11,14 @@ Features:
 - API key rotation support
 - CORS hardening
 """
+import hashlib
 import re
 import time
-import hashlib
-from typing import Optional
+from collections.abc import Awaitable, Callable
+from typing import Any
+
 from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
-
 
 # SQL injection patterns
 SQL_INJECTION_PATTERNS = [
@@ -60,11 +61,11 @@ class ValidationMiddleware(BaseHTTPMiddleware):
         "default": 60,
     }
 
-    def __init__(self, app):
+    def __init__(self, app: Any) -> None:
         super().__init__(app)
         self._request_counts: dict[str, list[float]] = {}
 
-    async def dispatch(self, request: Request, call_next):
+    async def dispatch(self, request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
         start_time = time.time()
 
         # 1. Body size check
@@ -154,10 +155,7 @@ class ValidationMiddleware(BaseHTTPMiddleware):
         for pattern in _sql_patterns:
             if pattern.search(text):
                 return True
-        for pattern in _xss_patterns:
-            if pattern.search(text):
-                return True
-        return False
+        return any(pattern.search(text) for pattern in _xss_patterns)
 
 
 def sanitize_input(text: str) -> str:
@@ -181,7 +179,7 @@ def validate_coordinates(lat: float, lng: float) -> tuple[float, float]:
     return max(-90, min(90, lat)), max(-180, min(180, lng))
 
 
-def generate_request_hash(data: dict) -> str:
+def generate_request_hash(data: dict[str, Any]) -> str:
     """Generate a hash for request deduplication."""
     import json
     serialized = json.dumps(data, sort_keys=True, default=str)

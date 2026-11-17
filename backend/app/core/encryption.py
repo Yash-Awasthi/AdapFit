@@ -12,7 +12,6 @@ import json
 import secrets
 import time
 import uuid
-from typing import Optional
 
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -43,7 +42,7 @@ def _meta(record: dict) -> dict:
     return {k: record[k] for k in ("id", "label", "created_at", "protected")}
 
 
-def encrypt(user_id: str, data: dict, label: str = "", passphrase: Optional[str] = None) -> dict:
+def encrypt(user_id: str, data: dict, label: str = "", passphrase: str | None = None) -> dict:
     record_id = uuid.uuid4().hex
     plain = json.dumps(data, sort_keys=True).encode()
     record = {"id": record_id, "user_id": user_id, "label": label[:120], "created_at": time.time(),
@@ -61,7 +60,7 @@ def encrypt(user_id: str, data: dict, label: str = "", passphrase: Optional[str]
     return _meta(record)
 
 
-def _open(record: dict, passphrase: Optional[str]) -> dict:
+def _open(record: dict, passphrase: str | None) -> dict:
     if not record["protected"]:
         return json.loads(record["payload"])
     if not passphrase:
@@ -71,11 +70,11 @@ def _open(record: dict, passphrase: Optional[str]) -> dict:
         plain = AESGCM(key).decrypt(base64.b64decode(record["nonce"]), base64.b64decode(record["payload"]),
                                     record["id"].encode())
     except InvalidTag:
-        raise PermissionError("Wrong passphrase")
+        raise PermissionError("Wrong passphrase") from None
     return json.loads(plain)
 
 
-def _active_share(share_id: str, record_id: str, caller: str) -> Optional[dict]:
+def _active_share(share_id: str, record_id: str, caller: str) -> dict | None:
     share = _shares.peek(share_id)
     if (not share or share["record_id"] != record_id or share["recipient_id"] != caller
             or share["status"] != "active" or share["expires_at"] < time.time()
@@ -84,7 +83,7 @@ def _active_share(share_id: str, record_id: str, caller: str) -> Optional[dict]:
     return share
 
 
-def decrypt(caller: str, record_id: str, passphrase: Optional[str] = None, share_id: Optional[str] = None) -> dict:
+def decrypt(caller: str, record_id: str, passphrase: str | None = None, share_id: str | None = None) -> dict:
     record = _records.peek(record_id)
     if not record:
         raise LookupError("Record not found")

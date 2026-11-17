@@ -6,7 +6,7 @@
  * a measured one. ECG needs hardware a phone does not have, so that panel
  * says so instead of drawing a waveform.
  */
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, TextInput, Alert,
 } from 'react-native';

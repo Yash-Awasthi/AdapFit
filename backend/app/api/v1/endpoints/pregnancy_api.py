@@ -1,7 +1,9 @@
 """Pregnancy Tracker API endpoints."""
+from typing import Any
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Dict, Any
+
 from app.services.pregnancy_tracker import pregnancy_tracker_service
 
 router = APIRouter(prefix="/pregnancy", tags=["Pregnancy Tracking"])
@@ -9,21 +11,21 @@ router = APIRouter(prefix="/pregnancy", tags=["Pregnancy Tracking"])
 
 class SetupRequest(BaseModel):
     user_id: str
-    data: Dict[str, Any]
+    data: dict[str, Any]
 
 
 class DailyLogRequest(BaseModel):
     user_id: str
-    data: Dict[str, Any]
+    data: dict[str, Any]
 
 
 class KickCountRequest(BaseModel):
     user_id: str
-    data: Dict[str, Any]
+    data: dict[str, Any]
 
 
 class ContractionRequest(BaseModel):
-    data: Dict[str, Any]
+    data: dict[str, Any]
 
 
 @router.post("/setup")

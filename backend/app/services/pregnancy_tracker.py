@@ -12,16 +12,16 @@ Based on 2025 pregnancy app research:
 """
 
 import time
-from typing import Dict, List, Optional, Any
+from typing import Any
 
 
 class PregnancyTrackerService:
     """Complete pregnancy and postpartum tracking."""
 
     def __init__(self):
-        self.profiles: Dict[str, Dict] = {}
-        self.daily_logs: Dict[str, List] = {}
-        self.kick_sessions: Dict[str, List] = {}
+        self.profiles: dict[str, dict] = {}
+        self.daily_logs: dict[str, list] = {}
+        self.kick_sessions: dict[str, list] = {}
         self._init_fetal_development()
 
     def _init_fetal_development(self):
@@ -50,7 +50,7 @@ class PregnancyTrackerService:
             {"week": 38, "name": "Pre-Labor Check", "tests": ["Cervical dilation", "Baby position"]},
         ]
 
-    def setup_pregnancy(self, user_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    def setup_pregnancy(self, user_id: str, data: dict[str, Any]) -> dict[str, Any]:
         """Set up pregnancy tracking."""
         last_period = data.get("last_period")
         due_date = data.get("due_date")
@@ -82,7 +82,7 @@ class PregnancyTrackerService:
         self.profiles[user_id] = profile
         return profile
 
-    def log_daily(self, user_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    def log_daily(self, user_id: str, data: dict[str, Any]) -> dict[str, Any]:
         """Log daily pregnancy data."""
         if user_id not in self.daily_logs:
             self.daily_logs[user_id] = []
@@ -109,7 +109,7 @@ class PregnancyTrackerService:
         self.daily_logs[user_id].append(entry)
         return entry
 
-    def get_week_info(self, user_id: str) -> Dict[str, Any]:
+    def get_week_info(self, user_id: str) -> dict[str, Any]:
         """Get week-by-week development info."""
         profile = self.profiles.get(user_id)
         if not profile:
@@ -137,7 +137,7 @@ class PregnancyTrackerService:
             "warning_signs": self._get_warning_signs(week),
         }
 
-    def kick_counter(self, user_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    def kick_counter(self, user_id: str, data: dict[str, Any]) -> dict[str, Any]:
         """Track baby kicks."""
         if "kicks" not in data or "duration_minutes" not in data:
             return {"error": "kicks and duration_minutes are required"}
@@ -174,11 +174,11 @@ class PregnancyTrackerService:
             ),
         }
 
-    def get_kick_history(self, user_id: str, limit: int = 10) -> List[Dict[str, Any]]:
+    def get_kick_history(self, user_id: str, limit: int = 10) -> list[dict[str, Any]]:
         """Recent kick-counting sessions, most recent first."""
         return list(reversed(self.kick_sessions.get(user_id, [])))[:limit]
 
-    def contraction_timer(self, data: Dict[str, Any]) -> Dict[str, Any]:
+    def contraction_timer(self, data: dict[str, Any]) -> dict[str, Any]:
         """Time contractions and assess labor progress."""
         contractions = data.get("contractions", [])
 
@@ -212,7 +212,7 @@ class PregnancyTrackerService:
             "go_to_hospital": avg_interval <= 5 * 60,
         }
 
-    def get_postpartum_guide(self) -> Dict[str, Any]:
+    def get_postpartum_guide(self) -> dict[str, Any]:
         """Postpartum recovery guide."""
         return {
             "recovery_timeline": {
@@ -235,7 +235,7 @@ class PregnancyTrackerService:
             },
         }
 
-    def _calculate_week(self, last_period: Optional[str]) -> Optional[int]:
+    def _calculate_week(self, last_period: str | None) -> int | None:
         if not last_period:
             return None
         try:
@@ -246,7 +246,7 @@ class PregnancyTrackerService:
         except (ValueError, TypeError):
             return None
 
-    def _days_until_due(self, due_date: Optional[str]) -> Optional[int]:
+    def _days_until_due(self, due_date: str | None) -> int | None:
         if not due_date:
             return None
         try:
@@ -256,7 +256,7 @@ class PregnancyTrackerService:
         except (ValueError, TypeError):
             return None
 
-    def _get_weekly_tips(self, week: int) -> List[str]:
+    def _get_weekly_tips(self, week: int) -> list[str]:
         if week <= 12:
             return ["Continue prenatal vitamins", "Stay hydrated", "Get plenty of rest", "Avoid raw fish and deli meats"]
         elif week <= 26:
@@ -264,7 +264,7 @@ class PregnancyTrackerService:
         else:
             return ["Practice breathing exercises", "Pack your hospital bag", "Finalize birth plan", "Install car seat"]
 
-    def _get_warning_signs(self, week: int) -> List[str]:
+    def _get_warning_signs(self, week: int) -> list[str]:
         signs = ["Severe abdominal pain", "Heavy vaginal bleeding", "Fluid leaking from vagina", "Sudden severe swelling"]
         if week >= 20:
             signs.append("Decreased fetal movement")

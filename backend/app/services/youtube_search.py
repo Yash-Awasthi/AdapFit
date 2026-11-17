@@ -8,7 +8,7 @@ flat, so a search costs one request and never touches a video's formats.
 import asyncio
 import logging
 import time
-from typing import Any, Optional
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -38,7 +38,7 @@ def search_available() -> bool:
     return YoutubeDL is not None
 
 
-def _normalise(entry: dict[str, Any]) -> Optional[dict]:
+def _normalise(entry: dict[str, Any]) -> dict | None:
     video_id = entry.get("id")
     if not video_id or len(video_id) != 11:
         return None

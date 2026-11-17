@@ -13,10 +13,10 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.core.auth import create_access_token
-from tests.conftest import register_user
 from app.core.config import settings
 from app.main import app
 from app.middleware.identity import CROSS_USER_PREFIXES, _rebind_body, _template_to_regex
+from tests.conftest import register_user
 
 c = TestClient(app)
 

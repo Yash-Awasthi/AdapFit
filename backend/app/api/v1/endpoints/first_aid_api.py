@@ -1,15 +1,15 @@
 """
 Emergency First Aid Guide & Disaster Health Preparedness API Endpoints
 """
-from fastapi import APIRouter, HTTPException
-from typing import Dict, List, Optional
+
+from fastapi import APIRouter
 from pydantic import BaseModel
 
 router = APIRouter(prefix="/first-aid", tags=["First Aid & Emergency"])
 
 
 class EmergencyTriageRequest(BaseModel):
-    symptoms: List[str]
+    symptoms: list[str]
 
 
 @router.post("/assess")

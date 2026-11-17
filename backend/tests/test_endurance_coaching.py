@@ -1,18 +1,19 @@
 """Tests for Endurance Coaching Analytics."""
 import pytest
+
 from app.services.endurance_coaching import (
-    calculate_daily_tss,
-    calculate_ctl_atl,
-    classify_tsb,
-    build_power_curve,
-    estimate_ftp_from_curve,
-    compute_power_zones,
-    calculate_nutrition_for_session,
-    generate_periodization,
-    generate_daily_recommendation,
     DailyTrainingLoad,
     NutritionZone,
     TrainingPhase,
+    build_power_curve,
+    calculate_ctl_atl,
+    calculate_daily_tss,
+    calculate_nutrition_for_session,
+    classify_tsb,
+    compute_power_zones,
+    estimate_ftp_from_curve,
+    generate_daily_recommendation,
+    generate_periodization,
 )
 
 

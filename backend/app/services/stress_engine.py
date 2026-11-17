@@ -11,9 +11,7 @@ Features:
 - Micro-break scheduling based on stress patterns
 """
 import time
-import math
-from typing import Optional
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 
 

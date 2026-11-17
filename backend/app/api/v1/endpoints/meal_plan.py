@@ -1,11 +1,13 @@
 """
 AI Meal Planning API endpoints.
 """
+from typing import Any
+
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
-from typing import Optional, List, Dict, Any
-from app.services.meal_planner import meal_planner
+
 from app.core.storage import storage
+from app.services.meal_planner import meal_planner
 
 router = APIRouter()
 
@@ -24,15 +26,15 @@ def _normalize_goal(goal: str) -> str:
 class MealPlanRequest(BaseModel):
     weight_kg: float = Field(gt=30, lt=300)
     goal: str = Field(default="general_fitness", pattern="^(hypertrophy|strength|fat_loss|endurance|general_fitness|muscle_gain|weight_loss|maintenance)$")
-    body_fat_pct: Optional[float] = Field(default=None, ge=5, lt=50)
+    body_fat_pct: float | None = Field(default=None, ge=5, lt=50)
     activity_level: str = Field(default="moderate", pattern="^(sedentary|light|moderate|active|very_active)$")
-    dietary_restrictions: Optional[List[str]] = None
+    dietary_restrictions: list[str] | None = None
     training_day: bool = True
-    recovery_score: Optional[float] = None
+    recovery_score: float | None = None
 
 
 class AnalyzeMealRequest(BaseModel):
-    foods: List[Dict[str, Any]]
+    foods: list[dict[str, Any]]
     weight_kg: float = Field(default=75, gt=30, lt=300)
 
 
@@ -45,7 +47,7 @@ class PostWorkoutRequest(BaseModel):
 
 class FoodSwapRequest(BaseModel):
     food_id: str
-    restrictions: Optional[List[str]] = None
+    restrictions: list[str] | None = None
 
 
 @router.post("/generate")
@@ -101,7 +103,7 @@ async def get_current_plan(user_id: str = Query("default")):
 
 
 @router.get("/foods")
-async def list_foods(category: Optional[str] = None):
+async def list_foods(category: str | None = None):
     """List available foods in the database."""
     return {"foods": meal_planner.get_food_database(category), "count": len(meal_planner.get_food_database(category))}
 

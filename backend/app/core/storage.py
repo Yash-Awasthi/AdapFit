@@ -7,12 +7,11 @@ Follows Supabase Postgres Best Practices:
   - lock-short-transactions: minimal lock scope
   - data-pagination: cursor-based pagination for time-series queries
 """
+import asyncio
 import json
 import os
-import asyncio
 import uuid
-from datetime import datetime, timezone
-from typing import Dict, List, Optional, Any
+from datetime import UTC, datetime
 from pathlib import Path
 
 from app.core.config import settings
@@ -34,21 +33,21 @@ class StorageEngine:
     def __init__(self):
         self._lock = asyncio.Lock()
         # In-memory state (used when no database backend is configured)
-        self.users: Dict[str, dict] = {}
-        self.baselines: Dict[str, dict] = {}
-        self.recovery_logs: Dict[str, List[dict]] = {}
-        self.workouts: Dict[str, List[dict]] = {}
-        self.workout_logs: Dict[str, List[dict]] = {}
-        self.workload_history: Dict[str, List[dict]] = {}
-        self.agent_memory: Dict[str, dict] = {}
-        self.diet_plans: Dict[str, dict] = {}
+        self.users: dict[str, dict] = {}
+        self.baselines: dict[str, dict] = {}
+        self.recovery_logs: dict[str, list[dict]] = {}
+        self.workouts: dict[str, list[dict]] = {}
+        self.workout_logs: dict[str, list[dict]] = {}
+        self.workload_history: dict[str, list[dict]] = {}
+        self.agent_memory: dict[str, dict] = {}
+        self.diet_plans: dict[str, dict] = {}
         if not _USE_DB:
             self._load()
 
     def _load(self):
         if STORE_FILE.exists():
             try:
-                with open(STORE_FILE, "r") as f:
+                with open(STORE_FILE) as f:
                     data = json.load(f)
                 self.users = data.get("users", {})
                 self.baselines = data.get("baselines", {})
@@ -70,13 +69,12 @@ class StorageEngine:
             "preferred_days_per_week": 4,
             "equipment_access": ["bodyweight", "dumbbells", "barbell"],
             "health_connect_enabled": False,
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "created_at": datetime.now(UTC).isoformat(),
         })
 
     async def _save(self):
         if _USE_DB:
             return
-        DATA_DIR.mkdir(parents=True, exist_ok=True)
         data = {
             "users": self.users,
             "baselines": self.baselines,
@@ -86,10 +84,15 @@ class StorageEngine:
             "workload_history": self.workload_history,
             "agent_memory": self.agent_memory,
             "diet_plans": self.diet_plans,
-            "updated_at": datetime.now(timezone.utc).isoformat(),
+            "updated_at": datetime.now(UTC).isoformat(),
         }
-        with open(STORE_FILE, "w") as f:
-            json.dump(data, f, indent=2, default=str)
+        await asyncio.to_thread(self._write_store, data)
+
+    @staticmethod
+    def _write_store(data: dict) -> None:
+        """Blocking file write, run in a thread: `_save` is called from async code."""
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        STORE_FILE.write_text(json.dumps(data, indent=2, default=str), encoding="utf-8") 
 
     # --- User Operations ---
     async def create_user(self, user_data: dict) -> dict:
@@ -99,19 +102,19 @@ class StorageEngine:
         async with self._lock:
             uid = user_data.get("id", str(uuid.uuid4()))
             user_data["id"] = uid
-            user_data.setdefault("created_at", datetime.now(timezone.utc).isoformat())
+            user_data.setdefault("created_at", datetime.now(UTC).isoformat())
             user_data.setdefault("onboarded_at", user_data["created_at"])
             self.users[uid] = user_data
             await self._save()
             return user_data
 
-    async def get_user(self, user_id: str) -> Optional[dict]:
+    async def get_user(self, user_id: str) -> dict | None:
         if _USE_DB:
             from app.core.repository import user_repo
             return await user_repo.get(user_id)
         return self.users.get(user_id)
 
-    async def update_user(self, user_id: str, updates: dict) -> Optional[dict]:
+    async def update_user(self, user_id: str, updates: dict) -> dict | None:
         if _USE_DB:
             from app.core.repository import user_repo
             return await user_repo.update(user_id, updates)
@@ -129,12 +132,12 @@ class StorageEngine:
             return await baseline_repo.set(user_id, baseline)
         async with self._lock:
             baseline["user_id"] = user_id
-            baseline.setdefault("updated_at", datetime.now(timezone.utc).isoformat())
+            baseline.setdefault("updated_at", datetime.now(UTC).isoformat())
             self.baselines[user_id] = baseline
             await self._save()
             return baseline
 
-    async def get_baseline(self, user_id: str) -> Optional[dict]:
+    async def get_baseline(self, user_id: str) -> dict | None:
         if _USE_DB:
             from app.core.repository import baseline_repo
             return await baseline_repo.get(user_id)
@@ -147,12 +150,12 @@ class StorageEngine:
             return await diet_plan_repo.save(user_id, plan)
         async with self._lock:
             plan["user_id"] = user_id
-            plan.setdefault("created_at", datetime.now(timezone.utc).isoformat())
+            plan.setdefault("created_at", datetime.now(UTC).isoformat())
             self.diet_plans[user_id] = plan
             await self._save()
             return plan
 
-    async def get_diet_plan(self, user_id: str) -> Optional[dict]:
+    async def get_diet_plan(self, user_id: str) -> dict | None:
         if _USE_DB:
             from app.core.repository import diet_plan_repo
             return await diet_plan_repo.get(user_id)
@@ -165,7 +168,7 @@ class StorageEngine:
             return await recovery_log_repo.add(user_id, log)
         async with self._lock:
             log.setdefault("id", str(uuid.uuid4()))
-            log.setdefault("created_at", datetime.now(timezone.utc).isoformat())
+            log.setdefault("created_at", datetime.now(UTC).isoformat())
             # One log per day, as Postgres upserts on (user_id, log_date).
             day = log.get("log_date")
             logs = [l for l in self.recovery_logs.get(user_id, []) if day is None or l.get("log_date") != day]
@@ -175,7 +178,7 @@ class StorageEngine:
             await self._save()
             return log
 
-    async def get_recovery_logs(self, user_id: str, days: int = 28) -> List[dict]:
+    async def get_recovery_logs(self, user_id: str, days: int = 28) -> list[dict]:
         if _USE_DB:
             from app.core.repository import recovery_log_repo
             return await recovery_log_repo.get(user_id, days)
@@ -189,21 +192,21 @@ class StorageEngine:
             return await workout_repo.save(user_id, workout)
         async with self._lock:
             workout.setdefault("id", str(uuid.uuid4()))
-            workout.setdefault("created_at", datetime.now(timezone.utc).isoformat())
+            workout.setdefault("created_at", datetime.now(UTC).isoformat())
             if user_id not in self.workouts:
                 self.workouts[user_id] = []
             self.workouts[user_id].append(workout)
             await self._save()
             return workout
 
-    async def get_workouts(self, user_id: str, days: int = 14) -> List[dict]:
+    async def get_workouts(self, user_id: str, days: int = 14) -> list[dict]:
         if _USE_DB:
             from app.core.repository import workout_repo
             return await workout_repo.get(user_id, days)
         workouts = self.workouts.get(user_id, [])
         return workouts[-days:] if workouts else []
 
-    async def get_latest_workouts(self, user_id: str, count: int = 3) -> List[dict]:
+    async def get_latest_workouts(self, user_id: str, count: int = 3) -> list[dict]:
         if _USE_DB:
             from app.core.repository import workout_repo
             return await workout_repo.get_latest(user_id, count)
@@ -217,14 +220,14 @@ class StorageEngine:
             return await workout_log_repo.add(user_id, log)
         async with self._lock:
             log.setdefault("id", str(uuid.uuid4()))
-            log.setdefault("completed_at", datetime.now(timezone.utc).isoformat())
+            log.setdefault("completed_at", datetime.now(UTC).isoformat())
             if user_id not in self.workout_logs:
                 self.workout_logs[user_id] = []
             self.workout_logs[user_id].append(log)
             await self._save()
             return log
 
-    async def get_workout_logs(self, user_id: str, days: int = 28) -> List[dict]:
+    async def get_workout_logs(self, user_id: str, days: int = 28) -> list[dict]:
         if _USE_DB:
             from app.core.repository import workout_log_repo
             return await workout_log_repo.get(user_id, days)
@@ -237,7 +240,7 @@ class StorageEngine:
             from app.core.repository import workload_repo
             return await workload_repo.add(user_id, entry)
         async with self._lock:
-            entry.setdefault("recorded_at", datetime.now(timezone.utc).isoformat())
+            entry.setdefault("recorded_at", datetime.now(UTC).isoformat())
             if user_id not in self.workload_history:
                 self.workload_history[user_id] = []
             self.workload_history[user_id].append(entry)
@@ -246,7 +249,7 @@ class StorageEngine:
             await self._save()
             return entry
 
-    async def get_workload_history(self, user_id: str, days: int = 28) -> List[dict]:
+    async def get_workload_history(self, user_id: str, days: int = 28) -> list[dict]:
         if _USE_DB:
             from app.core.repository import workload_repo
             return await workload_repo.get(user_id, days)

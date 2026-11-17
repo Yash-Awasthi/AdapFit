@@ -48,9 +48,9 @@ const WORKOUT_PRESETS: Record<string, Track[]> = {
   ],
 };
 
-let Audio: any = null;
+let _Audio: any = null;
 try {
-  Audio = require('expo-av').Audio;
+  _Audio = require('expo-av').Audio;
 } catch {}
 
 class MusicService {

@@ -1,7 +1,8 @@
 """Circadian Rhythm Optimizer API"""
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Optional
+
 from app.services.circadian_rhythm import circadian_rhythm_service
 
 router = APIRouter()

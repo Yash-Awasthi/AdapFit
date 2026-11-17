@@ -7,11 +7,13 @@ Based on sports science research on phase-dependent performance.
 """
 
 from __future__ import annotations
+
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
+
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
-from typing import Optional
+
 from app.core.durable import durable_dict
 
 router = APIRouter()
@@ -25,8 +27,8 @@ class CycleLogRequest(BaseModel):
     length_days: int = Field(28, ge=20, le=40, description="Cycle length")
     period_length_days: int = Field(5, ge=2, le=10, description="Period length")
     symptoms: list[str] = Field(default_factory=list)
-    mood: Optional[int] = Field(None, ge=1, le=10)
-    energy: Optional[int] = Field(None, ge=1, le=10)
+    mood: int | None = Field(None, ge=1, le=10)
+    energy: int | None = Field(None, ge=1, le=10)
     cramping: bool = False
     notes: str = Field(max_length=300, default="")
 
@@ -151,7 +153,7 @@ async def log_cycle(req: CycleLogRequest, user_id: str = Query("default")):
         "energy": req.energy,
         "cramping": req.cramping,
         "notes": req.notes,
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        "created_at": datetime.now(UTC).isoformat(),
     }
 
     if user_id not in _cycle_records:
@@ -169,8 +171,8 @@ async def get_current_phase(user_id: str = Query("default")):
         return {"has_cycle_data": False, "message": "No cycle data logged yet"}
 
     latest = records[-1]
-    start = datetime.strptime(latest["start_date"], "%Y-%m-%d").replace(tzinfo=timezone.utc)
-    now = datetime.now(timezone.utc)
+    start = datetime.strptime(latest["start_date"], "%Y-%m-%d").replace(tzinfo=UTC)
+    now = datetime.now(UTC)
     days_since_start = (now - start).days % latest["length_days"] + 1
 
     phase_info = _get_phase(days_since_start, latest["length_days"], latest["period_length_days"])
@@ -203,12 +205,12 @@ async def get_cycle_calendar(user_id: str = Query("default"), months: int = Quer
         return {"calendar": []}
 
     latest = records[-1]
-    start = datetime.strptime(latest["start_date"], "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    start = datetime.strptime(latest["start_date"], "%Y-%m-%d").replace(tzinfo=UTC)
     cycle_len = latest["length_days"]
     period_len = latest["period_length_days"]
 
     calendar = []
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     for month_offset in range(months):
         for cycle_offset in range(3):

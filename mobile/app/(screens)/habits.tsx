@@ -3,7 +3,7 @@
  * actually did them. One tap a day; a missed day resets the current streak
  * but never the best one.
  */
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput, ActivityIndicator, RefreshControl, Alert,
 } from 'react-native';

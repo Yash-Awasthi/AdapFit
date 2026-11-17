@@ -7,12 +7,14 @@ Records GPS coordinates during outdoor workouts and computes:
 """
 
 from __future__ import annotations
-import uuid
+
 import math
-from datetime import datetime, timezone
+import uuid
+from datetime import UTC, datetime
+
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
-from typing import Optional
+
 from app.core.durable import durable_dict
 
 router = APIRouter()
@@ -23,11 +25,11 @@ _routes = durable_dict("app.api.v1.endpoints.gps_tracking._routes")
 class GPSCoordinate(BaseModel):
     lat: float = Field(ge=-90, le=90)
     lon: float = Field(ge=-180, le=180)
-    altitude: Optional[float] = None
-    accuracy_m: Optional[float] = Field(None, ge=0, description="Horizontal accuracy the phone reported")
+    altitude: float | None = None
+    accuracy_m: float | None = Field(None, ge=0, description="Horizontal accuracy the phone reported")
     timestamp: str = ""
-    heart_rate: Optional[int] = None
-    pace_seconds_per_km: Optional[float] = None
+    heart_rate: int | None = None
+    pace_seconds_per_km: float | None = None
 
 
 class RouteStartRequest(BaseModel):
@@ -69,7 +71,7 @@ async def start_route(req: RouteStartRequest, user_id: str = Query("default")):
         "user_notes": req.user_notes,
         "coordinates": [],
         "status": "recording",
-        "started_at": datetime.now(timezone.utc).isoformat(),
+        "started_at": datetime.now(UTC).isoformat(),
     }
     _routes.setdefault(user_id, []).append(route)
     return {"route_id": route_id, "status": "recording"}
@@ -102,7 +104,7 @@ async def finish_route(route_id: str, user_id: str = Query("default")):
     stats = _compute_route_stats(route["coordinates"], route["workout_type"])
     first = route["status"] != "completed"
     route["status"] = "completed"
-    route["finished_at"] = datetime.now(timezone.utc).isoformat()
+    route["finished_at"] = datetime.now(UTC).isoformat()
     route["final_stats"] = stats
 
     saved = False
@@ -159,14 +161,14 @@ async def list_routes(user_id: str = Query("default"), limit: int = Query(20, ge
     }
 
 
-def _find_route(user_id: str, route_id: str) -> Optional[dict]:
+def _find_route(user_id: str, route_id: str) -> dict | None:
     for r in _routes.get(user_id, []):
         if r["route_id"] == route_id:
             return r
     return None
 
 
-def _ts(c: dict) -> Optional[datetime]:
+def _ts(c: dict) -> datetime | None:
     try:
         return datetime.fromisoformat(c["timestamp"]) if c.get("timestamp") else None
     except ValueError:

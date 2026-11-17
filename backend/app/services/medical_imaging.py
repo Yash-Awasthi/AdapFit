@@ -3,7 +3,6 @@ Medical Imaging AI — Skin Lesion, Wound Assessment, Rash Detection
 Deep learning-based image analysis for dermatological conditions
 """
 from datetime import datetime
-from typing import Dict, List, Optional
 
 
 def _is_number(value) -> bool:
@@ -27,7 +26,7 @@ class MedicalImagingService:
     # both may be absent; absent means not assessed, never defaulted.
     REQUIRED_FEATURES = ("asymmetry_score", "border_irregularity", "color_variation")
 
-    def analyze_skin_lesion(self, image_features: Dict) -> Dict:
+    def analyze_skin_lesion(self, image_features: dict) -> dict:
         """
         Score a lesion against the ABCDE criteria from measured image features.
 
@@ -127,7 +126,7 @@ class MedicalImagingService:
             "self_monitoring": self._get_self_monitoring_tips(),
         }
 
-    def _get_follow_up(self, risk: str) -> Dict:
+    def _get_follow_up(self, risk: str) -> dict:
         """Get follow-up schedule based on risk"""
         schedules = {
             "critical": {"next_exam": "48 hours", "specialist": "dermatologist", "imaging": "dermoscopy recommended"},
@@ -137,7 +136,7 @@ class MedicalImagingService:
         }
         return schedules.get(risk, schedules["low"])
 
-    def _get_self_monitoring_tips(self) -> List[str]:
+    def _get_self_monitoring_tips(self) -> list[str]:
         """Self-monitoring tips for skin lesions"""
         return [
             "Photograph the lesion monthly with a ruler for scale",
@@ -152,7 +151,7 @@ class MedicalImagingService:
     # or tongue or breathing trouble (anaphylaxis), skin peeling with mouth sores.
     EMERGENCY_SYMPTOMS = {"fever", "breathing_difficulty", "lip_or_tongue_swelling", "skin_peeling", "mouth_sores", "drowsy_or_confused"}
 
-    def detect_rash(self, rash_data: Dict) -> Dict:
+    def detect_rash(self, rash_data: dict) -> dict:
         """Urgency and next step for a described rash; names no condition."""
         pattern = rash_data.get("pattern", "unknown")
         distribution = rash_data.get("distribution", "localized")
@@ -179,7 +178,7 @@ class MedicalImagingService:
             "glass_test": "Press a clear glass on the spots. If they do not fade, call 108 now, especially with fever.",
         }
 
-    def _get_rash_recommendations(self, urgency: str) -> List[str]:
+    def _get_rash_recommendations(self, urgency: str) -> list[str]:
         if urgency == "emergency":
             return ["Call 108 or go to the nearest emergency department now"]
         recs = ["Photograph the rash to compare over time"]
@@ -192,7 +191,7 @@ class MedicalImagingService:
                          "See a doctor if it is not better in 7 days"])
         return recs
 
-    def _get_rash_self_care(self, pattern: str) -> List[str]:
+    def _get_rash_self_care(self, pattern: str) -> list[str]:
         """Self-care tips for rashes"""
         return [
             "Keep area clean and dry",

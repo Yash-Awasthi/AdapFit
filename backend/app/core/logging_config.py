@@ -7,14 +7,14 @@ Replaces simple logging with enterprise-grade structured logging:
 - Sensitive data masking
 """
 
-import logging
 import json
+import logging
 import sys
 import time
 import uuid
+from collections.abc import Callable
 from contextvars import ContextVar
 from functools import wraps
-from typing import Optional, Callable
 
 # Context variable for correlation ID — request-scoped
 _correlation_id: ContextVar[str] = ContextVar("correlation_id", default="")
@@ -123,7 +123,7 @@ def log_timing(logger: logging.Logger, operation: str):
                 elapsed = (time.perf_counter() - start) * 1000
                 logger.debug(f"{operation} completed in {elapsed:.1f}ms")
                 return result
-            except Exception as e:
+            except Exception:
                 elapsed = (time.perf_counter() - start) * 1000
                 logger.exception(f"{operation} failed after {elapsed:.1f}ms")
                 raise
@@ -136,7 +136,7 @@ def log_timing(logger: logging.Logger, operation: str):
                 elapsed = (time.perf_counter() - start) * 1000
                 logger.debug(f"{operation} completed in {elapsed:.1f}ms")
                 return result
-            except Exception as e:
+            except Exception:
                 elapsed = (time.perf_counter() - start) * 1000
                 logger.exception(f"{operation} failed after {elapsed:.1f}ms")
                 raise

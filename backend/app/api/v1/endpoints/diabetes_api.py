@@ -1,7 +1,8 @@
 """Diabetes Management API — Glucose tracking, insulin, carb counting"""
+
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
-from typing import List, Optional
+
 from app.services.diabetes_manager import diabetes_manager_service
 
 router = APIRouter()
@@ -42,7 +43,7 @@ class GlucosePoint(BaseModel):
 
 
 class GlucoseImport(BaseModel):
-    readings: List[GlucosePoint] = Field(min_length=1, max_length=20000)
+    readings: list[GlucosePoint] = Field(min_length=1, max_length=20000)
 
 
 @router.post("/glucose/import")

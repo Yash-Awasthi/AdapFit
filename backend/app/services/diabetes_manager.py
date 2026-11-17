@@ -12,10 +12,6 @@ Features:
 - CGM integration ready
 """
 import time
-import math
-from typing import Optional
-from dataclasses import dataclass, field
-
 
 FOOD_CARB_DATABASE = [
     {"name": "Roti / chapati", "carbs_per_serving": 15, "serving": "1 medium (approx.)"},

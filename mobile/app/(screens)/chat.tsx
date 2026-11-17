@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -33,7 +33,7 @@ interface Message {
 // WebSocket streaming chat hook
 function useStreamChat() {
   const wsRef = useRef<WebSocket | null>(null);
-  const [streamingContent, setStreamingContent] = useState('');
+  const [_streamingContent, setStreamingContent] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
 
   const connect = useCallback((userId: string) => {
@@ -107,7 +107,7 @@ export default function ChatScreen() {
   const userId = useUserStore((s) => s.userId);
   const { theme } = useTheme();
   const { llmOverride } = useDevSettings();
-  const router = useRouter();
+  const _router = useRouter();
   const insets = useSafeAreaInsets();
   const tabBarHeight = useTabBarHeight();
   const styles = makeStyles(theme, tabBarHeight, insets.top);

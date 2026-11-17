@@ -10,10 +10,8 @@ All pure functions — no database, no async.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from dataclasses import dataclass
 from enum import Enum
-from typing import Optional
 
 
 class TrainingPhase(Enum):
@@ -41,10 +39,10 @@ class DailyTrainingLoad:
     date: str  # YYYY-MM-DD
     tss: float  # Training Stress Score
     duration_min: float
-    avg_hr: Optional[float] = None
-    max_hr: Optional[float] = None
-    avg_power: Optional[float] = None
-    normalized_power: Optional[float] = None
+    avg_hr: float | None = None
+    max_hr: float | None = None
+    avg_power: float | None = None
+    normalized_power: float | None = None
     hr_max: float = 190.0  # estimated max HR
     ftp: float = 200.0  # Functional Threshold Power
 
@@ -88,7 +86,7 @@ def calculate_daily_tss(
     duration_min: float,
     intensity: float,
     hr_max: float = 190.0,
-    avg_hr: Optional[float] = None,
+    avg_hr: float | None = None,
 ) -> float:
     """Calculate Training Stress Score for a session.
 
@@ -431,7 +429,7 @@ def generate_periodization(
     fitness_ramp = (target_fitness - current_fitness) / weeks
 
     for week in range(1, weeks + 1):
-        weeks_to_event = event_week - week
+        event_week - week
 
         if week <= weeks * 0.3:
             phase = TrainingPhase.BASE
@@ -503,7 +501,7 @@ def generate_daily_recommendation(
     recovery_score = max(0.0, min(1.0, recovery_score))
 
     # TSB-based recommendation
-    form = classify_tsb(tsb)
+    classify_tsb(tsb)
 
     if tsb < -30 and recovery_score < 0.5:
         return {

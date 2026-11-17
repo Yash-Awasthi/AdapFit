@@ -1,7 +1,9 @@
 """Ambient Health Monitoring API endpoints."""
+from typing import Any
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Dict, Any, Optional
+
 from app.services.ambient_health import ambient_health_service
 
 router = APIRouter(prefix="/ambient", tags=["Ambient Health"])
@@ -9,17 +11,17 @@ router = APIRouter(prefix="/ambient", tags=["Ambient Health"])
 
 class HomeRequest(BaseModel):
     user_id: str
-    home_config: Dict[str, Any]
+    home_config: dict[str, Any]
 
 
 class DeviceRequest(BaseModel):
     home_id: str
-    device_config: Dict[str, Any]
+    device_config: dict[str, Any]
 
 
 class ReadingRequest(BaseModel):
     device_id: str
-    reading: Dict[str, Any]
+    reading: dict[str, Any]
 
 
 @router.post("/home")

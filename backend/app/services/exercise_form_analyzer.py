@@ -11,10 +11,8 @@ Provides:
 
 Pure functions only — no DB, no async.
 """
-from dataclasses import dataclass
-from typing import List, Dict, Optional, Tuple
 import math
-
+from dataclasses import dataclass
 
 # COCO 17-keypoint format
 KEYPOINTS = {
@@ -42,7 +40,7 @@ class ExerciseConfig:
     """Exercise configuration for form analysis"""
     name: str
     # Keypoint indices for angle calculation
-    angle_joints: List[Tuple[int, int, int]]  # (p1, joint, p2)
+    angle_joints: list[tuple[int, int, int]]  # (p1, joint, p2)
     # Angle thresholds for phase detection
     down_angle: float  # Angle when in down position
     up_angle: float    # Angle when in up position
@@ -130,9 +128,9 @@ def calculate_angle(p1: Keypoint, joint: Keypoint, p2: Keypoint) -> float:
 
 
 def calculate_pose_angles(
-    keypoints: Dict[int, Keypoint],
+    keypoints: dict[int, Keypoint],
     config: ExerciseConfig
-) -> List[float]:
+) -> list[float]:
     """
     Calculate angles for all joints in exercise config.
     
@@ -150,20 +148,19 @@ def calculate_pose_angles(
         joint = keypoints.get(joint_idx)
         p2 = keypoints.get(p2_idx)
         
-        if all(kp is not None for kp in [p1, joint, p2]):
-            if (p1.confidence >= config.min_confidence and
-                joint.confidence >= config.min_confidence and
-                p2.confidence >= config.min_confidence):
-                angle = calculate_angle(p1, joint, p2)
-                angles.append(angle)
+        if all(kp is not None for kp in [p1, joint, p2]) and (p1.confidence >= config.min_confidence and
+            joint.confidence >= config.min_confidence and
+            p2.confidence >= config.min_confidence):
+            angle = calculate_angle(p1, joint, p2)
+            angles.append(angle)
     
     return angles
 
 
 def detect_phase(
-    angles: List[float],
+    angles: list[float],
     config: ExerciseConfig,
-    previous_phase: Optional[str] = None
+    previous_phase: str | None = None
 ) -> str:
     """
     Detect exercise phase from angles.
@@ -194,8 +191,8 @@ def detect_phase(
 
 
 def count_repetition(
-    phases: List[str],
-    phase_sequence: Tuple[str, str] = ("down", "up")
+    phases: list[str],
+    phase_sequence: tuple[str, str] = ("down", "up")
 ) -> int:
     """
     Count repetitions from phase sequence.
@@ -224,10 +221,10 @@ def count_repetition(
 
 
 def score_form(
-    angles: List[float],
+    angles: list[float],
     config: ExerciseConfig,
-    target_angle: Optional[float] = None
-) -> Dict[str, any]:
+    target_angle: float | None = None
+) -> dict[str, any]:
     """
     Score exercise form based on angle accuracy.
     
@@ -278,10 +275,10 @@ def score_form(
 
 
 def analyze_exercise_frame(
-    keypoints: Dict[int, Keypoint],
+    keypoints: dict[int, Keypoint],
     exercise_name: str,
-    previous_phase: Optional[str] = None
-) -> Dict[str, any]:
+    previous_phase: str | None = None
+) -> dict[str, any]:
     """
     Analyze a single frame of exercise.
     
@@ -315,7 +312,7 @@ def analyze_exercise_frame(
     }
 
 
-def get_exercise_configs() -> Dict[str, Dict]:
+def get_exercise_configs() -> dict[str, dict]:
     """Get all available exercise configurations"""
     return {
         name: {
@@ -330,7 +327,7 @@ def get_exercise_configs() -> Dict[str, Dict]:
 
 def create_custom_exercise(
     name: str,
-    angle_joints: List[Tuple[int, int, int]],
+    angle_joints: list[tuple[int, int, int]],
     down_angle: float,
     up_angle: float,
     tolerance: float = 15.0,

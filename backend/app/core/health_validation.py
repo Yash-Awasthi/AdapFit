@@ -21,7 +21,8 @@ A value inside its range is not guaranteed correct (a fat-fingered 88 instead
 of 8.8 hours of sleep can still land in range) — confidence below scores that
 separately, from source trust and where the value falls in the range.
 """
-from typing import Optional
+
+from collections.abc import Callable
 
 from app.core.health_data import DataConfidence, DataSource
 
@@ -50,13 +51,13 @@ _SOURCE_TRUST: dict[str, float] = {
 
 # (type_a, type_b) -> function(value_a, value_b) -> True if the pair is
 # physiologically plausible together. Checked in both directions.
-_CONSISTENCY_CHECKS = {
+_CONSISTENCY_CHECKS: dict[tuple[str, str], Callable[[float, float], bool]] = {
     ("resting_heart_rate", "hrv_rmssd"): lambda rhr, hrv: not (rhr > 100 and hrv > 120),
     ("sleep_duration_hours", "sleep_efficiency_pct"): lambda hours, eff: not (hours < 0.5 and eff > 50),
 }
 
 
-def validate(measurement_type: str, value: float) -> tuple[bool, Optional[float], str]:
+def validate(measurement_type: str, value: float) -> tuple[bool, float | None, str]:
     """Check value against its plausible physiological range.
 
     Returns (ok, normalized_value, reason). normalized_value is the input
@@ -89,14 +90,14 @@ def compute_confidence(
     measurement_type: str,
     value: float,
     source: str,
-    related_readings: Optional[dict[str, float]] = None,
+    related_readings: dict[str, float] | None = None,
 ) -> DataConfidence:
     """Derive confidence from source trust, in-range position, and cross-field
     consistency. Never accepts a caller-supplied confidence — this is the only
     place confidence should be produced.
     """
     ok, normalized, _reason = validate(measurement_type, value)
-    if not ok:
+    if not ok or normalized is None:
         return DataConfidence.LOW
 
     score = 0.6 * _SOURCE_TRUST.get(source, 0.4) + 0.4 * _range_position_score(measurement_type, normalized)

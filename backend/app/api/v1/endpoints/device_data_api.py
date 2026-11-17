@@ -1,5 +1,5 @@
 """Health Connect sync: the phone posts records it read; summaries and the rest-activity rhythm come back."""
-from typing import Any, Dict, List, Literal, Optional
+from typing import Any, Literal
 
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
@@ -21,14 +21,14 @@ class DeviceRecord(BaseModel):
     type: RecordType
     start: float = Field(gt=946684800, description="Epoch seconds")
     end: float = Field(gt=946684800)
-    value: Optional[float] = None
-    data: Dict[str, Any] = Field(default_factory=dict, description="Type-specific detail, e.g. systolic/diastolic")
+    value: float | None = None
+    data: dict[str, Any] = Field(default_factory=dict, description="Type-specific detail, e.g. systolic/diastolic")
     source: str = Field("", max_length=200, description="App that wrote the record")
 
 
 class DeviceImport(BaseModel):
-    records: List[DeviceRecord] = Field(max_length=20000)
-    tz_offset_min: Optional[int] = Field(None, ge=-720, le=840)
+    records: list[DeviceRecord] = Field(max_length=20000)
+    tz_offset_min: int | None = Field(None, ge=-720, le=840)
 
 
 @router.post("/import")
@@ -37,7 +37,7 @@ async def import_records(body: DeviceImport):
 
 
 class DeviceDeletions(BaseModel):
-    record_ids: List[str] = Field(max_length=20000)
+    record_ids: list[str] = Field(max_length=20000)
 
 
 @router.post("/delete")

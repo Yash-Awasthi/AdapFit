@@ -1,9 +1,9 @@
 """
 Vision Health & Eye Care API
 """
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import List, Optional
 
 router = APIRouter(prefix="/vision", tags=["Vision Health"])
 
@@ -24,7 +24,7 @@ class EyeExamRequest(BaseModel):
     date: str
     visual_acuity_right: str
     visual_acuity_left: str
-    intraocular_pressure: Optional[float] = None
+    intraocular_pressure: float | None = None
     notes: str = ""
 
 
@@ -37,7 +37,7 @@ class ScreenTimeRequest(BaseModel):
 
 class StrainLogRequest(BaseModel):
     user_id: str
-    symptoms: List[str]
+    symptoms: list[str]
     severity: int
     duration_hours: float
 

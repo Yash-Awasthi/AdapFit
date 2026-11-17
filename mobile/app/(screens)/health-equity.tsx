@@ -5,7 +5,7 @@
  * community with one category filled in shows that one score, not five
  * invented 50s averaged in with it.
  */
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput,
   StatusBar, ActivityIndicator, RefreshControl, Alert,
@@ -191,7 +191,7 @@ export default function HealthEquityScreen() {
           ) : recommendations.length === 0 ? (
             <Text style={styles.emptyText}>{scored ? 'No weak categories found.' : 'Score a category below 60 to see recommendations.'}</Text>
           ) : (
-            recommendations.map((r, i) => (
+            recommendations.map((r, _i) => (
               <GlassCard key={r.name} style={{ marginBottom: 10 }}>
                 <Text style={[typography.body.md, { color: colors.text.primary }]}>{r.name}</Text>
                 <Text style={[typography.body.xs, { color: colors.text.muted, marginTop: 4 }]}>{r.description}</Text>

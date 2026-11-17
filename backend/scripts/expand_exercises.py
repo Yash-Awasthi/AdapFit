@@ -1,13 +1,13 @@
 """Expand exercise catalog to 80+ exercises."""
 import json
-import sys
 import os
+import sys
 
 sys.stdout.reconfigure(encoding='utf-8')
 
 exercises_path = os.path.join(os.path.dirname(__file__), '..', 'app', 'data', 'exercises.json')
 
-with open(exercises_path, 'r') as f:
+with open(exercises_path) as f:
     existing = json.load(f)
 
 base = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises'

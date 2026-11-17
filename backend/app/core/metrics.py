@@ -5,10 +5,10 @@ and business metrics (workouts generated, recovery scores, etc.).
 """
 
 from __future__ import annotations
+
 import time
-from collections import defaultdict
 from dataclasses import dataclass, field
-from typing import Optional
+
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
 
@@ -56,7 +56,7 @@ class CounterMetric:
     _value: float = 0.0
     _labels: dict[str, float] = field(default_factory=dict)
 
-    def inc(self, amount: float = 1.0, label: Optional[str] = None):
+    def inc(self, amount: float = 1.0, label: str | None = None):
         self._value += amount
         if label:
             self._labels[label] = self._labels.get(label, 0) + amount

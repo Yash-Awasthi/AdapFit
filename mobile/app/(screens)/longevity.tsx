@@ -6,9 +6,9 @@
  * age is deliberately not shown — a questionnaire cannot produce one, and the
  * number this used to display was the user's real age minus a flat four years.
  */
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, TextInput, Alert, ScrollView,
+  View, Text, TouchableOpacity, StyleSheet, TextInput, Alert, 
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -271,7 +271,7 @@ export default function LongevityScreen() {
           {interventions.length > 0 && (
             <>
               <SectionHeaderPremium icon="bulb" iconColor="#F59E0B" title="Where to Start" />
-              {interventions.map((item, i) => (
+              {interventions.map((item, _i) => (
                 <GlassCard key={item.action} variant="light" style={styles.zoneCard}>
                   <Text style={styles.zoneName}>{item.action}</Text>
                   {typeof item.benefit_years === 'number' && (

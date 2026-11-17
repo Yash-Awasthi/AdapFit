@@ -4,8 +4,7 @@
  */
 import React, { useEffect, useRef, useState, useEffectEvent } from 'react';
 import {
-  View, Text, Animated, Easing, Dimensions, StyleSheet,
-  Platform,
+  View, Text, Animated, Easing, Dimensions, StyleSheet, TextInput,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, radius } from '../theme';
@@ -39,7 +38,6 @@ export const PageTransition: React.FC<PageTransitionProps> = ({
         return { transform: [{ scale: animValue.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }) }], opacity: animValue };
       case 'flip':
         return { transform: [{ rotateY: animValue.interpolate({ inputRange: [0, 1], outputRange: ['90deg', '0deg'] }) }], opacity: animValue };
-      case 'fade':
       default:
         return { opacity: animValue };
     }
@@ -340,7 +338,7 @@ export const LoadingWave: React.FC<LoadingWaveProps> = ({ color = colors.primary
 
   useEffect(() => {
     Animated.loop(
-      Animated.stagger(150, animations.map((anim, i) =>
+      Animated.stagger(150, animations.map((anim, _i) =>
         Animated.sequence([
           Animated.timing(anim, { toValue: 1, duration: 400, useNativeDriver: true }),
           Animated.timing(anim, { toValue: 0.3, duration: 400, useNativeDriver: true }),
@@ -453,8 +451,15 @@ export const FloatingLabelInput: React.FC<FloatingLabelProps> = ({
       {!!icon && <Ionicons name={icon as any} size={18} color={focused ? colors.primary : colors.text.muted} style={styles.floatingInputIcon} />}
       <View style={[styles.floatingInputWrapper, focused && styles.floatingInputFocused]}>
         <Animated.Text style={[styles.floatingInputLabel, labelStyle]}>{label}</Animated.Text>
-        <Animated.View
+        <TextInput
           style={[styles.floatingInput, { paddingLeft: icon ? 28 : 0 }]}
+          value={value}
+          onChangeText={onChangeText}
+          secureTextEntry={secureTextEntry}
+          keyboardType={keyboardType}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          accessibilityLabel={label}
         />
       </View>
     </View>

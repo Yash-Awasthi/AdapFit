@@ -2,10 +2,11 @@
  * Quick Actions System — Quick Log, SOS, Measurement, Context Suggestions
  * One-tap health logging and emergency access
  */
-import React, { useState, useRef, useEffect } from 'react';
+import type React from 'react';
+import { useState, useRef, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, Animated,
-  Dimensions, Platform, ScrollView,
+  Dimensions, Platform, 
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -14,7 +15,7 @@ import { colors, spacing, radius } from '../theme';
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 import { API_V1 as API } from '../services/config';
 import { authedFetch } from '../services/authToken';
-const api = async (path: string, opts?: RequestInit) => {
+const _api = async (path: string, opts?: RequestInit) => {
   try {
     const r = await authedFetch(`${API}${path}`, { headers: { 'Content-Type': 'application/json' }, ...opts });
     return r.ok ? await r.json() : null;
@@ -267,7 +268,7 @@ interface QuickSettingsProps {
   onClose: () => void;
 }
 
-export const SwipeableQuickSettings: React.FC<QuickSettingsProps> = ({ visible, onClose }) => {
+export const SwipeableQuickSettings: React.FC<QuickSettingsProps> = ({ visible, onClose: _onClose }) => {
   const slideAnim = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
 
   useEffect(() => {
@@ -294,7 +295,7 @@ export const SwipeableQuickSettings: React.FC<QuickSettingsProps> = ({ visible, 
           { icon: 'bluetooth', label: 'Devices', color: '#3B82F6' },
           { icon: 'wifi', label: 'Sync', color: '#06B6D4' },
           { icon: 'lock', label: 'Privacy', color: '#EF4444' },
-        ].map((item, i) => (
+        ].map((item, _i) => (
           <TouchableOpacity key={item.label} style={styles.settingsItem}>
             <View style={[styles.settingsIcon, { backgroundColor: item.color + '15' }]}>
               <Ionicons name={item.icon as any} size={20} color={item.color} />

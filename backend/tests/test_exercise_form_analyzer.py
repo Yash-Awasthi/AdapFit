@@ -1,9 +1,13 @@
 """Tests for exercise form analyzer"""
-import pytest
 from app.services.exercise_form_analyzer import (
-    Keypoint, ExerciseConfig, calculate_angle, calculate_pose_angles,
-    detect_phase, count_repetition, score_form, analyze_exercise_frame,
-    EXERCISE_CONFIGS, create_custom_exercise,
+    EXERCISE_CONFIGS,
+    Keypoint,
+    analyze_exercise_frame,
+    calculate_angle,
+    count_repetition,
+    create_custom_exercise,
+    detect_phase,
+    score_form,
 )
 
 

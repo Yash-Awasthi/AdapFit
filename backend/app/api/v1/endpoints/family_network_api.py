@@ -4,11 +4,12 @@ Family Health Network API — Private Family Connections with Granular Permissio
 Invite → Accept → Set Permissions → Share selectively → Audit everything
 All data is private by default. No auto-exposure.
 """
+
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
-from typing import Optional
-from app.services.family_network import family_network_service
+
 from app.core.dependencies import require_user
+from app.services.family_network import family_network_service
 
 router = APIRouter()
 

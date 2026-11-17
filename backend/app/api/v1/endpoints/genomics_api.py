@@ -1,5 +1,4 @@
 """Genomics: raw DNA file upload, panel report and medicine check."""
-from typing import List
 
 from fastapi import APIRouter, File, UploadFile
 from pydantic import BaseModel, Field
@@ -10,7 +9,7 @@ router = APIRouter(prefix="/genomics", tags=["Genomics & Pharmacogenomics"])
 
 
 class DrugCheckRequest(BaseModel):
-    medications: List[str] = Field(max_length=50)
+    medications: list[str] = Field(max_length=50)
 
 
 class ApoeRequest(BaseModel):

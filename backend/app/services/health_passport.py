@@ -1,10 +1,9 @@
 """
 Health Passport — Digital vaccination records, travel health certificates, and verification
 """
-from datetime import datetime, timedelta
-from typing import Dict, List, Optional
-import uuid
 import hashlib
+import uuid
+from datetime import datetime, timedelta
 
 
 class HealthPassportService:
@@ -37,11 +36,11 @@ class HealthPassportService:
     }
 
     def __init__(self):
-        self.passports: Dict[str, dict] = {}
-        self.vaccinations: Dict[str, List[dict]] = {}
-        self.lab_results: Dict[str, List[dict]] = {}
-        self.certificates: Dict[str, dict] = {}
-        self.travel_plans: Dict[str, dict] = {}
+        self.passports: dict[str, dict] = {}
+        self.vaccinations: dict[str, list[dict]] = {}
+        self.lab_results: dict[str, list[dict]] = {}
+        self.certificates: dict[str, dict] = {}
+        self.travel_plans: dict[str, dict] = {}
 
     def create_passport(self, user_id: str, full_name: str, dob: str, nationality: str, passport_number: str = "") -> dict:
         passport_id = str(uuid.uuid4())[:8]
@@ -81,7 +80,7 @@ class HealthPassportService:
         self.vaccinations.setdefault(user_id, []).append(record)
         return record
 
-    def get_vaccination_status(self, user_id: str) -> List[dict]:
+    def get_vaccination_status(self, user_id: str) -> list[dict]:
         vaccinations = self.vaccinations.get(user_id, [])
         status = []
         for vkey, vinfo in self.VACCINE_DATABASE.items():
@@ -151,7 +150,7 @@ class HealthPassportService:
     def get_passport(self, user_id: str) -> dict:
         return self.passports.get(user_id, {"error": "No passport found"})
 
-    def get_regions(self) -> List[str]:
+    def get_regions(self) -> list[str]:
         return list(self.TRAVEL_REQUIREMENTS.keys())
 
 

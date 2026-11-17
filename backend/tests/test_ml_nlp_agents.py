@@ -1,15 +1,18 @@
 """ML, NLP, vector store, agent, workflow behavior contract."""
 import asyncio
+
 import pytest
+
+from app.services.agent.evolution_engine import evolution_engine
 from app.services.ml_engine import ml_engine
 from app.services.nlp_pipeline import nlp_pipeline
 from app.services.vector_store import VectorStore
-from app.services.agent.evolution_engine import evolution_engine
 from core_engine import (
-    compute_hrv_zscore, compute_ewma, compute_acwr,
-    detect_anomalies, detect_injury_risk,
+    compute_ewma,
+    compute_hrv_zscore,
+    detect_anomalies,
+    detect_injury_risk,
 )
-
 
 # --- Core engine math ---
 

@@ -4,7 +4,6 @@ Run from backend/:  python scripts/enrich_rag_knowledge.py
 Appends new entries to each topic category in app/services/rag_knowledge.py
 (keeps existing entries, dedupes by topic name).
 """
-import re
 from pathlib import Path
 
 PATH = Path("app/services/rag_knowledge.py")
@@ -461,7 +460,7 @@ NEW_ENTRIES = {
 new_entries_text = []
 for category, entries in NEW_ENTRIES.items():
     new_entries_text.append(f"    # Enriched entries (v2)\n    \"{category}\": {{")
-    new_entries_text.append(f"        \"entries\": [")
+    new_entries_text.append("        \"entries\": [")
     for e in entries:
         content_lines = e["content"].split("\n")
         content_py = "(\n" + "".join(f"                \"{line.strip()} \"\n" for line in content_lines) + "            )"

@@ -3,7 +3,7 @@
  * personal records, muscle distribution, and monthly comparison.
  */
 
-import React, { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { TextInput } from 'react-native';
 import {
   View,
@@ -193,7 +193,7 @@ export default function StatsScreen() {
         <View style={s.section}>
           <Text style={s.sectionTitle}>Monthly Trend</Text>
           <View style={s.monthlyChart}>
-            {stats.monthly_comparison.slice(0, 6).reverse().map((m, i) => {
+            {stats.monthly_comparison.slice(0, 6).reverse().map((m, _i) => {
               const maxWorkouts = Math.max(...stats.monthly_comparison.map(x => x.workouts), 1);
               const barHeight = (m.workouts / maxWorkouts) * 80;
               return (

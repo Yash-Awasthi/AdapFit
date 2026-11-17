@@ -7,23 +7,24 @@ and public health benefits with personalized eligibility checking.
 IMPORTANT: All benefit amounts and eligibility criteria should be re-verified
 with official sources. The system always shows disclaimers about verification.
 """
+
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
-from typing import Optional
-from app.services.government_schemes import government_schemes_service
+
 from app.core.dependencies import require_user
+from app.services.government_schemes import government_schemes_service
 
 router = APIRouter()
 
 
 class EligibilityCheckRequest(BaseModel):
     country: str = "IN"
-    age: Optional[int] = Field(None, ge=0, le=120)
-    is_pregnant: Optional[bool] = None
-    formal_employee: Optional[bool] = Field(None, description="Salaried with an employer")
-    monthly_wage: Optional[float] = Field(None, ge=0)
-    central_govt: Optional[bool] = Field(None, description="Central government employee or pensioner")
-    in_secc_list: Optional[bool] = Field(None, description="Family named on the PM-JAY (SECC 2011) list")
+    age: int | None = Field(None, ge=0, le=120)
+    is_pregnant: bool | None = None
+    formal_employee: bool | None = Field(None, description="Salaried with an employer")
+    monthly_wage: float | None = Field(None, ge=0)
+    central_govt: bool | None = Field(None, description="Central government employee or pensioner")
+    in_secc_list: bool | None = Field(None, description="Family named on the PM-JAY (SECC 2011) list")
 
 
 @router.get("/list")

@@ -25,11 +25,12 @@ import sqlite3
 import threading
 import time as _time
 from collections import OrderedDict, defaultdict, deque
+from collections.abc import ItemsView, Iterable, Iterator, KeysView, ValuesView
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from typing import Any
 from uuid import UUID
 
 from pydantic import BaseModel
@@ -39,26 +40,26 @@ from app.core import crypto
 logger = logging.getLogger(__name__)
 
 # namespace -> (kind, holder)
-_holders: Dict[str, Tuple[str, Any]] = {}
-_touched: set = set()
+_holders: dict[str, tuple[str, Any]] = {}
+_touched: set[tuple[str, str]] = set()
 _touched_lock = threading.Lock()
 
 
 @dataclass
 class _Row:
     """What this process last read or wrote for one row; tree is None when the row does not exist."""
-    seq: Optional[int]
+    seq: int | None
     tree: Any
-    digest: Optional[bytes]
+    digest: bytes | None
 
 
-_rows: Dict[Tuple[str, str], _Row] = {}
-_full: set = set()
+_rows: dict[tuple[str, str], _Row] = {}
+_full: set[str] = set()
 # Rows another process changed while this one had them touched; settled at flush.
-_deferred: Dict[Tuple[str, str], _Row] = {}
+_deferred: dict[tuple[str, str], _Row] = {}
 _seen_seq = 0
 # Sequence numbers skipped so far; a slower transaction may still commit them.
-_gaps: Dict[int, float] = {}
+_gaps: dict[int, float] = {}
 _GAP_SECONDS = 30.0
 _restoring = False
 
@@ -72,7 +73,7 @@ _TAG = "$t"
 _FACTORIES = {"list": list, "dict": dict, "set": set, "int": int, "float": float, "str": str}
 
 
-def _class_path(cls: type) -> Optional[str]:
+def _class_path(cls: type) -> str | None:
     module = cls.__module__
     if module.startswith("app.") and "." not in cls.__qualname__:
         return f"{module}:{cls.__qualname__}"
@@ -226,7 +227,7 @@ def _bytes(tree: Any) -> bytes:
     return json.dumps(tree, separators=(",", ":")).encode()
 
 
-def _digest(tree: Any) -> Optional[bytes]:
+def _digest(tree: Any) -> bytes | None:
     return None if tree is None else hashlib.sha256(_bytes(tree)).digest()
 
 
@@ -317,7 +318,7 @@ class _SQLite:
         return [(n, bytes(p or b""), s) for n, p, s in
                 self._query("SELECT namespace, payload, seq FROM feature_state WHERE key = ?", (key,))]
 
-    async def changes(self, after: int, gaps: List[int]) -> list:
+    async def changes(self, after: int, gaps: list[int]) -> list:
         marks = ",".join("?" * len(gaps)) or "NULL"
         return [(n, k, bytes(p or b""), s) for n, k, p, s in self._query(
             f"SELECT namespace, key, payload, seq FROM feature_state WHERE seq > ? OR seq IN ({marks}) ORDER BY seq",
@@ -330,7 +331,7 @@ class _SQLite:
         return [(n, k, bytes(p or b""), s) for n, k, p, s in
                 self._query("SELECT namespace, key, payload, seq FROM feature_state")]
 
-    async def write(self, ns: str, key: str, payload: bytes, expected: Optional[int]):
+    async def write(self, ns: str, key: str, payload: bytes, expected: int | None):
         """New seq, or None and the row as it now stands when expected is out of date."""
         with self._lock:
             self._db.execute("BEGIN IMMEDIATE")
@@ -351,7 +352,7 @@ class _SQLite:
                 self._db.execute("ROLLBACK")
                 raise
 
-    async def put(self, rows: Iterable[Tuple[str, str, bytes]]) -> None:
+    async def put(self, rows: Iterable[tuple[str, str, bytes]]) -> None:
         with self._lock:
             self._db.execute("BEGIN IMMEDIATE")
             try:
@@ -400,7 +401,7 @@ class _Postgres:
         rows = await self._fetch("SELECT namespace, payload, seq FROM feature_state WHERE key = $1", key)
         return [(r["namespace"], bytes(r["payload"] or b""), r["seq"]) for r in rows]
 
-    async def changes(self, after: int, gaps: List[int]) -> list:
+    async def changes(self, after: int, gaps: list[int]) -> list:
         rows = await self._fetch("SELECT namespace, key, payload, seq FROM feature_state "
                                  "WHERE seq > $1 OR seq = ANY($2::bigint[]) ORDER BY seq", after, gaps)
         return [(r["namespace"], r["key"], bytes(r["payload"] or b""), r["seq"]) for r in rows]
@@ -412,24 +413,23 @@ class _Postgres:
         rows = await self._fetch("SELECT namespace, key, payload, seq FROM feature_state")
         return [(r["namespace"], r["key"], bytes(r["payload"] or b""), r["seq"]) for r in rows]
 
-    async def write(self, ns: str, key: str, payload: bytes, expected: Optional[int]):
-        async with (await self._pool()).acquire() as conn:
-            async with conn.transaction():
-                if expected is None:
-                    seq = await conn.fetchval(
-                        "INSERT INTO feature_state (namespace, key, payload) VALUES ($1, $2, $3) "
-                        "ON CONFLICT (namespace, key) DO NOTHING RETURNING seq", ns, key, payload)
-                else:
-                    seq = await conn.fetchval(
-                        "UPDATE feature_state SET payload = $3, seq = nextval('feature_state_seq'), updated_at = now() "
-                        "WHERE namespace = $1 AND key = $2 AND seq = $4 RETURNING seq", ns, key, payload, expected)
-                if seq is not None:
-                    return seq, None
-                row = await conn.fetchrow(
-                    "SELECT payload, seq FROM feature_state WHERE namespace = $1 AND key = $2", ns, key)
-                return None, (bytes(row["payload"] or b""), row["seq"]) if row else (b"", None)
+    async def write(self, ns: str, key: str, payload: bytes, expected: int | None):
+        async with (await self._pool()).acquire() as conn, conn.transaction():
+            if expected is None:
+                seq = await conn.fetchval(
+                    "INSERT INTO feature_state (namespace, key, payload) VALUES ($1, $2, $3) "
+                    "ON CONFLICT (namespace, key) DO NOTHING RETURNING seq", ns, key, payload)
+            else:
+                seq = await conn.fetchval(
+                    "UPDATE feature_state SET payload = $3, seq = nextval('feature_state_seq'), updated_at = now() "
+                    "WHERE namespace = $1 AND key = $2 AND seq = $4 RETURNING seq", ns, key, payload, expected)
+            if seq is not None:
+                return seq, None
+            row = await conn.fetchrow(
+                "SELECT payload, seq FROM feature_state WHERE namespace = $1 AND key = $2", ns, key)
+            return None, (bytes(row["payload"] or b""), row["seq"]) if row else (b"", None)
 
-    async def put(self, rows: Iterable[Tuple[str, str, bytes]]) -> None:
+    async def put(self, rows: Iterable[tuple[str, str, bytes]]) -> None:
         async with (await self._pool()).acquire() as conn:
             await conn.executemany(
                 "INSERT INTO feature_state (namespace, key, payload) VALUES ($1, $2, $3) "
@@ -446,7 +446,7 @@ class _Bridge:
     """Runs asyncpg calls for synchronous code (a first read of a row) on a thread with its own loop."""
 
     def __init__(self):
-        self._loop: Optional[asyncio.AbstractEventLoop] = None
+        self._loop: asyncio.AbstractEventLoop | None = None
         self._lock = threading.Lock()
         self.conn = None
 
@@ -479,6 +479,7 @@ def close() -> None:
 
 async def _bridge_fetch(sql: str, *args) -> list:
     import asyncpg
+
     from app.core.config import settings
 
     if _bridge.conn is None or _bridge.conn.is_closed():
@@ -519,79 +520,79 @@ def track_per_user(namespace: str, proxy) -> None:
     _register(namespace, "per_user", proxy)
 
 
-class DurableDict(dict):
+class DurableDict[V](dict[str, V]):
     """A dict whose entries persist, one row per key, read from the store on first use."""
 
-    def __init__(self, namespace: str):
+    def __init__(self, namespace: str) -> None:
         super().__init__()
         self._ns = namespace
         _register(namespace, "dict", self)
 
-    def _use(self, key) -> str:
+    def _use(self, key: object) -> str:
         k = str(key)
         _ensure(self._ns, k)
         touch(self._ns, k)
         return k
 
-    def __getitem__(self, key):
+    def __getitem__(self, key: str) -> V:
         self._use(key)
         return super().__getitem__(key)
 
-    def __setitem__(self, key, value):
+    def __setitem__(self, key: str, value: V) -> None:
         self._use(key)
         super().__setitem__(key, value)
 
-    def __delitem__(self, key):
+    def __delitem__(self, key: str) -> None:
         self._use(key)
         super().__delitem__(key)
 
-    def __contains__(self, key):
+    def __contains__(self, key: object) -> bool:
         _ensure(self._ns, str(key))
         return super().__contains__(key)
 
-    def get(self, key, default=None):
+    def get(self, key: str, default: object = None) -> V | object:
         self._use(key)
         return super().get(key, default)
 
-    def setdefault(self, key, default=None):
+    def setdefault(self, key: str, default: V | None = None) -> V | None:
         self._use(key)
-        return super().setdefault(key, default)
+        return super().setdefault(key, default)  # type: ignore[arg-type]
 
-    def pop(self, key, *default):
+    def pop(self, key: str, *default: V) -> V:
         self._use(key)
         return super().pop(key, *default)
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[str]:
         _ensure_namespace(self._ns)
         return super().__iter__()
 
-    def __len__(self):
+    def __len__(self) -> int:
         _ensure_namespace(self._ns)
         return super().__len__()
 
-    def keys(self):
+    def keys(self) -> KeysView[str]:
         _ensure_namespace(self._ns)
         return super().keys()
 
-    def values(self):
+    def values(self) -> ValuesView[V]:
         # Iteration can mutate nested values without naming a key.
         _ensure_namespace(self._ns)
         for key in list(super().keys()):
             touch(self._ns, str(key))
         return super().values()
 
-    def items(self):
+    def items(self) -> ItemsView[str, V]:
         _ensure_namespace(self._ns)
         for key in list(super().keys()):
             touch(self._ns, str(key))
         return super().items()
 
     # Reads that do not mark the row for writing back.
-    def peek(self, key, default=None):
+    def peek(self, key: str, default: object = None) -> object:
         _ensure(self._ns, str(key))
         return super().get(key, default)
 
-    def peek_items(self):
+    def peek_items(self) -> list[tuple[str, object]]:
         _ensure_namespace(self._ns)
         return list(super().items())
 
@@ -600,7 +601,7 @@ def durable_dict(namespace: str) -> DurableDict:
     return DurableDict(namespace)
 
 
-def shared(namespace: str, instance: Any, state: Tuple[str, ...]) -> Any:
+def shared(namespace: str, instance: Any, state: tuple[str, ...]) -> Any:
     """A service shared by every user: each dict named in state persists as `namespace.attr`, one row per key."""
     for attr in state:
         current = getattr(instance, attr)
@@ -667,7 +668,7 @@ def _apply(namespace: str, key: str, tree: Any) -> None:
         _restoring = was
 
 
-def _install(namespace: str, key: str, payload: bytes, seq: Optional[int]) -> None:
+def _install(namespace: str, key: str, payload: bytes, seq: int | None) -> None:
     tree = _open(namespace, key, payload)
     _rows[(namespace, key)] = _Row(seq, tree, _digest(tree))
     if tree is not None:
@@ -809,7 +810,7 @@ async def flush() -> int:
 # fields equals it; user ids are UUIDs, so a collision with reference data is
 # not a practical concern.
 
-def _fields(value: Any) -> Optional[dict]:
+def _fields(value: Any) -> dict | None:
     if isinstance(value, dict):
         return value
     if type(value).__module__.startswith("app.") and hasattr(value, "__dict__"):
@@ -838,7 +839,7 @@ def _record_ids(value: Any, ids: set, depth: int = 0) -> None:
             _record_ids(v, ids, depth + 1)
 
 
-def _walk(node: Any, uid: str, remove: bool, found: list, ids: Optional[set], depth: int = 0) -> None:
+def _walk(node: Any, uid: str, remove: bool, found: list, ids: set | None, depth: int = 0) -> None:
     """Collect (and with remove, delete) everything in node keyed by or referring to uid."""
     if depth > 8:
         return
@@ -876,12 +877,12 @@ def _walk(node: Any, uid: str, remove: bool, found: list, ids: Optional[set], de
 
 
 
-def _sweep(uid: str, remove: bool) -> Dict[str, list]:
+def _sweep(uid: str, remove: bool) -> dict[str, list]:
     """Per holder, what the module and service stores (and, with remove, other users' state) hold for uid."""
     # Stores keyed by record id (goal_id, share_id) follow a removed record; a
     # second pass catches stores walked before the one holding the owner.
     ids: set = set()
-    out: Dict[str, list] = {}
+    out: dict[str, list] = {}
     for _ in range(2):
         if not remove:
             out = {}
@@ -904,7 +905,7 @@ def _sweep(uid: str, remove: bool) -> Dict[str, list]:
     return out
 
 
-async def export_shared(user_id: str) -> Dict[str, Any]:
+async def export_shared(user_id: str) -> dict[str, Any]:
     """What the module and service stores hold for one user, as plain data."""
     from app.core.per_user import _plain
     await _load_everything()

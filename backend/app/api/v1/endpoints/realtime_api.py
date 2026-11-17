@@ -1,9 +1,9 @@
 """
 Real-Time Health Monitoring API
 """
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Optional
 
 router = APIRouter(prefix="/realtime", tags=["Real-Time Health Monitoring"])
 
@@ -17,7 +17,7 @@ class VitalReadingRequest(BaseModel):
     session_id: str
     vital_type: str
     value: float
-    timestamp: Optional[str] = None
+    timestamp: str | None = None
 
 
 class RegisterDeviceRequest(BaseModel):

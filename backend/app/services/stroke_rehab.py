@@ -2,8 +2,7 @@
 Stroke Recovery & Neurological Rehabilitation Service
 Neuroplasticity-based exercises, motor recovery, cognitive rehab, speech therapy
 """
-from datetime import datetime, timedelta
-from typing import Dict, List, Optional, Any
+from datetime import datetime
 
 
 class StrokeRehabService:
@@ -442,7 +441,7 @@ class StrokeRehabService:
             }
         ]
 
-    def get_rehab_plan(self, stroke_date: str, affected_side: str, deficits: List[str]) -> Dict:
+    def get_rehab_plan(self, stroke_date: str, affected_side: str, deficits: list[str]) -> dict:
         """Generate personalized rehabilitation plan"""
         stroke_dt = datetime.fromisoformat(stroke_date)
         weeks_since = (datetime.now() - stroke_dt).days / 7
@@ -540,7 +539,7 @@ class StrokeRehabService:
 
         return plan
 
-    def assess_progress(self, session_data: List[Dict]) -> Dict:
+    def assess_progress(self, session_data: list[dict]) -> dict:
         """Analyze rehabilitation progress over time"""
         if not session_data:
             return {"status": "no_data", "message": "No session data available"}
@@ -587,7 +586,7 @@ class StrokeRehabService:
             "recommendations": []
         }
 
-    def get_exercise_for_deficit(self, deficit_type: str, severity: str) -> List[Dict]:
+    def get_exercise_for_deficit(self, deficit_type: str, severity: str) -> list[dict]:
         """Get targeted exercises for specific deficit"""
         exercises = []
 
@@ -605,7 +604,7 @@ class StrokeRehabService:
 
         return exercises
 
-    def get_neuroplasticity_tips(self) -> List[Dict]:
+    def get_neuroplasticity_tips(self) -> list[dict]:
         """Get evidence-based neuroplasticity optimization tips"""
         return [
             {

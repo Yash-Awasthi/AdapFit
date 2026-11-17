@@ -11,8 +11,6 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Optional
-
 
 # Canonical centroids in (Z1+Z2%, Z3+Z4%, Z5+%) space
 CLASSIFICATION_CENTROIDS = {
@@ -60,8 +58,8 @@ class IntensityDistribution:
 class Classification:
     """Intensity distribution classification."""
     label: str = "unknown"
-    pi_additive: Optional[float] = None
-    pi_multiplicative: Optional[float] = None
+    pi_additive: float | None = None
+    pi_multiplicative: float | None = None
     confidence: float = 0.0
     description: str = ""
 
@@ -70,7 +68,7 @@ def polarization_index(
     z1z2_pct: float,
     z3z4_pct: float,
     z5plus_pct: float,
-) -> Optional[float]:
+) -> float | None:
     """Additive polarization index.
 
     PI = log10((Z1+Z2 + Z5+) / Z3+Z4)
@@ -97,7 +95,7 @@ def treff_polarization_index(
     z1z2_pct: float,
     z3z4_pct: float,
     z5plus_pct: float,
-) -> Optional[float]:
+) -> float | None:
     """Treff 2019 multiplicative polarization index.
 
     PI = log10((Z1+Z2 × Z5+) / Z3+Z4)
@@ -166,12 +164,10 @@ def classify_distribution(
     # Confidence from centroid distance
     point = (z1z2_pct, z3z4_pct, z5plus_pct)
     min_dist = float("inf")
-    closest = label
-    for centroid_label, centroid in CLASSIFICATION_CENTROIDS.items():
+    for centroid in CLASSIFICATION_CENTROIDS.values():
         dist = math.sqrt(sum((p - c) ** 2 for p, c in zip(point, centroid)))
         if dist < min_dist:
             min_dist = dist
-            closest = centroid_label
 
     # Map PI distance to confidence
     if label in _BAND_PI_CENTRES and pi_add is not None:
@@ -273,7 +269,7 @@ def should_cap_rep(
     if ftp <= 0:
         return False
 
-    prescribed_power = prescribed_ratio * ftp
+    prescribed_ratio * ftp
     env_ratio = env_power / ftp
 
     return prescribed_ratio > TOO_HARD * env_ratio
@@ -285,7 +281,7 @@ def cap_rep_power(
     cp: float,
     pmax: float,
     ftp: float,
-) -> Optional[float]:
+) -> float | None:
     """Cap a rep's power to the rider's measured envelope.
 
     Args:

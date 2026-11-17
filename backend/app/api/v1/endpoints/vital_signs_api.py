@@ -1,7 +1,9 @@
 """Vital Signs API — ECG, SpO2, Body Temperature"""
+from typing import Literal
+
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
-from typing import Literal, Optional
+
 from app.services.vital_signs import vital_signs_service
 
 router = APIRouter()
@@ -17,16 +19,16 @@ class SpO2Request(BaseModel):
     # confident saturation reading.
     red_avg: float
     infrared_avg: float
-    pulse_rate: Optional[int] = None
+    pulse_rate: int | None = None
 
 
 class ECGRecordRequest(BaseModel):
     """An ECG a device measured. Intervals it did not report stay absent."""
     heart_rate: int
     rhythm: str = "normal"
-    pr_interval_ms: Optional[float] = None
-    qrs_duration_ms: Optional[float] = None
-    qt_interval_ms: Optional[float] = None
+    pr_interval_ms: float | None = None
+    qrs_duration_ms: float | None = None
+    qt_interval_ms: float | None = None
     abnormalities: list[str] = []
 
 

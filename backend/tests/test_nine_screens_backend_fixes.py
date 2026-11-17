@@ -1,9 +1,9 @@
 """Defaulting/fabrication bugs found while wiring the nine remaining screens."""
-from app.services.substance_use import SubstanceUseService
+from app.services.ambient_health import AmbientHealthService
 from app.services.fertility_tracker import FertilityTrackerService
 from app.services.health_equity import HealthEquityService
 from app.services.health_savings import HealthSavingsService
-from app.services.ambient_health import AmbientHealthService
+from app.services.substance_use import SubstanceUseService
 
 
 def test_substance_use_clamps_do_not_crash():

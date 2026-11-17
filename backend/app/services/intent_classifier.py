@@ -4,7 +4,7 @@ Domain-specific NLP for fitness conversations.
 Classifies user intents and extracts structured entities from natural language.
 """
 import re
-from typing import Dict, List, Any, Optional, Tuple
+from typing import Any
 
 
 class IntentClassifier:
@@ -132,7 +132,7 @@ class IntentClassifier:
         },
     }
 
-    def classify(self, text: str) -> Dict[str, Any]:
+    def classify(self, text: str) -> dict[str, Any]:
         """
         Classify intent(s) from user message.
         Returns primary intent + confidence + all matched intents.
@@ -141,8 +141,8 @@ class IntentClassifier:
         if not text_lower:
             return {"primary_intent": "empty", "confidence": 0.0, "all_intents": []}
 
-        scores: Dict[str, float] = {}
-        matched_details: Dict[str, List[str]] = {}
+        scores: dict[str, float] = {}
+        matched_details: dict[str, list[str]] = {}
 
         for intent, config in self.INTENTS.items():
             score = 0.0
@@ -311,7 +311,7 @@ class EntityExtractor:
         "pause": "3-2-2-0",
     }
 
-    def extract_all(self, text: str) -> Dict[str, Any]:
+    def extract_all(self, text: str) -> dict[str, Any]:
         """Extract all entities from text."""
         return {
             "weights": self.extract_weights(text),
@@ -326,7 +326,7 @@ class EntityExtractor:
             "tempo": self.extract_tempo(text),
         }
 
-    def extract_weights(self, text: str) -> List[Dict[str, Any]]:
+    def extract_weights(self, text: str) -> list[dict[str, Any]]:
         results = []
         for m in self.WEIGHT_PATTERN.finditer(text):
             val = float(m.group(1))
@@ -337,13 +337,13 @@ class EntityExtractor:
             results.append({"value": round(val, 1), "unit": "kg", "raw": m.group(0)})
         return results
 
-    def extract_reps(self, text: str) -> List[int]:
+    def extract_reps(self, text: str) -> list[int]:
         return [int(m.group(1)) for m in self.REPS_PATTERN.finditer(text)]
 
-    def extract_sets(self, text: str) -> List[int]:
+    def extract_sets(self, text: str) -> list[int]:
         return [int(m.group(1)) for m in self.SETS_PATTERN.finditer(text)]
 
-    def extract_duration(self, text: str) -> List[Dict[str, Any]]:
+    def extract_duration(self, text: str) -> list[dict[str, Any]]:
         results = []
         for m in self.DURATION_PATTERN.finditer(text):
             val = int(m.group(1))
@@ -357,7 +357,7 @@ class EntityExtractor:
             results.append({"value": val, "unit": unit})
         return results
 
-    def extract_distance(self, text: str) -> List[Dict[str, Any]]:
+    def extract_distance(self, text: str) -> list[dict[str, Any]]:
         results = []
         for m in self.DISTANCE_PATTERN.finditer(text):
             val = float(m.group(1))
@@ -373,15 +373,15 @@ class EntityExtractor:
             results.append({"value": val, "unit": unit})
         return results
 
-    def extract_rpe(self, text: str) -> Optional[float]:
+    def extract_rpe(self, text: str) -> float | None:
         m = self.RPE_PATTERN.search(text)
         return float(m.group(1)) if m else None
 
-    def extract_heart_rate(self, text: str) -> Optional[int]:
+    def extract_heart_rate(self, text: str) -> int | None:
         m = self.HEART_RATE_PATTERN.search(text)
         return int(m.group(1)) if m else None
 
-    def extract_exercises(self, text: str) -> List[Dict[str, str]]:
+    def extract_exercises(self, text: str) -> list[dict[str, str]]:
         text_lower = text.lower()
         found = []
         for alias, exercise_id in sorted(
@@ -391,7 +391,7 @@ class EntityExtractor:
                 found.append({"alias": alias, "exercise_id": exercise_id})
         return found
 
-    def extract_muscle_groups(self, text: str) -> List[str]:
+    def extract_muscle_groups(self, text: str) -> list[str]:
         text_lower = text.lower()
         found = []
         for muscle, patterns in self.MUSCLE_GROUP_PATTERNS.items():
@@ -402,7 +402,7 @@ class EntityExtractor:
                     break
         return found
 
-    def extract_tempo(self, text: str) -> Optional[str]:
+    def extract_tempo(self, text: str) -> str | None:
         m = self.TEMPO_PATTERN.search(text)
         if m:
             return m.group(0)

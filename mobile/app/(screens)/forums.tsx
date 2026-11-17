@@ -4,7 +4,7 @@
  * Backed by the same community feed as Social: Social shows challenges and
  * shared workouts, Forums shows the discussion posts within that feed.
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View, Text, FlatList, TouchableOpacity, StyleSheet, TextInput,
   ActivityIndicator, RefreshControl, KeyboardAvoidingView, Platform, Modal,

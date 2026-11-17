@@ -5,7 +5,7 @@
  * in the backend, so it's gone; what's here is the profile you set up and
  * the food you actually logged today.
  */
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput,
   StatusBar, ActivityIndicator, RefreshControl, Alert,

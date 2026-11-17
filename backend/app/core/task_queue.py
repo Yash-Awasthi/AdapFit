@@ -5,15 +5,16 @@ Tasks run in the event loop via asyncio.create_task.
 Status is tracked in-memory with a simple dict.
 """
 import asyncio
-import traceback
 import uuid
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Any, Callable, Coroutine, Dict, Optional
+from collections.abc import Callable, Coroutine
+from datetime import UTC, datetime
+from enum import StrEnum
+from typing import Any
+
 from pydantic import BaseModel
 
 
-class TaskStatus(str, Enum):
+class TaskStatus(StrEnum):
     PENDING = "pending"
     RUNNING = "running"
     COMPLETED = "completed"
@@ -25,19 +26,19 @@ class TaskInfo(BaseModel):
     name: str
     status: TaskStatus
     created_at: str
-    started_at: Optional[str] = None
-    completed_at: Optional[str] = None
-    result: Optional[Any] = None
-    error: Optional[str] = None
+    started_at: str | None = None
+    completed_at: str | None = None
+    result: Any | None = None
+    error: str | None = None
     progress: float = 0.0  # 0-100
 
 
 class TaskQueue:
     def __init__(self, max_concurrent: int = 4):
         self.max_concurrent = max_concurrent
-        self._tasks: Dict[str, TaskInfo] = {}
+        self._tasks: dict[str, TaskInfo] = {}
         self._semaphore = asyncio.Semaphore(max_concurrent)
-        self._active: Dict[str, asyncio.Task] = {}
+        self._active: dict[str, asyncio.Task] = {}
 
     async def submit(
         self,
@@ -57,7 +58,7 @@ class TaskQueue:
         task_id = str(uuid.uuid4())[:8]
         info = TaskInfo(
             task_id=task_id, name=name, status=TaskStatus.PENDING,
-            created_at=datetime.now(timezone.utc).isoformat(),
+            created_at=datetime.now(UTC).isoformat(),
         )
         self._tasks[task_id] = info
         asyncio.create_task(self._run(task_id, coro_factory))
@@ -67,7 +68,7 @@ class TaskQueue:
         info = self._tasks[task_id]
         async with self._semaphore:
             info.status = TaskStatus.RUNNING
-            info.started_at = datetime.now(timezone.utc).isoformat()
+            info.started_at = datetime.now(UTC).isoformat()
             try:
                 result = await coro_factory(task_id)
                 info.result = result
@@ -77,12 +78,12 @@ class TaskQueue:
                 info.error = f"{type(e).__name__}: {e}"
                 info.status = TaskStatus.FAILED
             finally:
-                info.completed_at = datetime.now(timezone.utc).isoformat()
+                info.completed_at = datetime.now(UTC).isoformat()
 
-    def get(self, task_id: str) -> Optional[TaskInfo]:
+    def get(self, task_id: str) -> TaskInfo | None:
         return self._tasks.get(task_id)
 
-    def list_tasks(self, status: Optional[TaskStatus] = None, limit: int = 20) -> list:
+    def list_tasks(self, status: TaskStatus | None = None, limit: int = 20) -> list:
         tasks = list(self._tasks.values())
         if status:
             tasks = [t for t in tasks if t.status == status]

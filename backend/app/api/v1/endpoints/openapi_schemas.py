@@ -3,9 +3,8 @@ OpenAPI schemas for ZFIT new API endpoints.
 Provides request/response models with full documentation for Swagger UI.
 """
 
-from pydantic import BaseModel, Field
-from typing import Optional
 
+from pydantic import BaseModel, Field
 
 # ── Workout Plans Schemas ─────────────────────────────────────────────────────
 
@@ -37,7 +36,7 @@ class WorkoutPlanGenerateRequest(BaseModel):
         default_factory=lambda: ["barbell", "dumbbells", "bench"],
         description="Available equipment",
     )
-    split: Optional[str] = Field(
+    split: str | None = Field(
         default=None,
         description="Preferred training split (push/pull/legs, upper/lower, full_body, auto)",
     )

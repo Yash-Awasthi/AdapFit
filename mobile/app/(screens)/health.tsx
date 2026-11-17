@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback } from "react";
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Alert, AccessibilityInfo,
 } from "react-native";
@@ -233,7 +233,7 @@ export default function HealthScreen() {
           {conditions.length === 0 ? (
             <Text style={s.emptyText}>No conditions logged</Text>
           ) : (
-            conditions.map((c, i) => (
+            conditions.map((c, _i) => (
               <View key={c.condition_id} style={s.conditionCard}>
                 <View style={s.conditionDot} />
                 <View style={{ flex: 1 }}>
@@ -261,7 +261,7 @@ export default function HealthScreen() {
           {medications.length === 0 ? (
             <Text style={s.emptyText}>No medications logged</Text>
           ) : (
-            medications.map((m, i) => (
+            medications.map((m, _i) => (
               <View key={`${m.name}-${m.time_of_day}`} style={s.medCard}>
                 <View style={{ flex: 1 }}>
                   <Text style={s.medName}>{m.name}</Text>
@@ -291,7 +291,7 @@ export default function HealthScreen() {
             {restrictions.avoid.length > 0 && (
               <View style={s.restrictionGroup}>
                 <Text style={s.restrictionLabel}>AVOID</Text>
-                {restrictions.avoid.map((a, i) => (
+                {restrictions.avoid.map((a, _i) => (
                   <Text key={a} style={s.restrictionItem}>• {a.replace(/_/g, " ")}</Text>
                 ))}
               </View>
@@ -300,7 +300,7 @@ export default function HealthScreen() {
             {restrictions.recommend.length > 0 && (
               <View style={s.restrictionGroup}>
                 <Text style={[s.restrictionLabel, { color: theme.success }]}>RECOMMENDED</Text>
-                {restrictions.recommend.map((r, i) => (
+                {restrictions.recommend.map((r, _i) => (
                   <Text key={r} style={[s.restrictionItem, { color: "#6EE7B7" }]}>
                     • {r.replace(/_/g, " ")}
                   </Text>
@@ -311,7 +311,7 @@ export default function HealthScreen() {
             {restrictions.warnings.length > 0 && (
               <View style={s.restrictionGroup}>
                 <Text style={[s.restrictionLabel, { color: theme.warning }]}>WARNINGS</Text>
-                {restrictions.warnings.map((w, i) => (
+                {restrictions.warnings.map((w, _i) => (
                   <Text key={w} style={[s.restrictionItem, { color: "#FDE68A" }]}>• {w}</Text>
                 ))}
               </View>

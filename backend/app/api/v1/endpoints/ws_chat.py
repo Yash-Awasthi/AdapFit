@@ -1,18 +1,21 @@
 """TRACK 6: WebSocket streaming chat for real-time AI coaching responses."""
 
-import json
 import asyncio
+import contextlib
+import json
 import logging
+
 import httpx
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+
 from app.core.config import settings
 from app.core.dependencies import authenticate_websocket
 from app.core.gemini import DEFAULT_MODEL, extract_text, gemini_endpoint
-from app.services.rag_knowledge import rag_retriever
+from app.core.llm_quota import ai_call_allowed
 from app.services.chat_actions import maybe_execute_action
 from app.services.coach_prompts import coach_prompts
+from app.services.rag_knowledge import rag_retriever
 from app.services.safety_policy import screen_reply, triage
-from app.core.llm_quota import ai_call_allowed
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -185,7 +188,5 @@ async def chat_websocket(websocket: WebSocket, user_id: str):
         # Store conversation summary for memory
         pass
     except Exception as e:
-        try:
+        with contextlib.suppress(Exception):
             await websocket.send_json({"type": "error", "message": str(e)})
-        except Exception:
-            pass

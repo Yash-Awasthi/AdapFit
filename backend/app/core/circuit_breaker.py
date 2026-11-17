@@ -13,17 +13,19 @@ References:
 """
 
 from __future__ import annotations
+
 import asyncio
-import time
 import logging
-from enum import Enum
-from typing import Optional, Callable, Any
+import time
+from collections.abc import Callable
+from enum import StrEnum
 from functools import wraps
+from typing import Any
 
 logger = logging.getLogger("adapfit.circuit_breaker")
 
 
-class CircuitState(str, Enum):
+class CircuitState(StrEnum):
     CLOSED = "closed"
     OPEN = "open"
     HALF_OPEN = "half_open"
@@ -58,12 +60,11 @@ class CircuitBreaker:
 
     @property
     def state(self) -> CircuitState:
-        if self._state == CircuitState.OPEN:
-            if time.time() - self._last_failure_time >= self.recovery_timeout:
-                self._state = CircuitState.HALF_OPEN
-                self._half_open_calls = 0
-                self._success_count = 0
-                logger.info(f"Circuit '{self.name}' transitioning to HALF_OPEN")
+        if self._state == CircuitState.OPEN and time.time() - self._last_failure_time >= self.recovery_timeout:
+            self._state = CircuitState.HALF_OPEN
+            self._half_open_calls = 0
+            self._success_count = 0
+            logger.info(f"Circuit '{self.name}' transitioning to HALF_OPEN")
         return self._state
 
     @property
@@ -116,7 +117,7 @@ class CircuitBreaker:
                 result = func(*args, **kwargs)
             self._on_success()
             return result
-        except Exception as e:
+        except Exception:
             self._on_failure()
             raise
 

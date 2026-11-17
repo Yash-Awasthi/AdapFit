@@ -1,8 +1,8 @@
 """
 Stroke Recovery & Neurological Rehabilitation API Endpoints
 """
-from fastapi import APIRouter, HTTPException
-from typing import Dict, List, Optional
+
+from fastapi import APIRouter
 from pydantic import BaseModel
 
 router = APIRouter(prefix="/stroke-rehab", tags=["Stroke Rehabilitation"])
@@ -11,11 +11,11 @@ router = APIRouter(prefix="/stroke-rehab", tags=["Stroke Rehabilitation"])
 class RehabPlanRequest(BaseModel):
     stroke_date: str
     affected_side: str = "right"
-    deficits: List[str] = ["attention", "memory"]
+    deficits: list[str] = ["attention", "memory"]
 
 
 class ProgressRequest(BaseModel):
-    sessions: List[Dict]
+    sessions: list[dict]
 
 
 class DeficitRequest(BaseModel):
@@ -55,7 +55,7 @@ async def get_exercises_for_deficit(request: DeficitRequest):
 
 
 @router.get("/exercises/motor")
-async def get_motor_exercises(category: Optional[str] = None):
+async def get_motor_exercises(category: str | None = None):
     """Get motor rehabilitation exercises"""
     from app.services.stroke_rehab import stroke_rehab_service
     if category and category in stroke_rehab_service.motor_exercises:
@@ -64,7 +64,7 @@ async def get_motor_exercises(category: Optional[str] = None):
 
 
 @router.get("/exercises/cognitive")
-async def get_cognitive_exercises(domain: Optional[str] = None):
+async def get_cognitive_exercises(domain: str | None = None):
     """Get cognitive rehabilitation exercises"""
     from app.services.stroke_rehab import stroke_rehab_service
     if domain and domain in stroke_rehab_service.cognitive_exercises:
@@ -73,7 +73,7 @@ async def get_cognitive_exercises(domain: Optional[str] = None):
 
 
 @router.get("/exercises/speech")
-async def get_speech_exercises(type: Optional[str] = None):
+async def get_speech_exercises(type: str | None = None):
     """Get speech therapy exercises"""
     from app.services.stroke_rehab import stroke_rehab_service
     if type and type in stroke_rehab_service.speech_exercises:
@@ -82,7 +82,7 @@ async def get_speech_exercises(type: Optional[str] = None):
 
 
 @router.get("/fitness")
-async def get_fitness_program(phase: Optional[str] = None):
+async def get_fitness_program(phase: str | None = None):
     """Get fitness programs for stroke recovery"""
     from app.services.stroke_rehab import stroke_rehab_service
     return {"success": True, "data": stroke_rehab_service.fitness_programs}

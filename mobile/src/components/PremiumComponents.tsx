@@ -10,13 +10,11 @@ import Animated, {
   useAnimatedStyle,
   withTiming,
   withSpring,
-  withDelay,
   FadeInDown,
 } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import { useWindowDimensions } from 'react-native';
-import { colors, typography, spacing, radius, shadows, glass } from '../theme';
+import { colors, spacing, glass } from '../theme';
 import { SCREEN_HEADER_TOP } from '../theme/layout';
 
 // ===== ANIMATED PRESS WRAPPER =====
@@ -91,7 +89,7 @@ export const ScoreRing: React.FC<ScoreRingProps> = ({
   const bgColor = scoreColor + '15';
   const trackColor = colors.surface.divider;
 
-  const animatedScoreStyle = useAnimatedStyle(() => ({
+  const _animatedScoreStyle = useAnimatedStyle(() => ({
     // We can't animate Text content directly, so we use a workaround:
     // The score is displayed statically; the ring visual animates via border.
     opacity: 1,

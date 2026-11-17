@@ -1,5 +1,4 @@
 """Offline-first batch sync from the mobile client."""
-from typing import Optional
 
 from fastapi import APIRouter
 from pydantic import BaseModel
@@ -15,7 +14,7 @@ _applied = durable_dict("app.api.v1.endpoints.tasks._applied")
 # --- Batch Sync for Offline-First Client ---
 
 class SyncMutation(BaseModel):
-    id: Optional[str] = None  # the client's queue id, echoed back in synced_ids
+    id: str | None = None  # the client's queue id, echoed back in synced_ids
     table_name: str
     record_id: str
     operation: str  # create, update, delete
@@ -28,11 +27,10 @@ class BatchSyncRequest(BaseModel):
 @router.post("/sync/batch")
 async def batch_sync(req: BatchSyncRequest):
     """Apply queued offline mutations to the caller's own records."""
-    from app.core.per_user import current_user_id
-    from app.core.storage import storage
-
     # The owner is the authenticated caller; a user_id inside a payload is ignored.
     from app.api.v1.endpoints.workouts import complete_workout
+    from app.core.per_user import current_user_id
+    from app.core.storage import storage
     from app.models.schemas import WorkoutCompleteRequest
 
     user_id = current_user_id()

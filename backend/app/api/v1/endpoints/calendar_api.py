@@ -1,7 +1,8 @@
 """Health Calendar API — Cycle tracking, appointments, medication schedule"""
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Optional
+
 from app.services.health_calendar import health_calendar_service
 
 router = APIRouter()

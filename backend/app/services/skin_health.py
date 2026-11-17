@@ -11,11 +11,8 @@ Features:
 - Seasonal skin care recommendations
 - Product recommendations by skin type
 """
-import time
 import secrets
-from typing import Optional
-from dataclasses import dataclass, field
-
+import time
 
 FITZPATRICK_SCALE = {
     1: {"type": "I", "description": "Very light, always burns, never tans", "risk": "very_high", "sunscreen": "SPF 50+", "color": "#FFF5EE"},
@@ -32,7 +29,7 @@ class SkinHealthService:
 
     def __init__(self):
         self._moles: dict[str, dict] = {}
-        self._skin_type: Optional[dict] = None
+        self._skin_type: dict | None = None
         self._uv_log: list[dict] = []
         self._photos: list[dict] = []
 
@@ -64,7 +61,7 @@ class SkinHealthService:
         self._moles[mole_id] = mole
         return {"mole": mole, "message": f"Mole '{name}' added. Track it monthly for changes."}
 
-    def _calculate_abcde(self, size_mm: float, color: str, features: Optional[dict] = None) -> dict:
+    def _calculate_abcde(self, size_mm: float, color: str, features: dict | None = None) -> dict:
         """
         Only criteria something measured. Asymmetry, border and colour come from
         a photo measurement; without one they are None, not guessed from size.
@@ -88,8 +85,8 @@ class SkinHealthService:
     NOTABLE_FEATURE_CHANGE = 0.2
 
     def record_measurement(
-        self, mole_id: str, size_mm: Optional[float], color: str = "", notes: str = "",
-        features: Optional[dict] = None,
+        self, mole_id: str, size_mm: float | None, color: str = "", notes: str = "",
+        features: dict | None = None,
     ) -> dict:
         """
         Record a fresh measurement of a mole and compare it with the last.
@@ -192,7 +189,7 @@ class SkinHealthService:
     def get_all_moles(self) -> list[dict]:
         return list(self._moles.values())
 
-    def get_mole(self, mole_id: str) -> Optional[dict]:
+    def get_mole(self, mole_id: str) -> dict | None:
         return self._moles.get(mole_id)
 
     def get_skin_cancer_risk(self) -> dict:

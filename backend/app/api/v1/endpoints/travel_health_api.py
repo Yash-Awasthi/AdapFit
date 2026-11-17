@@ -1,7 +1,9 @@
 """Travel Health API endpoints."""
+from typing import Any
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Dict, Any, List
+
 from app.services.travel_health import travel_health_service
 
 router = APIRouter(prefix="/travel-health", tags=["Travel Health"])
@@ -9,12 +11,12 @@ router = APIRouter(prefix="/travel-health", tags=["Travel Health"])
 
 class TripPlanRequest(BaseModel):
     user_id: str
-    trip_data: Dict[str, Any]
+    trip_data: dict[str, Any]
 
 
 class VaccinationCheckRequest(BaseModel):
     user_id: str
-    current_vaccinations: List[Dict]
+    current_vaccinations: list[dict]
 
 
 @router.post("/plan")

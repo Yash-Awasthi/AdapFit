@@ -1,16 +1,17 @@
 """HRV: trends from check-ins, analysis of a recorded RR series, and breathing biofeedback."""
 
 from __future__ import annotations
+
 from dataclasses import asdict
-from typing import List, Literal, Optional
+from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from app.core.storage import storage
 from app.services.hrv_analysis import HRVAnalyzer
 from app.services.hrv_artifact_correction import correct_artifacts
 from app.services.hrv_biofeedback import HRVBiofeedbackAnalyzer, HRVSample
-from app.core.storage import storage
 
 router = APIRouter()
 
@@ -151,7 +152,7 @@ async def hrv_zones(user_id: str = Query("default"), days: int = Query(14, ge=1,
 
 
 class RRRecording(BaseModel):
-    rr_intervals_ms: List[float] = Field(min_length=30, max_length=20000,
+    rr_intervals_ms: list[float] = Field(min_length=30, max_length=20000,
                                          description="Beat-to-beat intervals from a chest strap or ECG")
 
 
@@ -170,7 +171,7 @@ async def analyze_recording(req: RRRecording):
             "found": len(cleaned.artifacts),
             "removed_beats": cleaned.removed_beats,
             "added_beats": cleaned.added_beats,
-            "quality": round(cleaned.quality_score, 3),
+            "quality": None if cleaned.quality_score is None else round(cleaned.quality_score, 3),
         },
     }
 
@@ -193,7 +194,7 @@ class BiofeedbackBeat(BaseModel):
 
 class BiofeedbackRequest(BaseModel):
     pattern: Literal["calm", "coherence", "energize", "sleep", "box"] = "coherence"
-    beats: List[BiofeedbackBeat] = Field(min_length=30, max_length=20000)
+    beats: list[BiofeedbackBeat] = Field(min_length=30, max_length=20000)
 
 
 @router.post("/biofeedback")

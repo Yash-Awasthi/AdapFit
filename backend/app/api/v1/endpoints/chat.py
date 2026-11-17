@@ -3,29 +3,28 @@ AdapFit AI Chat Coach v2
 Context-aware fitness coaching with intent classification, RAG knowledge,
 structured prompt templates, and multi-turn conversation memory.
 """
-import json
 import logging
+from typing import Any
+
 import httpx
-from typing import List, Optional, Dict, Any
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
+from app.core import llm_quota
 from app.core.config import settings
 from app.core.gemini import DEFAULT_MODEL, extract_text, gemini_endpoint
-from app.core.storage import storage
-from app.services.nlp_pipeline import nlp_pipeline
-from app.services.recovery_engine import RecoveryEngine
-from app.services.intent_classifier import intent_classifier, entity_extractor
-from app.services.rag_knowledge import rag_retriever
-from app.services.coach_prompts import coach_prompts
-from app.services.safety_policy import screen_reply, triage
-from app.services.chat_actions import maybe_execute_action
-from app.services.nl_workout_logger import nl_workout_logger
-from app.services.conversational_memory import conversational_memory
-from app.services.learning_loop import learning_loop
-from app.core.workout_metrics import HISTORY_ENTRIES, acwr_ratio, session_rpe
-from app.core import llm_quota
 from app.core.llm_quota import ai_call_allowed
+from app.core.storage import storage
+from app.core.workout_metrics import HISTORY_ENTRIES, acwr_ratio, session_rpe
+from app.services.chat_actions import maybe_execute_action
+from app.services.coach_prompts import coach_prompts
+from app.services.conversational_memory import conversational_memory
+from app.services.intent_classifier import entity_extractor, intent_classifier
+from app.services.learning_loop import learning_loop
+from app.services.nl_workout_logger import nl_workout_logger
+from app.services.nlp_pipeline import nlp_pipeline
+from app.services.rag_knowledge import rag_retriever
+from app.services.safety_policy import screen_reply, triage
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -39,36 +38,36 @@ class ChatMessage(BaseModel):
 class LlmOverride(BaseModel):
     provider: str = Field(pattern="^(gemini|groq|custom)$")
     api_key: str = Field(min_length=1)
-    model: Optional[str] = None
-    base_url: Optional[str] = None
+    model: str | None = None
+    base_url: str | None = None
 
 
 class ChatRequest(BaseModel):
     user_id: str
     message: str = Field(min_length=1, max_length=2000)
-    history: List[ChatMessage] = []
-    llm_override: Optional[LlmOverride] = None
+    history: list[ChatMessage] = []
+    llm_override: LlmOverride | None = None
     # The phone calls the language model itself (some providers refuse datacenter IPs): with client_llm the
     # reply carries llm_prompt and llm_system; the phone sends its answer back as client_reply to be screened.
     client_llm: bool = False
-    client_reply: Optional[str] = Field(default=None, max_length=8000)
+    client_reply: str | None = Field(default=None, max_length=8000)
 
 
 class ChatResponse(BaseModel):
     reply: str
-    intent: Optional[str] = None
-    confidence: Optional[float] = None
-    entities: Optional[Dict[str, Any]] = None
-    context_used: Optional[dict] = None
-    knowledge_sources: Optional[List[str]] = None
-    follow_up_suggestions: Optional[List[str]] = None
-    action: Optional[Dict[str, Any]] = None
-    safety: Optional[Dict[str, Any]] = None
-    llm_prompt: Optional[str] = None
-    llm_system: Optional[str] = None
+    intent: str | None = None
+    confidence: float | None = None
+    entities: dict[str, Any] | None = None
+    context_used: dict | None = None
+    knowledge_sources: list[str] | None = None
+    follow_up_suggestions: list[str] | None = None
+    action: dict[str, Any] | None = None
+    safety: dict[str, Any] | None = None
+    llm_prompt: str | None = None
+    llm_system: str | None = None
 
 
-async def _call_gemini(prompt: str, history: List[dict], system: str = "", api_key: Optional[str] = None, model: Optional[str] = None) -> Optional[str]:
+async def _call_gemini(prompt: str, history: list[dict], system: str = "", api_key: str | None = None, model: str | None = None) -> str | None:
     """Call Google Gemini API for chat response."""
     key = api_key or settings.GEMINI_API_KEY
     if not key or not ai_call_allowed():
@@ -112,7 +111,7 @@ async def _call_gemini(prompt: str, history: List[dict], system: str = "", api_k
     return None
 
 
-async def _call_groq(prompt: str, system: str = "", api_key: Optional[str] = None, model: Optional[str] = None) -> Optional[str]:
+async def _call_groq(prompt: str, system: str = "", api_key: str | None = None, model: str | None = None) -> str | None:
     """Fallback to Groq Llama model when Gemini is unavailable."""
     key = api_key or settings.GROQ_API_KEY
     if not key or not ai_call_allowed():
@@ -145,7 +144,7 @@ async def _call_groq(prompt: str, system: str = "", api_key: Optional[str] = Non
     return None
 
 
-async def _call_custom(prompt: str, system: str = "", api_key: str = "", base_url: str = "", model: str = "") -> Optional[str]:
+async def _call_custom(prompt: str, system: str = "", api_key: str = "", base_url: str = "", model: str = "") -> str | None:
     """Call a user-supplied OpenAI-compatible endpoint (local LLM, proxy, etc)."""
     if not api_key or not base_url or not ai_call_allowed():
         return None
@@ -227,7 +226,7 @@ def _rule_based_reply(message: str, context: dict, intent: str) -> tuple[str, st
     return "I can help with recovery analysis, workout advice, sleep, workload monitoring, and nutrition. What's on your mind?", "default"
 
 
-def _generate_follow_ups(intent: str, context: dict) -> List[str]:
+def _generate_follow_ups(intent: str, context: dict) -> list[str]:
     """Generate contextual follow-up suggestions."""
     suggestions = {
         "recovery_query": ["Generate a workout for today", "How's my sleep been?", "Show my HRV trend"],
@@ -354,9 +353,8 @@ async def chat(request: Request, req: ChatRequest):
     # 8. If the client supplied its own key, use only that provider.
     #    Otherwise try server defaults in order: Gemini → Groq → Rule-based.
     reply = None
-    llm_source = None
     if req.client_reply is not None:
-        reply, llm_source = req.client_reply, "client"
+        reply, _llm_source = req.client_reply, "client"
     elif req.client_llm and ai_call_allowed():
         return ChatResponse(reply="", intent=primary_intent, llm_prompt=full_prompt, llm_system=system_prompt)
     elif req.llm_override and settings.ENVIRONMENT != "production":
@@ -369,14 +367,11 @@ async def chat(request: Request, req: ChatRequest):
             reply = await _call_groq(full_prompt, system=override_system, api_key=ov.api_key, model=ov.model)
         elif ov.provider == "custom":
             reply = await _call_custom(full_prompt, system=override_system, api_key=ov.api_key, base_url=ov.base_url or "", model=ov.model or "")
-        llm_source = ov.provider if reply else "rule_based"
     else:
         reply = await _call_gemini(full_prompt, history_dicts, system=system_prompt)
-        llm_source = "gemini"
 
         if not reply:
             reply = await _call_groq(full_prompt, system=system_prompt)
-            llm_source = "groq"
 
     reply = screen_reply(reply)
     if not reply:
@@ -385,7 +380,6 @@ async def chat(request: Request, req: ChatRequest):
             reply = " ".join(f"{k['content']} (source: {k['source']})" for k in knowledge)
         else:
             reply, _ = _rule_based_reply(req.message, context, primary_intent)
-        llm_source = "rule_based"
         if llm_quota.remaining() <= 0:
             reply += ("\n\nYou've used today's AI coach replies, so this answer comes from the built-in guide. "
                       "Full replies return tomorrow.")

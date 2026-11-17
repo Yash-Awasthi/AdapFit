@@ -11,9 +11,7 @@ Features:
 - Fertility window indicators
 """
 import time
-import math
-from typing import Optional
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 
 @dataclass

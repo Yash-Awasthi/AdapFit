@@ -1,9 +1,9 @@
 """
 Health Notepad API
 """
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import List, Optional
 
 router = APIRouter(prefix="/notepad", tags=["Health Notepad"])
 
@@ -13,8 +13,8 @@ class AddNoteRequest(BaseModel):
     title: str
     content: str
     category: str = "general"
-    tags: List[str] = []
-    mood: Optional[int] = None
+    tags: list[str] = []
+    mood: int | None = None
 
 
 @router.post("/add")
@@ -24,7 +24,7 @@ async def add_note(req: AddNoteRequest):
 
 
 @router.get("/notes/{user_id}")
-async def get_notes(user_id: str, category: Optional[str] = None, search: Optional[str] = None, limit: int = 50):
+async def get_notes(user_id: str, category: str | None = None, search: str | None = None, limit: int = 50):
     from app.services.health_notepad import health_notepad
     return health_notepad.get_notes(user_id, category, search, limit)
 

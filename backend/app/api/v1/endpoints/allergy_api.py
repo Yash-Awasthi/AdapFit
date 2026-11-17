@@ -1,7 +1,9 @@
 """Allergy Tracker API endpoints."""
+from typing import Any
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Dict, Any, List
+
 from app.services.allergy_tracker import allergy_tracker_service
 
 router = APIRouter(prefix="/allergies", tags=["Allergy Tracking"])
@@ -9,13 +11,13 @@ router = APIRouter(prefix="/allergies", tags=["Allergy Tracking"])
 
 class ProfileRequest(BaseModel):
     user_id: str
-    profile_data: Dict[str, Any]
+    profile_data: dict[str, Any]
 
 
 class SymptomLogRequest(BaseModel):
     user_id: str
     date: str
-    data: Dict[str, Any]
+    data: dict[str, Any]
 
 
 @router.post("/profile")

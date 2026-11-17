@@ -1,0 +1,3189 @@
+{
+ "operations": 796,
+ "routes": {
+  "DELETE /api/v1/admin/users/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "DELETE /api/v1/biomarkers/readings/{reading_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "DELETE /api/v1/body/measurements/{measurement_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "DELETE /api/v1/challenges/{challenge_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "DELETE /api/v1/community/block/{blocked_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "DELETE /api/v1/community/{share_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "DELETE /api/v1/cycle/log/{record_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "DELETE /api/v1/diet/meal/{meal_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "DELETE /api/v1/emergency/contact/{contact_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "DELETE /api/v1/encryption/records/{record_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "DELETE /api/v1/genomics/report": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "DELETE /api/v1/goals/{goal_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "DELETE /api/v1/habits/{habit_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "DELETE /api/v1/hydration/log/{log_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "DELETE /api/v1/notepad/note/{user_id}/{note_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "DELETE /api/v1/notifications/{notification_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "DELETE /api/v1/nutrition/meals/{meal_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "DELETE /api/v1/progress-photos/{photo_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "DELETE /api/v1/sleep/logs/{log_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "DELETE /api/v1/telemedicine/doctors/{registration_no}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/accessibility/audit/{screen}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/accessibility/color-blind-palettes": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/accessibility/features": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/accessibility/preferences/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/accessibility/voice-commands": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/achievements": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/achievements/leaderboard": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/achievements/summary": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/admin/analytics": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/admin/health": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/admin/stats": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/admin/users": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/admin/users/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/ai-coach/briefing": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/ai-coach/weekly-report": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/allergies/forecast/{location}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/allergies/immunotherapy/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/allergies/medications/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/allergies/triggers/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/ambient/activity/{home_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/ambient/devices": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/ambient/health/{home_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/ambient/homes": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/ambient/sleep/{home_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/auth/activity": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/auth/audit-log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/auth/me": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/auth/reset-password/{token}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/auth/validate": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/biomarkers/summary": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/biomarkers/tests": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/ble-sensors/ble-uuids": {
+   "required_body_fields": [],
+   "response": "object"
+  },
+  "GET /api/v1/ble-sensors/supported-sensors": {
+   "required_body_fields": [],
+   "response": "list[object]"
+  },
+  "GET /api/v1/blood-pressure/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/body/measurements": {
+   "required_body_fields": [],
+   "response": "list[MeasurementResponse]"
+  },
+  "GET /api/v1/body/trends": {
+   "required_body_fields": [],
+   "response": "object"
+  },
+  "GET /api/v1/camera/bpm/result": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/camera/fatigue/trend": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/camera/history": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/camera/stress/indication": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/cardiac-rehab/diet": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/cardiac-rehab/exercise/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/cardiac-rehab/phases": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/cardiac-rehab/program/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/cardiac-rehab/progress/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/challenges": {
+   "required_body_fields": [],
+   "response": "list[FitnessChallengeResponse]"
+  },
+  "GET /api/v1/challenges/builtin": {
+   "required_body_fields": [],
+   "response": "list[ChallengeTemplate]"
+  },
+  "GET /api/v1/challenges/categories": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/challenges/{challenge_id}/leaderboard": {
+   "required_body_fields": [],
+   "response": "LeaderboardResponse"
+  },
+  "GET /api/v1/challenges/{challenge_id}/my-progress": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/chat/intents": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/chronic-disease/adherence/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/chronic-disease/conditions": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/chronic-disease/summary/{user_id}/{condition}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/chronic-pain/cbt-techniques": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/chronic-pain/conditions": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/chronic-pain/flare-management": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/chronic-pain/history/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/chronic-pain/pain-scale": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/chronic-pain/treatments/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/chronic-pain/triggers/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/circadian/chronotype/{type}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/circadian/energy/{chronotype}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/circadian/rhythm-score": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/circadian/schedule/{chronotype}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/circadian/shift-work": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/cognitive/adhd-tools": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/cognitive/brain-health/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/cognitive/exercises": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/community/feed": {
+   "required_body_fields": [],
+   "response": "list[ShareResponse]"
+  },
+  "GET /api/v1/community/my-shares": {
+   "required_body_fields": [],
+   "response": "list[ShareResponse]"
+  },
+  "GET /api/v1/community/{share_id}/comments": {
+   "required_body_fields": [],
+   "response": "list[CommentResponse]"
+  },
+  "GET /api/v1/content/bookmarks": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/content/feed": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/content/item/{content_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/content/knowledge": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/content/playlist/{workout_type}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/content/search": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/content/trending": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/content/youtube/category/{category}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/content/youtube/search": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/cycle/calendar": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/cycle/current": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/decision/today": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/device-data/daily": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/device-data/rest-activity": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/device-data/status": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/diabetes/carbs/database": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/diabetes/carbs/search": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/diabetes/carbs/summary": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/diabetes/glucose/patterns": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/diabetes/glucose/readings": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/diabetes/glucose/summary": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/diabetes/insulin/history": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/diabetes/insulin/types": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/diet/chart": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/diet/daily": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/diet/quick-add": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/diet/suggestions": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/diet/targets": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/digital-detox/dopamine-fasting": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/digital-detox/focus-presets": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/digital-detox/program/{level}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/digital-detox/wellness-score/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/emergency/contacts": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/emergency/emergency-card": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/emergency/history": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/emergency/medical-info": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/emergency/safety-check/active": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/emergency/safety-check/history": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/encryption/algorithms": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/encryption/audit/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/encryption/compliance": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/encryption/records": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/encryption/shares": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/environmental/air-quality/{location}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/environmental/indoor-air-tips": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/environmental/outdoor-safety/{location}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/environmental/uv-index/{location}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/ergonomics/exercises": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/ergonomics/eye-rule": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/ergonomics/rsi-prevention": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/ergonomics/wellness/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/exercises": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/exercises/{exercise_id}": {
+   "required_body_fields": [],
+   "response": "ExerciseItem"
+  },
+  "GET /api/v1/export/all": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/export/formats": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/export/{data_type}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/family-network/audit": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/family-network/connections": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/family-network/invites": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/family-network/member/{connection_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/family-network/permissions/{connection_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/fatigue-pacing/summary": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/fertility/insights/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/fertility/predict/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/first-aid/cpr": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/first-aid/cpr/all": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/first-aid/first-aid-kit": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/first-aid/preparedness": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/first-aid/protocols": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/first-aid/protocols/{emergency_type}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/fitness/tests": {
+   "required_body_fields": [],
+   "response": "list[any]"
+  },
+  "GET /api/v1/form-check/exercises": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/genomics/report": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/goals": {
+   "required_body_fields": [],
+   "response": "list[GoalResponse]"
+  },
+  "GET /api/v1/goals/stats": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/goals/{goal_id}/milestones": {
+   "required_body_fields": [],
+   "response": "list[MilestoneResponse]"
+  },
+  "GET /api/v1/government-schemes/categories": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/government-schemes/list": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/government-schemes/{scheme_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/gps": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/gps/{route_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/habits/": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/habits/nudge/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/habits/relapse-prevention": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/habits/stats/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/habits/suggest": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/habits/user/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health-calendar/appointments": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health-calendar/appointments/upcoming": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health-calendar/cycle/predictions": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health-calendar/cycle/summary": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health-calendar/medications": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health-calendar/medications/adherence": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health-calendar/symptoms": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health-data/categories": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health-data/latest/{measurement_type}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health-data/measurement-types": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health-data/records": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health-data/summary": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health-equity/communities": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health-equity/interventions": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health-equity/recommendations/{community_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health-equity/resources/{community_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health-equity/sdoh-categories": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health-savings/account-types": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health-savings/categories": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health-savings/eligibility/{category}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health-savings/summary/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health-savings/transactions/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health/conditions": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health/episodes": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health/exercise-restrictions": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health/medications": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health/medications/schedule": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health/physio": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/health/profile-summary": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/hospital-at-home/conditions": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/hospital-at-home/discharge-criteria": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/hospital-at-home/escalation-levels": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/hospital-at-home/escalations/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/hospital-at-home/status/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/hospitals/nearby": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/hrv/breathing-pattern": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/hrv/trend": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/hrv/zones": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/hydration/daily/{date}": {
+   "required_body_fields": [],
+   "response": "DailyHydration"
+  },
+  "GET /api/v1/hydration/goal": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/hydration/logs": {
+   "required_body_fields": [],
+   "response": "list[HydrateLogResponse]"
+  },
+  "GET /api/v1/hydration/quick-add": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/hydration/stats": {
+   "required_body_fields": [],
+   "response": "HydrationStats"
+  },
+  "GET /api/v1/hydration/today": {
+   "required_body_fields": [],
+   "response": "DailyHydration"
+  },
+  "GET /api/v1/i18n/format/number": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/i18n/locale/{locale}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/i18n/locales": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/i18n/strings/{locale}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/i18n/translate": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/injury-risk/region/{user_id}/{region}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/injury-risk/regions": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/injury-risk/status": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/injury-risk/trend/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/learning/accuracy": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/learning/calibration/{prediction_type}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/learning/retrain-data": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/learning/status": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/learning/user/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/location/daily-summary": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/location/history": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/location/status": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/longevity/comparison/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/longevity/recommendations/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/meal-plan/current": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/meal-plan/foods": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/meal-plan/status": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/medication/adherence": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/medication/drug-info": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/medication/india-search": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/medication/list": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/medication/refills": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/medication/today": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/meditation": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/meditation/recommend/quick": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/meditation/{session_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/memory/context/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/memory/preferences/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/memory/status": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/memory/topics/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/mental-health": {
+   "required_body_fields": [],
+   "response": "MoodTrendResponse"
+  },
+  "GET /api/v1/mental-health/breathing-exercises": {
+   "required_body_fields": [],
+   "response": "list[BreathingExercise]"
+  },
+  "GET /api/v1/mental-health/breathing-exercises/{exercise_id}": {
+   "required_body_fields": [],
+   "response": "BreathingExercise"
+  },
+  "GET /api/v1/mental-health/questionnaires": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/mental-health/questionnaires/{qid}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/mental-health/thought-records": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/moderation/flagged": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/moderation/helplines/{country}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/modules-health/health": {
+   "required_body_fields": [],
+   "response": "object"
+  },
+  "GET /api/v1/music-playlists/genres": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/music-playlists/phase/{set_number}/{total_sets}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/music/preset/{preset_id}": {
+   "required_body_fields": [],
+   "response": "Playlist"
+  },
+  "GET /api/v1/music/presets": {
+   "required_body_fields": [],
+   "response": "list[Playlist]"
+  },
+  "GET /api/v1/music/state": {
+   "required_body_fields": [],
+   "response": "MusicState"
+  },
+  "GET /api/v1/nl-workout/context/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/notepad/categories": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/notepad/notes/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/notepad/summary/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/notifications": {
+   "required_body_fields": [],
+   "response": "list[any]"
+  },
+  "GET /api/v1/notifications/preferences": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/nutrition/daily": {
+   "required_body_fields": [],
+   "response": "DailySummary"
+  },
+  "GET /api/v1/nutrition/meals": {
+   "required_body_fields": [],
+   "response": "list[MealResponse]"
+  },
+  "GET /api/v1/nutrition/targets": {
+   "required_body_fields": [],
+   "response": "object"
+  },
+  "GET /api/v1/passport/regions": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/passport/travel/{user_id}/{region}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/passport/vaccinations/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/passport/vaccines": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/passport/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/peer-support/find-peer/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/peer-support/messages/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/periodization": {
+   "required_body_fields": [],
+   "response": "MesocyclePlan"
+  },
+  "GET /api/v1/periodization/available": {
+   "required_body_fields": [],
+   "response": "object"
+  },
+  "GET /api/v1/posture/ergonomic-tips": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/posture/exercises": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/posture/improvement-plan": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/posture/score-history": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/precision-nutrition/daily-summary/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/precision-nutrition/food-database": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/precision-nutrition/food-recommendations/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/precision-nutrition/meal-plan/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/precision-nutrition/metabolic-types": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/precision-nutrition/microbiome-types": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/precision-nutrition/profile/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/precision-nutrition/supplements/{user_id}/{goal}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/pregnancy/kick-history/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/pregnancy/postpartum": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/pregnancy/week-info/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/privacy/access-history": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/privacy/consent": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/privacy/consent/history": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/privacy/consent/purposes": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/privacy/data-categories": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/privacy/documents": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/privacy/documents/{doc_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/privacy/export": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/privacy/guardian/{token}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/privacy/overview": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/progress-photos": {
+   "required_body_fields": [],
+   "response": "list[PhotoResponse]"
+  },
+  "GET /api/v1/progress-photos/compare": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/rate-limit/check/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/rate-limit/stats/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/rate-limit/tiers": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/realtime/alerts/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/realtime/history/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/realtime/session/{session_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/realtime/thresholds": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/recipes/all": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/recipes/diets/options": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/recipes/search": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/recipes/{recipe_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/recovery-logs": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/recovery-logs/today": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/rehab/exercise-library": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/rehab/milestones/{injury_type}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/rehab/pain-trend": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/rehab/programs": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/rehab/programs/{injury_type}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/rehab/progress/{program_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/rehab/recovery-estimate/{injury_type}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/remote-monitoring/dashboard/{patient_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/remote-monitoring/devices": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/remote-monitoring/trends/{patient_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/respiratory/asthma-program": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/respiratory/copd-program": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/respiratory/exercises": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/respiratory/exercises/{exercise_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/respiratory/history": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/respiratory/lung-capacity": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/routine/cooldown": {
+   "required_body_fields": [],
+   "response": "WarmupCooldownRoutine"
+  },
+  "GET /api/v1/routine/full": {
+   "required_body_fields": [],
+   "response": "object"
+  },
+  "GET /api/v1/routine/muscles": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/routine/warmup": {
+   "required_body_fields": [],
+   "response": "WarmupCooldownRoutine"
+  },
+  "GET /api/v1/rppg/methods": {
+   "required_body_fields": [],
+   "response": "list[MethodInfo]"
+  },
+  "GET /api/v1/screening/schedule": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/security/access-summary/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/security/audit/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/security/compliance/{standard}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/security/encryption-methods": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/security/standards": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/senior-health/balance-exercises": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/senior-health/fall-check": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/senior-health/home-safety": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/sensors/buffer/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/sensors/status/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/simulator/quick": {
+   "required_body_fields": [],
+   "response": "SimulatedDay"
+  },
+  "GET /api/v1/skin/cancer-risk": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/skin/dermatology-report": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/skin/mole/{mole_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/skin/mole/{mole_id}/history": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/skin/moles": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/skin/uv-history": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/sleep-audio/remediation": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/sleep-audio/trends/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/sleep/alertness": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/sleep/analysis": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/sleep/logs": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/sleep/profile": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/stress/breathing-exercises": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/stress/interventions": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/stress/micro-breaks": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/stress/pmr": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/stress/trends": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/stroke-rehab/brain-exercises": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/stroke-rehab/exercises/cognitive": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/stroke-rehab/exercises/motor": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/stroke-rehab/exercises/speech": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/stroke-rehab/fitness": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/stroke-rehab/neuroplasticity-tips": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/stroke-rehab/phases": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/substance-use/coping/{intensity}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/substance-use/craving/analytics/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/substance-use/profile/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/substance-use/sobriety/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/substance-use/support/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/symptoms/history": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/symptoms/symptoms": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/telemedicine/overview": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/training/form": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/training/intensity": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/travel-health/destinations": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/travel-health/jet-lag/{destination}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/trends/acwr": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/trends/agent-status": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/trends/agent/insights/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/trends/agent/preferences/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/trends/alerts": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/trends/correlations/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/trends/fatigue-forecast/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/trends/hrv": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/trends/ml-insights": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/trends/sleep": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/trends/tasks": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/trends/volume-capacity/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/users/{user_id}": {
+   "required_body_fields": [],
+   "response": "UserProfileResponse"
+  },
+  "GET /api/v1/users/{user_id}/baselines": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/vision/exercises/all": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/vision/exercises/{strain_level}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/vision/health-score/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/vision/prescription/alerts/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/vitals/ecg/history": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/vitals/spo2/history": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/vitals/summary": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/vitals/temperature/history": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/voice-biomarker/exercises": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/voice-biomarker/features": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/voice-biomarker/trend/{user_id}/{feature}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/voice-engine/status": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/voice-engine/voices": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/voice/status": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/wearable-rt/hr/realtime": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/wearable-rt/hr/zones": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/wearable/devices": {
+   "required_body_fields": [],
+   "response": "list[DeviceInfo]"
+  },
+  "GET /api/v1/wearable/latest": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/wearable/status": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/wearable/sync-history": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/wearable/sync-log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/wellbeing/focus-mode": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/wellbeing/health-correlations": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/wellbeing/insights": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/wellbeing/notifications": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/wellbeing/report": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/workout-engine/exercises": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/workout-engine/exercises/{exercise_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/workout-engine/history": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/workout-engine/plans": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/workout-engine/prs": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/workout-engine/stats": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/workout-stats/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/workout-stats/{user_id}/personal-records": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/workouts": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/wound-care/progress/{wound_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/wound-care/protocols/{wound_type}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/wound-care/types": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /health": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /metrics": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /metrics/summary": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /ready": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "PATCH /api/v1/users/{user_id}": {
+   "required_body_fields": [],
+   "response": "UserProfileResponse"
+  },
+  "PATCH /api/v1/workouts/{workout_id}": {
+   "required_body_fields": [],
+   "response": "WorkoutCompleteResponse"
+  },
+  "POST /api/v1/accessibility/preferences": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/admin/users/{user_id}/suspend": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/ai-coach/feedback": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/allergies/profile": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/allergies/symptoms": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/ambient/device": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/ambient/home": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/ambient/reading": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/auth/change-password": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/auth/delete-account": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/auth/delete-account/cancel": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/auth/forgot-password": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/auth/login": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/auth/logout": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/auth/refresh": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/auth/register": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/auth/reset-password/{token}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/biomarkers/readings": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/biometrics/ecg/process": {
+   "required_body_fields": [],
+   "response": "ECGProcessResponse"
+  },
+  "POST /api/v1/ble-sensors/parse-hr": {
+   "required_body_fields": [],
+   "response": "object"
+  },
+  "POST /api/v1/blood-pressure/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/body/measurements": {
+   "required_body_fields": [],
+   "response": "MeasurementResponse"
+  },
+  "POST /api/v1/camera/bpm/frame": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/camera/bpm/start": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/camera/fatigue/detect": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/cardiac-rehab/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/cardiac-rehab/setup": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/challenges": {
+   "required_body_fields": [],
+   "response": "FitnessChallengeResponse"
+  },
+  "POST /api/v1/challenges/join/{challenge_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/challenges/{challenge_id}/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/chat": {
+   "required_body_fields": [],
+   "response": "ChatResponse"
+  },
+  "POST /api/v1/chat/classify": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/chat/extract-entities": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/chronic-disease/medication/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/chronic-disease/register": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/chronic-disease/symptoms/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/chronic-disease/vitals/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/chronic-pain/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/chronic-pain/profile": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/circadian/chronotype": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/circadian/energy/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/circadian/jet-lag": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/circadian/light-exposure": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/client-errors": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/cognitive/exercise/complete": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/cognitive/exercise/start": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/cognitive/profile": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/community/block/{blocked_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/community/share": {
+   "required_body_fields": [],
+   "response": "ShareResponse"
+  },
+  "POST /api/v1/community/{share_id}/comments": {
+   "required_body_fields": [],
+   "response": "CommentResponse"
+  },
+  "POST /api/v1/community/{share_id}/like": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/community/{share_id}/report": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/content/bookmark": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/content/engage": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/content/recommendations": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/cycle/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/decision/simulate": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/device-data/delete": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/device-data/import": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/diabetes/carbs": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/diabetes/glucose": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/diabetes/glucose/import": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/diabetes/insulin": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/diet/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/diet/photo-log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/diet/quick-add/{food_name}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/digital-detox/log-usage": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/digital-detox/profile": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/drug-interactions/check": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/drug-interactions/food-interactions": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/emergency/activate": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/emergency/cancel/{alert_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/emergency/confirm/{alert_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/emergency/contact": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/emergency/fall-detection": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/emergency/medical-info": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/emergency/safety-check/respond": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/emergency/safety-check/start": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/encryption/decrypt": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/encryption/encrypt": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/encryption/key/rotate": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/encryption/master-key/generate": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/encryption/share": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/encryption/share/revoke": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/environmental/air-quality": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/environmental/uv-index": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/ergonomics/assess": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/ergonomics/log-break": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/ergonomics/profile": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/ergonomics/start-sitting": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/exercises/search": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/exercises/{exercise_id}/alternatives": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/family-network/connection/pause": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/family-network/connection/resume": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/family-network/connection/revoke": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/family-network/invite": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/family-network/invite/accept": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/family-network/invite/decline": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/family-network/permissions": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/family-network/permissions/check": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/family-network/permissions/revoke": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/fatigue-pacing/crash": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/fatigue-pacing/day": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/fertility/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/fertility/profile": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/first-aid/assess": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/fitness/one-rm": {
+   "required_body_fields": [],
+   "response": "OneRepMaxEstimate"
+  },
+  "POST /api/v1/fitness/test": {
+   "required_body_fields": [],
+   "response": "FitnessTest"
+  },
+  "POST /api/v1/form-check/analyze": {
+   "required_body_fields": [],
+   "response": "FormCheckResponse"
+  },
+  "POST /api/v1/form-check/analyze-batch": {
+   "required_body_fields": [],
+   "response": "BatchFormCheckResponse"
+  },
+  "POST /api/v1/genomics/apoe": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/genomics/drug-check": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/genomics/upload": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/goals": {
+   "required_body_fields": [],
+   "response": "GoalResponse"
+  },
+  "POST /api/v1/goals/{goal_id}/update": {
+   "required_body_fields": [],
+   "response": "GoalResponse"
+  },
+  "POST /api/v1/government-schemes/eligibility": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/government-schemes/search": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/gps/start": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/gps/{route_id}/finish": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/gps/{route_id}/points": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/habits/add": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/habits/com-b": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/habits/complete/{habit_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/habits/custom": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/habits/suggest": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/health-calendar/appointment": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/health-calendar/cycle/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/health-calendar/medication": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/health-calendar/symptoms": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/health-data/batch": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/health-data/record": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/health-equity/community/create": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/health-equity/outcome/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/health-equity/resource/add": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/health-equity/sdoh/score": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/health-risk/idrs": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/health-savings/account/create": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/health-savings/contribute": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/health-savings/expense": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/health/conditions": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/health/episodes": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/health/medications": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/health/physio": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/healthkit/compatibility": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/healthkit/heart-rate": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/healthkit/import": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/healthkit/sleep": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/healthkit/summary": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/healthkit/workouts": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/hospital-at-home/admit": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/hospital-at-home/discharge": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/hospital-at-home/vital/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/hrv/analyze": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/hrv/biofeedback": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/hydration/log": {
+   "required_body_fields": [],
+   "response": "HydrateLogResponse"
+  },
+  "POST /api/v1/injury-risk/analyze": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/learning/feedback": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/learning/prediction": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/learning/recommendation-feedback": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/learning/trigger-retrain": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/location/pause": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/location/point": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/location/profile": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/location/resume": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/location/start": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/location/stop": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/longevity/assess": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/longevity/intervention": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/meal-plan/analyze": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/meal-plan/generate": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/meal-plan/post-workout": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/meal-plan/swap": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/meal-plan/targets": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/medical-imaging/analyze-lesion": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/medical-imaging/detect-rash": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/medical-imaging/measure-photo": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/medication/add": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/medication/dose": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/memory/session/end": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/memory/session/start": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/memory/session/turn": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/mental-health": {
+   "required_body_fields": [],
+   "response": "MoodLogResponse"
+  },
+  "POST /api/v1/mental-health/questionnaires/{qid}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/mental-health/thought-records": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/misinformation/check": {
+   "required_body_fields": [],
+   "response": "Verdict"
+  },
+  "POST /api/v1/moderation/check": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/moderation/report": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/music-playlists/generate": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/music/next": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/music/pause": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/music/play": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/music/resume": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/music/volume": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/nl-workout": {
+   "required_body_fields": [],
+   "response": "NLWorkoutResponse"
+  },
+  "POST /api/v1/nl-workout/batch": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/notepad/add": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/notepad/pin/{user_id}/{note_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/notifications/recovery-checkin": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/notifications/setup-defaults": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/notifications/sleep-reminder": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/notifications/workout-reminder": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/nutrition/meals": {
+   "required_body_fields": [],
+   "response": "MealResponse"
+  },
+  "POST /api/v1/passport/certificate/generate": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/passport/create": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/passport/lab/add": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/passport/vaccination/add": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/peer-support/check-in": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/peer-support/circle": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/peer-support/circle/{circle_id}/join": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/peer-support/crisis": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/peer-support/profile": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/periodization": {
+   "required_body_fields": [],
+   "response": "MesocyclePlan"
+  },
+  "POST /api/v1/posture/analyze": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/posture/monitor/check": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/posture/monitor/start": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/precision-nutrition/food/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/precision-nutrition/profile/create": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/pregnancy/contractions": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/pregnancy/kick-counter": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/pregnancy/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/pregnancy/setup": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/privacy/guardian/resend": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/privacy/guardian/{token}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/privacy/revoke": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/progress-photos": {
+   "required_body_fields": [],
+   "response": "PhotoResponse"
+  },
+  "POST /api/v1/rate-limit/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/rate-limit/tier": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/realtime/device/register": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/realtime/session/start": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/realtime/session/{session_id}/stop": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/realtime/vital": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/recipes/adjust-portions": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/recipes/grocery-list": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/recipes/meal-plan": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/recovery-logs": {
+   "required_body_fields": [],
+   "response": "RecoveryCalculationResponse"
+  },
+  "POST /api/v1/rehab/exercise/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/rehab/program/start": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/rehab/progress": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/remote-monitoring/process-reading": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/remote-monitoring/register-device": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/respiratory/breath-hold": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/respiratory/session/complete/{session_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/respiratory/session/start": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/rppg/estimate-hr-chrom": {
+   "required_body_fields": [],
+   "response": "RPPGResult"
+  },
+  "POST /api/v1/rppg/estimate-hr-green": {
+   "required_body_fields": [],
+   "response": "RPPGResult"
+  },
+  "POST /api/v1/screening/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/screening/profile": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/security/access/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/security/audit/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/senior-health/fall-check": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/simulator": {
+   "required_body_fields": [],
+   "response": "list[SimulatedDay]"
+  },
+  "POST /api/v1/skin/mole": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/skin/mole/{mole_id}/measure": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/skin/mole/{mole_id}/photo": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/skin/skin-type": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/skin/uv": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/sleep-audio/analyze": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/sleep/architecture": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/sleep/logs": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/sleep/oximetry": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/sleep/pap": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/sleep/smart-alarm": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/sleep/stages": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/stress/evaluations": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/stress/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/stroke-rehab/exercises": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/stroke-rehab/plan": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/stroke-rehab/progress": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/substance-use/craving/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/substance-use/journal": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/substance-use/mat/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/substance-use/profile/create": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/substance-use/support/add": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/symptoms/check": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/tasks/sync/batch": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/telemedicine/doctors": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/telemedicine/verify": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/training/ride-fueling": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/travel-health/plan": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/travel-health/vaccinations/check": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/trends/nlp/feedback": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/trends/nlp/parse-goals": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/trends/nlp/sentiment": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/users": {
+   "required_body_fields": [],
+   "response": "UserProfileResponse"
+  },
+  "POST /api/v1/users/{user_id}/baselines": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/users/{user_id}/baselines/recalibrate": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/vision/exam/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/vision/exercise/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/vision/prescription/add": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/vision/screen-time/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/vision/strain/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/vitals/check": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/vitals/ecg/analyze": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/vitals/ecg/frame": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/vitals/ecg/record": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/vitals/ecg/start": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/vitals/pulse": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/vitals/spo2": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/vitals/temperature": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/voice-biomarker/analyze": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/voice-engine/speak": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/voice-engine/transcribe": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/voice-engine/transcribe-base64": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/voice/confirm": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/voice/incremental": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/voice/normalize": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/voice/parse": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/voice/prompts": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/wearable-rt/connect": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/wearable-rt/disconnect": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/wearable-rt/hr": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/wearable-rt/steps": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/wearable/garmin/import": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/wearable/gpx/import": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/wearable/strava/import": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/wearable/sync": {
+   "required_body_fields": [],
+   "response": "SyncResponse"
+  },
+  "POST /api/v1/wellbeing/detox-plan": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/wellbeing/log": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/workout-engine/generate-plan": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/workout-engine/session/complete/{session_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/workout-engine/session/log-set": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/workout-engine/session/start": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/workouts": {
+   "required_body_fields": [],
+   "response": "WorkoutGenerateResponse"
+  },
+  "POST /api/v1/workouts/adaptive/accessibility/score": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/workouts/adaptive/accessible-alternatives": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/workouts/adaptive/generate": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/workouts/adaptive/progression": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/workouts/auto-scale": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/workouts/substitutions": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/wound-care/assess": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/wound-care/register": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /seed-demo": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "PUT /api/v1/auth/me": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "PUT /api/v1/fatigue-pacing/resting-hr": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "PUT /api/v1/hydration/goal": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "PUT /api/v1/notifications/preferences": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "PUT /api/v1/privacy/consent": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "PUT /api/v1/sleep/profile": {
+   "required_body_fields": [],
+   "response": "any"
+  }
+ }
+}

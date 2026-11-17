@@ -3,7 +3,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-
 from app.services.coach_prompts import coach_prompts
 from app.services.safety_policy import SAFETY_RULES, triage
 

@@ -7,7 +7,6 @@ is in the database rather than in the first process's memory.
 
 Run from the backend directory with the project's .env loaded.
 """
-import asyncio
 import os
 import pathlib
 import sys
@@ -26,8 +25,6 @@ sys.path.insert(0, ".")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app.core.auth import user_manager  # noqa: E402
-from app.core.storage import storage  # noqa: E402
 from app.main import app  # noqa: E402
 
 

@@ -1,8 +1,8 @@
 """Respiratory Training API — Breathing exercises, COPD, asthma"""
-from typing import Optional
 
 from fastapi import APIRouter, Query
 from pydantic import BaseModel
+
 from app.services.respiratory_training import respiratory_training_service
 
 router = APIRouter()
@@ -43,9 +43,9 @@ async def log_breath_hold(hold_time: float = 30):
 
 @router.get("/lung-capacity")
 async def estimate_lung_capacity(
-    height: Optional[float] = Query(None, ge=100, le=250),
-    age: Optional[int] = Query(None, ge=13, le=100),
-    gender: Optional[str] = None,
+    height: float | None = Query(None, ge=100, le=250),
+    age: int | None = Query(None, ge=13, le=100),
+    gender: str | None = None,
 ):
     """
     Predicted vital capacity from height, age and sex.

@@ -2,9 +2,9 @@
 AdapFit Self-Evolving Agent Memory System
 Learns user preferences, tracks adaptation success, and evolves recommendations over time.
 """
-import json
-from typing import Dict, List, Any, Optional
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from typing import Any
+
 from app.core.storage import storage
 
 
@@ -16,7 +16,7 @@ class EvolutionEngine:
     PAIN_PENALTY = 0.3
     GREAT_BOOST = 0.2
 
-    async def record_workout_accepted(self, user_id: str, workout_exercises: List[dict]):
+    async def record_workout_accepted(self, user_id: str, workout_exercises: list[dict]):
         memory = await storage.get_agent_memory(user_id)
         memory["accepted_workouts"] = memory.get("accepted_workouts", 0) + 1
         prefs = memory.get("exercise_preferences", {})
@@ -27,12 +27,12 @@ class EvolutionEngine:
         memory["exercise_preferences"] = prefs
         memory["adaptation_history"].append({
             "action": "workout_accepted",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
             "exercises": [ex.get("exercise_id") for ex in workout_exercises],
         })
         await storage.update_agent_memory(user_id, memory)
 
-    async def record_workout_rejected(self, user_id: str, workout_exercises: List[dict], reason: Optional[str] = None):
+    async def record_workout_rejected(self, user_id: str, workout_exercises: list[dict], reason: str | None = None):
         memory = await storage.get_agent_memory(user_id)
         memory["rejected_workouts"] = memory.get("rejected_workouts", 0) + 1
         prefs = memory.get("exercise_preferences", {})
@@ -43,12 +43,12 @@ class EvolutionEngine:
         memory["exercise_preferences"] = prefs
         memory["adaptation_history"].append({
             "action": "workout_rejected",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
             "reason": reason,
         })
         await storage.update_agent_memory(user_id, memory)
 
-    async def record_exercise_feedback(self, user_id: str, exercise_id: str, feedback_type: str, notes: Optional[str] = None):
+    async def record_exercise_feedback(self, user_id: str, exercise_id: str, feedback_type: str, notes: str | None = None):
         memory = await storage.get_agent_memory(user_id)
         prefs = memory.get("exercise_preferences", {})
         current = prefs.get(exercise_id, 0.5)
@@ -71,17 +71,17 @@ class EvolutionEngine:
             "exercise_id": exercise_id,
             "feedback_type": feedback_type,
             "notes": notes,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         })
         await storage.update_agent_memory(user_id, memory)
 
-    async def get_personalization_vector(self, user_id: str) -> Dict[str, float]:
+    async def get_personalization_vector(self, user_id: str) -> dict[str, float]:
         memory = await storage.get_agent_memory(user_id)
         prefs = memory.get("exercise_preferences", {})
         pain_flags = set(memory.get("pain_flags", []))
         return {eid: 0.0 if eid in pain_flags else score for eid, score in prefs.items()}
 
-    async def detect_strategy_shifts(self, user_id: str) -> Dict[str, Any]:
+    async def detect_strategy_shifts(self, user_id: str) -> dict[str, Any]:
         memory = await storage.get_agent_memory(user_id)
         history = memory.get("adaptation_history", [])
         if len(history) < 5:
@@ -99,7 +99,7 @@ class EvolutionEngine:
             return {"shift_detected": True, "direction": "high_engagement", "acceptance_rate": round(rate, 2)}
         return {"shift_detected": False, "acceptance_rate": round(rate, 2)}
 
-    async def generate_personalization_report(self, user_id: str) -> Dict[str, Any]:
+    async def generate_personalization_report(self, user_id: str) -> dict[str, Any]:
         memory = await storage.get_agent_memory(user_id)
         prefs = memory.get("exercise_preferences", {})
         sorted_prefs = sorted(prefs.items(), key=lambda x: x[1], reverse=True)
@@ -114,7 +114,7 @@ class EvolutionEngine:
             "evolution_version": memory.get("evolution_version", 1),
         }
 
-    def get_status(self) -> Dict[str, Any]:
+    def get_status(self) -> dict[str, Any]:
         return {"engine_version": "2.0", "learning_rate_accept": self.ACCEPT_BOOST, "pain_penalty": self.PAIN_PENALTY}
 
 

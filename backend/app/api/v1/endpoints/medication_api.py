@@ -1,7 +1,8 @@
 """Medication Reminder API"""
+
 from fastapi import APIRouter, Query
 from pydantic import BaseModel
-from typing import Optional
+
 from app.services.medication_reminder import medication_reminder_service
 
 router = APIRouter()

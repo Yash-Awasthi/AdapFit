@@ -11,8 +11,7 @@ Features:
 - Historical adherence reports
 """
 import time
-from typing import Optional
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 
 
@@ -41,7 +40,7 @@ class Medication:
     times: list[str]  # ["08:00", "20:00"]
     category: str  # "supplement", "prescription", "otc"
     notes: str = ""
-    refill_date: Optional[str] = None
+    refill_date: str | None = None
     refill_quantity: int = 0
     active: bool = True
 
@@ -50,7 +49,7 @@ class Medication:
 class DoseLog:
     medication_id: str
     scheduled_time: str
-    actual_time: Optional[str]
+    actual_time: str | None
     status: DoseStatus
     date: str
     notes: str = ""

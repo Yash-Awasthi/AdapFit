@@ -1,14 +1,15 @@
 """Tests for Early Warning Score System (NEWS2)."""
 import pytest
+
 from app.services.early_warning_score import (
     AlertLevel,
-    VitalSigns,
     NEWSScore,
-    _respiratory_rate_score,
-    _oxygen_sat_score,
-    _systolic_bp_score,
-    _pulse_rate_score,
+    VitalSigns,
     _consciousness_score,
+    _oxygen_sat_score,
+    _pulse_rate_score,
+    _respiratory_rate_score,
+    _systolic_bp_score,
     _temperature_score,
     calculate_news2,
     news2_recommendation,

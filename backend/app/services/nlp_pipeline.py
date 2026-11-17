@@ -4,10 +4,9 @@ Sentiment analysis, goal parsing, exercise feedback extraction, weekly report ge
 Uses HuggingFace Transformers + Google Gemini for advanced NLP tasks.
 """
 import json
-import re
+from typing import Any
+
 import httpx
-from typing import Dict, List, Any, Optional
-from core_engine import compute_subjective_score
 
 # Lazy-loaded HuggingFace pipeline — loaded on first use
 _SENTIMENT_PIPE = None
@@ -28,10 +27,9 @@ def _ensure_hf_pipeline():
         _HAS_HF = False
 
 from app.core.config import settings
-from app.core.gemini import gemini_endpoint
-from app.core.gemini import extract_text
-from app.services.safety_policy import screen_reply
+from app.core.gemini import extract_text, gemini_endpoint
 from app.core.llm_quota import ai_call_allowed
+from app.services.safety_policy import screen_reply
 
 
 class NLPPipeline:
@@ -62,7 +60,7 @@ class NLPPipeline:
         "forearms": ["forearms", "forearm", "grip"],
     }
     
-    def analyze_sentiment(self, text: str) -> Dict[str, Any]:
+    def analyze_sentiment(self, text: str) -> dict[str, Any]:
         """Analyze sentiment of workout feedback text."""
         text_lower = text.lower().strip()
         
@@ -99,7 +97,7 @@ class NLPPipeline:
         else:
             return {"sentiment": "neutral", "confidence": 0.5, "method": "keyword"}
     
-    def extract_exercise_feedback(self, text: str) -> Dict[str, Any]:
+    def extract_exercise_feedback(self, text: str) -> dict[str, Any]:
         """Extract per-exercise feedback tags from free text."""
         text_lower = text.lower()
         
@@ -120,7 +118,7 @@ class NLPPipeline:
             "raw_text": text,
         }
     
-    def extract_mentioned_muscles(self, text: str) -> List[str]:
+    def extract_mentioned_muscles(self, text: str) -> list[str]:
         """Extract mentioned muscle groups from free text."""
         text_lower = text.lower()
         found = []
@@ -132,7 +130,7 @@ class NLPPipeline:
                     break
         return found
     
-    async def parse_goals_from_text(self, text: str) -> Dict[str, Any]:
+    async def parse_goals_from_text(self, text: str) -> dict[str, Any]:
         """Use LLM to parse fitness goals from free-text input."""
         if not settings.GEMINI_API_KEY or not ai_call_allowed():
             return self._rule_based_goal_parse(text)
@@ -164,7 +162,7 @@ User input: "{text}"
         
         return self._rule_based_goal_parse(text)
     
-    def _rule_based_goal_parse(self, text: str) -> Dict[str, Any]:
+    def _rule_based_goal_parse(self, text: str) -> dict[str, Any]:
         text_lower = text.lower()
         
         if any(w in text_lower for w in ["lose weight", "fat loss", "shred", "lean", "cut"]):

@@ -2,7 +2,7 @@
  * Workout Screen — Premium AI-Powered Workout Generator
  * Glassmorphism cards, animated elements, modern workout UI
  */
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, TextInput,
   ScrollView, Animated, ActivityIndicator, KeyboardAvoidingView, Platform, Alert,
@@ -68,7 +68,7 @@ export default function WorkoutScreen() {
   const insets = useSafeAreaInsets();
   const userId = useUserStore((s) => s.userId);
   const [workouts, setWorkouts] = useState<Workout[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [_loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [selectedMuscle, setSelectedMuscle] = useState('All');
   const [prompt, setPrompt] = useState('');

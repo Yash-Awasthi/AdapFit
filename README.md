@@ -5,12 +5,15 @@
 [![CI](https://github.com/Yash-Awasthi/AdapFit/actions/workflows/ci.yml/badge.svg)](https://github.com/Yash-Awasthi/AdapFit/actions/workflows/ci.yml)
 [![release](https://img.shields.io/github/v/release/Yash-Awasthi/AdapFit)](https://github.com/Yash-Awasthi/AdapFit/releases/latest)
 [![License](https://img.shields.io/badge/License-Proprietary-red.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)](https://python.org)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-teal.svg)](https://fastapi.tiangolo.com)
-[![React Native](https://img.shields.io/badge/React%20Native-0.88+-purple.svg)](https://reactnative.dev)
-[![Expo](https://img.shields.io/badge/Expo-SDK%2055-black.svg)](https://expo.dev)
-[![Tests](https://img.shields.io/badge/Tests-228+-brightgreen.svg)](#testing)
-[![Endpoints](https://img.shields.io/badge/API-290+-endpoints-orange.svg)](#api-overview)
+<!-- facts:start -->
+[![Python](https://img.shields.io/badge/Python-3.14%2B-blue.svg)](https://python.org)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-teal.svg)](https://fastapi.tiangolo.com)
+[![React%20Native](https://img.shields.io/badge/React%20Native-0.88.0-rc.4-purple.svg)](https://reactnative.dev)
+[![Expo](https://img.shields.io/badge/Expo-SDK%2058.0.7-black.svg)](https://expo.dev)
+[![Tests](https://img.shields.io/badge/Tests-846%20functions-brightgreen.svg)](#-testing)
+[![API](https://img.shields.io/badge/API-796%20operations-orange.svg)](#-api-overview)
+[![Mobile](https://img.shields.io/badge/Mobile-65%20screen%20files-blueviolet.svg)](mobile/)
+<!-- facts:end -->
 
 **AdapFit** is a full-stack health platform that aggregates data from wearables, manual entry, and health platforms into a unified intelligence layer — providing cross-domain recovery scoring, contextual health recommendations, medication safety, emergency SOS, AI-powered coaching, and a self-evolving personalization engine.
 
@@ -57,12 +60,12 @@ Not a dashboard of raw numbers. Every screen answers: *What should I do today, a
 ┌─────────────────────────────────────────────────────────┐
 │                    MOBILE APP                            │
 │  React Native · Expo SDK 58 · TypeScript · Zustand      │
-│  60+ screens · Offline-first SQLite · BLE sensors        │
+│  65 screens · Offline-first SQLite · BLE sensors         │
 ├─────────────────────────────────────────────────────────┤
 │                   REST API (HTTPS) + WebSocket           │
 ├─────────────────────────────────────────────────────────┤
 │                   FASTAPI BACKEND                        │
-│  290+ endpoints · 300+ services · 228+ tests            │
+│  796 routes · 132 services · 846 test functions         │
 ├─────────────────────────────────────────────────────────┤
 │              DATA & INTELLIGENCE LAYER                   │
 │  Recovery engine (personal baseline) · Daily decision   │
@@ -609,21 +612,12 @@ Full interactive docs: `http://localhost:8000/docs`
 
 ```bash
 cd backend
-python -m pytest tests/ -v
-# 228/228 tests pass
+uv run python -m pytest tests -q -p no:warnings
 ```
 
-### Test Coverage
-
-| Category | Tests |
-|----------|-------|
-| Recovery Engine | 15+ tests |
-| Workout Generation | 20+ tests |
-| ML/NLP/Agents | 25+ tests |
-| Authentication | 10+ tests |
-| Health Services | 50+ tests |
-| Integration | 30+ tests |
-| Edge Cases | 78+ tests |
+The count in the badge at the top of this file is generated from the tree by
+`backend/scripts/repo_facts.py`; the badges go stale only if CI is broken.
+Run the suite for the current number rather than trusting a number typed here.
 
 ---
 
@@ -649,10 +643,10 @@ ZFIT/
 │   │   │   ├── ml_engine.py           # Trends, forecasts, anomalies
 │   │   │   ├── nlp_pipeline.py        # Sentiment, goal parsing
 │   │   │   ├── rag_knowledge.py       # Fitness science knowledge base
-│   │   │   └── ...                    # 290+ service modules
+│   │   │   └── ...                    # 132 service modules
 │   │   └── middleware/                # Security, validation, compression
 │   ├── core_engine/                   # HRV, sleep, ACWR and recovery arithmetic
-│   ├── tests/                         # 228+ tests
+│   ├── tests/                         # 99 test files
 │   └── docs/                          # API docs, schema
 ├── mobile/
 │   ├── app/                           # File-based routing (expo-router)
@@ -704,7 +698,7 @@ ZFIT/
 
 ## 🗺️ Roadmap
 
-Current status and what comes next: [PLAN.md](PLAN.md). Android test build (arm64): see [Releases](https://github.com/Yash-Awasthi/AdapFit/releases/latest).
+Current status and what comes next: [plan.md](plan.md). Android test build (arm64): see [Releases](https://github.com/Yash-Awasthi/AdapFit/releases/latest).
 
 - [ ] Wearable BLE sync (Health Connect integration)
 - [ ] Real-time WebSocket updates for live coaching

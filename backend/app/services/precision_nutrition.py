@@ -2,9 +2,8 @@
 Precision Nutrition — Microbiome-based diet, metabolome analysis, personalized supplements
 AI-driven personalized dietary recommendations based on microbiome, metabolome, genetics, and lifestyle.
 """
-from datetime import datetime, timedelta
-from typing import Dict, List, Optional
 import uuid
+from datetime import datetime
 
 
 class PrecisionNutritionService:
@@ -40,12 +39,12 @@ class PrecisionNutritionService:
     }
 
     def __init__(self):
-        self.profiles: Dict[str, dict] = {}
-        self.diet_plans: Dict[str, List[dict]] = {}
-        self.food_logs: Dict[str, List[dict]] = {}
-        self.supplement_logs: Dict[str, List[dict]] = {}
+        self.profiles: dict[str, dict] = {}
+        self.diet_plans: dict[str, list[dict]] = {}
+        self.food_logs: dict[str, list[dict]] = {}
+        self.supplement_logs: dict[str, list[dict]] = {}
 
-    def create_nutrition_profile(self, user_id: str, microbiome_type: str, metabolic_type: str, allergies: List[str] = None, preferences: dict = None) -> dict:
+    def create_nutrition_profile(self, user_id: str, microbiome_type: str, metabolic_type: str, allergies: list[str] = None, preferences: dict = None) -> dict:
         mb = self.MICROBIOME_PROFILES.get(microbiome_type, self.MICROBIOME_PROFILES["balanced"])
         mt = self.METABOLIC_TYPES.get(metabolic_type, self.METABOLIC_TYPES["moderate_oxidizer"])
         
@@ -103,7 +102,7 @@ class PrecisionNutritionService:
         self.diet_plans[user_id] = [meal_plan]
         return meal_plan
 
-    def get_food_recommendations(self, user_id: str, category: str = None) -> List[dict]:
+    def get_food_recommendations(self, user_id: str, category: str = None) -> list[dict]:
         profile = self.profiles.get(user_id, {})
         mb_type = profile.get("microbiome", {}).get("name", "Balanced Microbiome")
         
@@ -112,9 +111,7 @@ class PrecisionNutritionService:
             if category and cat_key != category:
                 continue
             score = cat_data["score"]
-            if "fermented" in cat_key and "Bacteroides" in mb_type:
-                score += 1
-            elif "prebiotic" in cat_key and "Firmicutes" in mb_type:
+            if "fermented" in cat_key and "Bacteroides" in mb_type or "prebiotic" in cat_key and "Firmicutes" in mb_type:
                 score += 1
             
             recommendations.append({
@@ -126,7 +123,7 @@ class PrecisionNutritionService:
         
         return sorted(recommendations, key=lambda x: x["personalized_score"], reverse=True)
 
-    def get_supplement_protocol(self, user_id: str, goal: str) -> List[dict]:
+    def get_supplement_protocol(self, user_id: str, goal: str) -> list[dict]:
         protocol = self.SUPPLEMENT_PROTOCOLS.get(goal, self.SUPPLEMENT_PROTOCOLS["gut_health"])
         supplements = []
         for supp in protocol:
@@ -138,7 +135,7 @@ class PrecisionNutritionService:
             })
         return supplements
 
-    def log_food(self, user_id: str, meal: str, items: List[str], calories: int, notes: str = "") -> dict:
+    def log_food(self, user_id: str, meal: str, items: list[str], calories: int, notes: str = "") -> dict:
         entry = {
             "id": str(uuid.uuid4()),
             "meal": meal,

@@ -7,7 +7,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, Form, HTTPException
 from fastapi.responses import HTMLResponse, PlainTextResponse
 from pydantic import BaseModel
-from typing import Optional
+
 from app.core import audit, privacy
 from app.core.dependencies import require_user
 from app.services.family_network import family_network_service
@@ -42,9 +42,9 @@ async def put_consent(body: ConsentUpdate, user: dict = Depends(require_user)):
         await audit.record("consent_changed", user_id=user["id"], choices=body.choices)
         return result
     except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except PermissionError as exc:
-        raise HTTPException(status_code=403, detail=str(exc))
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
 
 
 @router.get("/consent/history")
@@ -141,7 +141,7 @@ async def get_document(doc_id: str):
 class RevokeAccessRequest(BaseModel):
     entity_type: str
     entity_id: str
-    data_types: Optional[list[str]] = None
+    data_types: list[str] | None = None
 
 
 @router.get("/overview")

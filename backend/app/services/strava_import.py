@@ -5,10 +5,9 @@ Parses Strava API export format, maps activities to ZFIT internal format,
 calculates training load (TSS), and aggregates training volume.
 Pure functions only — no DB.
 """
-from dataclasses import dataclass
-from typing import Optional
 import math
 import statistics
+from dataclasses import dataclass
 from datetime import datetime
 
 
@@ -24,16 +23,16 @@ class StravaActivity:
     moving_time_seconds: int = 0
     elapsed_time_seconds: int = 0
     total_elevation_gain: float = 0
-    avg_speed: Optional[float] = None  # m/s
-    max_speed: Optional[float] = None
-    avg_heart_rate: Optional[int] = None
-    max_heart_rate: Optional[int] = None
-    avg_cadence: Optional[int] = None
-    avg_power: Optional[int] = None
-    max_power: Optional[int] = None
-    calories: Optional[int] = None
-    average_watts: Optional[int] = None
-    kilojoules: Optional[float] = None
+    avg_speed: float | None = None  # m/s
+    max_speed: float | None = None
+    avg_heart_rate: int | None = None
+    max_heart_rate: int | None = None
+    avg_cadence: int | None = None
+    avg_power: int | None = None
+    max_power: int | None = None
+    calories: int | None = None
+    average_watts: int | None = None
+    kilojoules: float | None = None
     trainer: bool = False
     commute: bool = False
     flagged: bool = False
@@ -87,10 +86,10 @@ STRAVA_TYPE_MAP = {
 
 def calculate_tss(
     duration_minutes: float,
-    avg_hr: Optional[int] = None,
-    max_hr: Optional[int] = None,
-    avg_power: Optional[int] = None,
-    ftp: Optional[int] = None,
+    avg_hr: int | None = None,
+    max_hr: int | None = None,
+    avg_power: int | None = None,
+    ftp: int | None = None,
 ) -> float:
     """
     Calculate Training Stress Score (TSS).
@@ -125,7 +124,7 @@ def calculate_tss(
 
 # ── Parsing ────────────────────────────────────────────────────────────────
 
-def parse_activity(raw: dict) -> Optional[StravaActivity]:
+def parse_activity(raw: dict) -> StravaActivity | None:
     """Parse a single Strava activity dict."""
     try:
         strava_type = raw.get("type", raw.get("sport_type", "Workout"))
@@ -163,7 +162,7 @@ def parse_activity(raw: dict) -> Optional[StravaActivity]:
         return None
 
 
-def parse_route(raw: dict) -> Optional[StravaRoute]:
+def parse_route(raw: dict) -> StravaRoute | None:
     """Parse GPS route data from Strava polyline or coordinate arrays."""
     try:
         activity_id = str(raw.get("activity_id", raw.get("id", "")))
@@ -329,7 +328,7 @@ def decode_polyline(encoded: str) -> list[tuple[float, float]]:
     return coords
 
 
-def _opt_int(v) -> Optional[int]:
+def _opt_int(v) -> int | None:
     if v is None:
         return None
     try:
@@ -338,7 +337,7 @@ def _opt_int(v) -> Optional[int]:
         return None
 
 
-def _opt_float(v) -> Optional[float]:
+def _opt_float(v) -> float | None:
     if v is None:
         return None
     try:

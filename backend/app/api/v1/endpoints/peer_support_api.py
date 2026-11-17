@@ -1,22 +1,24 @@
 """Peer Support API endpoints."""
+from typing import Any
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Dict, Any
+
 from app.services.peer_support import peer_support_service
 
 router = APIRouter(prefix="/peer-support", tags=["Peer Support & Accountability"])
 
 class ProfileRequest(BaseModel):
     user_id: str
-    data: Dict[str, Any]
+    data: dict[str, Any]
 
 class CheckInRequest(BaseModel):
     user_id: str
-    data: Dict[str, Any]
+    data: dict[str, Any]
 
 class CircleRequest(BaseModel):
     user_id: str
-    data: Dict[str, Any]
+    data: dict[str, Any]
 
 @router.post("/profile")
 async def create_profile(req: ProfileRequest):

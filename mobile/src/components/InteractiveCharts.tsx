@@ -2,10 +2,11 @@
  * Interactive Chart Components — Animated, Touchable, Beautiful
  * Line charts, bar charts, ring charts, sparklines with gesture support
  */
-import React, { useState, useRef, useEffect } from 'react';
+import type React from 'react';
+import { useState, useRef, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, Animated,
-  Dimensions, PanResponder, Platform,
+  Dimensions, 
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, radius } from '../theme';
@@ -31,10 +32,10 @@ export const InteractiveLineChart: React.FC<LineChartProps> = ({
   data,
   labels,
   color = colors.primary,
-  gradient,
+  gradient: _gradient,
   height = 200,
   showDots = true,
-  showArea = true,
+  showArea: _showArea = true,
   showGrid = true,
   showLabels = true,
   animated = true,
@@ -63,7 +64,7 @@ export const InteractiveLineChart: React.FC<LineChartProps> = ({
     y: chartHeight - ((val - min) / range) * chartHeight,
   }));
 
-  const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+  const _pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
 
   return (
     <View style={styles.chartContainer}>
@@ -270,7 +271,7 @@ export const InteractiveRingChart: React.FC<RingChartProps> = ({
   }, [animValue]);
 
   const total = segments.reduce((sum, s) => sum + s.value, 0);
-  const radius = (size - strokeWidth) / 2;
+  const _radius = (size - strokeWidth) / 2;
 
   return (
     <View style={styles.ringChartContainer}>

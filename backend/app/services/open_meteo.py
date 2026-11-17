@@ -14,7 +14,7 @@ the API returns nulls rather than zeros. That distinction is preserved —
 "no data here" is not "no pollen today".
 """
 import time
-from typing import Any, Dict, Optional
+from typing import Any
 
 import httpx
 
@@ -46,14 +46,14 @@ POLLEN_TYPES = {
 # Locations resolve to the same coordinates for a long time; the requests are
 # free but not instant, and a screen refresh should not re-geocode.
 _GEOCODE_TTL_SECONDS = 24 * 3600
-_geocode_cache: Dict[str, Dict[str, Any]] = {}
+_geocode_cache: dict[str, dict[str, Any]] = {}
 
 
-def _unavailable(reason: str, detail: str) -> Dict[str, Any]:
+def _unavailable(reason: str, detail: str) -> dict[str, Any]:
     return {"status": "unavailable", "reason": reason, "message": detail}
 
 
-async def _get(url: str, params: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+async def _get(url: str, params: dict[str, Any]) -> dict[str, Any] | None:
     """The JSON body, or None when the request could not be completed."""
     try:
         async with httpx.AsyncClient(timeout=TIMEOUT_SECONDS) as client:
@@ -64,7 +64,7 @@ async def _get(url: str, params: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         return None
 
 
-async def geocode(location: str) -> Dict[str, Any]:
+async def geocode(location: str) -> dict[str, Any]:
     """Coordinates for a place name."""
     key = location.strip().lower()
     cached = _geocode_cache.get(key)
@@ -91,7 +91,7 @@ async def geocode(location: str) -> Dict[str, Any]:
     return value
 
 
-async def _coordinates(location: str, latitude: Optional[float], longitude: Optional[float]):
+async def _coordinates(location: str, latitude: float | None, longitude: float | None):
     """Resolve to coordinates, preferring ones the caller already has."""
     if latitude is not None and longitude is not None:
         return {"status": "ok", "latitude": latitude, "longitude": longitude, "name": location}
@@ -99,8 +99,8 @@ async def _coordinates(location: str, latitude: Optional[float], longitude: Opti
 
 
 async def air_quality(
-    location: str, latitude: Optional[float] = None, longitude: Optional[float] = None
-) -> Dict[str, Any]:
+    location: str, latitude: float | None = None, longitude: float | None = None
+) -> dict[str, Any]:
     """Current US AQI and pollutant concentrations for a location."""
     place = await _coordinates(location, latitude, longitude)
     if place.get("status") != "ok":
@@ -136,8 +136,8 @@ async def air_quality(
 
 
 async def uv_index(
-    location: str, latitude: Optional[float] = None, longitude: Optional[float] = None
-) -> Dict[str, Any]:
+    location: str, latitude: float | None = None, longitude: float | None = None
+) -> dict[str, Any]:
     """Current UV index for a location."""
     place = await _coordinates(location, latitude, longitude)
     if place.get("status") != "ok":
@@ -167,8 +167,8 @@ async def uv_index(
 
 
 async def pollen(
-    location: str, latitude: Optional[float] = None, longitude: Optional[float] = None
-) -> Dict[str, Any]:
+    location: str, latitude: float | None = None, longitude: float | None = None
+) -> dict[str, Any]:
     """
     Current pollen concentrations in grains per cubic metre.
 

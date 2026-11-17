@@ -6,7 +6,6 @@ in particular is decided by the SECC 2011 deprivation lists (and, since
 October 2024, age 70+), not by income, so no income test is applied to it.
 """
 from dataclasses import asdict, dataclass, field
-from typing import Optional
 
 VERIFY = "Confirm on the official portal or helpline before relying on this."
 
@@ -89,7 +88,7 @@ class GovernmentSchemesService:
     def get_all_schemes(self, country: str = "IN") -> list[dict]:
         return [asdict(s) for s in SCHEMES] if country == "IN" else []
 
-    def get_scheme(self, scheme_id: str) -> Optional[dict]:
+    def get_scheme(self, scheme_id: str) -> dict | None:
         return next((asdict(s) for s in SCHEMES if s.id == scheme_id), None)
 
     def search_schemes(self, query: str, country: str = "IN") -> list[dict]:
@@ -102,9 +101,9 @@ class GovernmentSchemesService:
             cats[s.category] = cats.get(s.category, 0) + 1
         return [{"id": k, "name": k.replace("_", " ").title(), "count": v} for k, v in cats.items()]
 
-    def check_eligibility(self, country: str = "IN", age: Optional[int] = None, is_pregnant: Optional[bool] = None,
-                          monthly_wage: Optional[float] = None, formal_employee: Optional[bool] = None,
-                          central_govt: Optional[bool] = None, in_secc_list: Optional[bool] = None, **_) -> list[dict]:
+    def check_eligibility(self, country: str = "IN", age: int | None = None, is_pregnant: bool | None = None,
+                          monthly_wage: float | None = None, formal_employee: bool | None = None,
+                          central_govt: bool | None = None, in_secc_list: bool | None = None, **_) -> list[dict]:
         """Schemes the answers point to, each with the reason. Never a guarantee."""
         if country != "IN":
             return []

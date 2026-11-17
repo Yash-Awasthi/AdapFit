@@ -11,9 +11,8 @@ Built on explicit mutual authorization:
 
 Relationship types: parent, child, spouse/partner, sibling, caregiver, dependent, custom trusted contact
 """
-import time
 import secrets
-from typing import Optional
+import time
 from dataclasses import dataclass, field
 from enum import Enum
 
@@ -139,7 +138,7 @@ class FamilyInvite:
     status: InviteStatus
     created_at: float
     expires_at: float
-    accepted_at: Optional[float] = None
+    accepted_at: float | None = None
     token: str = ""
 
 
@@ -153,8 +152,8 @@ class FamilyConnection:
     permissions_by_a: dict = field(default_factory=dict)  # What A can see of B
     permissions_by_b: dict = field(default_factory=dict)  # What B can see of A
     created_at: float = 0
-    paused_at: Optional[float] = None
-    revoked_at: Optional[float] = None
+    paused_at: float | None = None
+    revoked_at: float | None = None
 
 
 @dataclass
@@ -463,7 +462,7 @@ class FamilyNetworkService:
             for e in entries[-limit:]
         ]
 
-    def _find_connection(self, user_a: str, user_b: str) -> Optional[FamilyConnection]:
+    def _find_connection(self, user_a: str, user_b: str) -> FamilyConnection | None:
         for conn in self._connections.values():
             if ((conn.user_a == user_a and conn.user_b == user_b) or
                 (conn.user_a == user_b and conn.user_b == user_a)):

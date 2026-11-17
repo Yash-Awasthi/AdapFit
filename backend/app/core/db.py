@@ -6,7 +6,7 @@ in-memory store in app.core.database stays the working fallback.
 """
 import logging
 
-import asyncpg
+import asyncpg  # type: ignore[import-untyped]
 from pgvector.asyncpg import register_vector
 
 from app.core.config import settings
@@ -65,6 +65,7 @@ async def health_check() -> bool:
         return False
     try:
         pool = await get_pool()
+        assert pool is not None
         async with pool.acquire() as conn:
             await conn.execute("SELECT 1")
         return True

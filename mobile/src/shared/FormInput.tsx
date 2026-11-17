@@ -4,8 +4,9 @@
  */
 
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import React, { useState } from "react";
-import { StyleSheet, Text, TextInput, View, ViewStyle, TouchableOpacity } from "react-native";
+import type React from "react";
+import { useState } from "react";
+import { StyleSheet, Text, TextInput, View, type ViewStyle, TouchableOpacity } from "react-native";
 import { COLORS } from "./styles";
 
 type IconName = React.ComponentProps<typeof MaterialCommunityIcons>["name"];

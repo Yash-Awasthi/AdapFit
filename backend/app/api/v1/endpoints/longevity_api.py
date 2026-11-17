@@ -1,7 +1,9 @@
 """Longevity Tracker API endpoints."""
+from typing import Any
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Dict, Any, Optional
+
 from app.services.longevity_tracker import longevity_tracker_service
 
 router = APIRouter(prefix="/longevity", tags=["Longevity"])
@@ -9,12 +11,12 @@ router = APIRouter(prefix="/longevity", tags=["Longevity"])
 
 class LongevityAssessmentRequest(BaseModel):
     user_id: str
-    lifestyle_data: Dict[str, Any]
+    lifestyle_data: dict[str, Any]
 
 
 class InterventionRequest(BaseModel):
     user_id: str
-    intervention: Dict[str, Any]
+    intervention: dict[str, Any]
 
 
 @router.post("/assess")

@@ -1,11 +1,11 @@
 /**
  * Login Screen — Premium auth UI with gradient header
  */
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, typography, spacing, radius, presets } from '../src/theme';
+import { colors, spacing, radius, presets } from '../src/theme';
 
 import { API_V1 as API } from '../src/services/config';
 import { setTokens } from '../src/services/authToken';

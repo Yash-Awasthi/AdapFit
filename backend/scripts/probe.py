@@ -1,7 +1,7 @@
 """Probe all mobile-facing API endpoints. Reports status + first 200 chars."""
 import json
-import urllib.request
 import urllib.error
+import urllib.request
 
 BASE = "http://127.0.0.1:8000"
 USER_ID = "probe-user-1"
@@ -20,6 +20,7 @@ def call(method, path, body=None):
         return "ERR", str(e)[:300]
 
 import sys
+
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 PROBES = [

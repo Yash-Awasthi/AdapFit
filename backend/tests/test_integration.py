@@ -1,5 +1,6 @@
 """End-to-end integration tests: full user journey through the API."""
 from fastapi.testclient import TestClient
+
 from app.main import app
 
 c = TestClient(app)

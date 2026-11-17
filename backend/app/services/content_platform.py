@@ -16,7 +16,6 @@ Features:
 Inspired by: YouTube health channels, Peloton content, Nike Training Club
 """
 import time
-from typing import Optional
 from dataclasses import dataclass, field
 from enum import Enum
 
@@ -66,7 +65,7 @@ class ContentItem:
     content_type: ContentType
     category: ContentCategory
     difficulty: ContentDifficulty
-    duration_seconds: Optional[int]
+    duration_seconds: int | None
     thumbnail_url: str
     media_url: str  # video or GIF URL
     tags: list[str]
@@ -87,8 +86,8 @@ class ContentFeed:
     total_count: int
     page: int
     page_size: int
-    category: Optional[str]
-    content_type: Optional[str]
+    category: str | None
+    content_type: str | None
 
 
 @dataclass
@@ -99,7 +98,7 @@ class UserEngagement:
     liked: bool = False
     completed: bool = False
     watch_time_seconds: int = 0
-    rating: Optional[float] = None
+    rating: float | None = None
 
 
 class ContentPlatformService:
@@ -120,9 +119,9 @@ class ContentPlatformService:
         self._user_engagement: dict[str, list[UserEngagement]] = {}
         self._bookmarks: dict[str, list[str]] = {}
 
-    def get_content_feed(self, user_id: str = "default", category: Optional[str] = None,
-                        content_type: Optional[str] = None, page: int = 1,
-                        page_size: int = 20, difficulty: Optional[str] = None) -> ContentFeed:
+    def get_content_feed(self, user_id: str = "default", category: str | None = None,
+                        content_type: str | None = None, page: int = 1,
+                        page_size: int = 20, difficulty: str | None = None) -> ContentFeed:
         """Get personalized content feed."""
         items = self._content_library.copy()
         
@@ -154,7 +153,7 @@ class ContentPlatformService:
             content_type=content_type,
         )
 
-    def get_content_by_id(self, content_id: str) -> Optional[dict]:
+    def get_content_by_id(self, content_id: str) -> dict | None:
         """Get detailed content item."""
         for item in self._content_library:
             if item.id == content_id:
@@ -279,7 +278,7 @@ class ContentPlatformService:
         
         return playlist
 
-    def get_health_knowledge(self, topic: Optional[str] = None) -> list[dict]:
+    def get_health_knowledge(self, topic: str | None = None) -> list[dict]:
         """Get health knowledge articles and tips."""
         knowledge = [
             {
@@ -454,11 +453,7 @@ class ContentPlatformService:
                     score += 5
             
             # Match difficulty
-            if fitness_level == "beginner" and item.difficulty in (ContentDifficulty.BEGINNER, ContentDifficulty.ALL_LEVELS):
-                score += 3
-            elif fitness_level == "intermediate" and item.difficulty in (ContentDifficulty.INTERMEDIATE, ContentDifficulty.ALL_LEVELS):
-                score += 3
-            elif fitness_level == "advanced":
+            if fitness_level == "beginner" and item.difficulty in (ContentDifficulty.BEGINNER, ContentDifficulty.ALL_LEVELS) or fitness_level == "intermediate" and item.difficulty in (ContentDifficulty.INTERMEDIATE, ContentDifficulty.ALL_LEVELS) or fitness_level == "advanced":
                 score += 3
             
             # Health condition relevance
@@ -543,7 +538,7 @@ class ContentPlatformService:
             ("Bulgarian Split Squat", "compound", "legs", ["quads", "glutes"], "dumbbells"),
         ]
         
-        for name, subtype, cat, muscles, equip in strength_exercises:
+        for name, subtype, _cat, muscles, equip in strength_exercises:
             content.append(ContentItem(
                 id=f"ex_{idx:04d}",
                 title=f"{name} — Proper Form Guide",

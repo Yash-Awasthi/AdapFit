@@ -9,12 +9,12 @@ Without the variable, development generates one key into the data directory.
 Production refuses to start without it (startup_checks).
 """
 import base64
+import contextlib
 import os
 import secrets
 import stat
 from functools import lru_cache
 from pathlib import Path
-from typing import List, Tuple
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
@@ -26,7 +26,7 @@ def new_key() -> str:
     return base64.b64encode(AESGCM.generate_key(bit_length=256)).decode()
 
 
-def _parse(spec: str) -> List[Tuple[str, bytes]]:
+def _parse(spec: str) -> list[tuple[str, bytes]]:
     ring = []
     for part in (p.strip() for p in spec.split(",")):
         if not part:
@@ -45,7 +45,7 @@ def _dev_key_file() -> Path:
 
 
 @lru_cache(maxsize=1)
-def keyring() -> List[Tuple[str, bytes]]:
+def keyring() -> list[tuple[str, bytes]]:
     spec = os.getenv("DATA_ENCRYPTION_KEYS", "").strip()
     if spec:
         return _parse(spec)
@@ -57,10 +57,8 @@ def keyring() -> List[Tuple[str, bytes]]:
         # Written aside and linked into place: of several processes starting together, one key wins and all read it.
         tmp = path.with_name(f"{path.name}.{os.getpid()}")
         tmp.write_text(f"dev:{new_key()}", encoding="utf-8")
-        try:
+        with contextlib.suppress(OSError):
             os.chmod(tmp, stat.S_IRUSR | stat.S_IWUSR)
-        except OSError:
-            pass
         try:
             os.link(tmp, path)
         except FileExistsError:

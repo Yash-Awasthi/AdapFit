@@ -1,12 +1,19 @@
 """Tests for CGM Analyzer Service."""
-import pytest
 from datetime import datetime, timedelta
+
 from app.services.cgm_analyzer import (
-    GlucoseReading, GlucoseRange, RiskLevel,
-    classify_glucose_range, calculate_time_in_range,
-    calculate_glucose_variability, detect_episodes, calculate_gri,
-    calculate_average_glucose, estimate_hba1c, calculate_mage,
-    analyze_daily_patterns, generate_glucose_summary,
+    GlucoseRange,
+    GlucoseReading,
+    RiskLevel,
+    analyze_daily_patterns,
+    calculate_glucose_variability,
+    calculate_gri,
+    calculate_mage,
+    calculate_time_in_range,
+    classify_glucose_range,
+    detect_episodes,
+    estimate_hba1c,
+    generate_glucose_summary,
 )
 
 

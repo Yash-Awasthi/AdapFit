@@ -17,7 +17,7 @@ import os
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import asyncpg
@@ -42,7 +42,7 @@ async def _ledger(url: str) -> list:
 
 def dump(directory: Path, url: str) -> Path:
     directory.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     target = directory / f"adapfit-{stamp}.dump"
     subprocess.run([_bin("pg_dump"), "--format=custom", "--no-owner", f"--file={target}", url], check=True)
     ledger = {"taken_at": time.time(), "events": asyncio.run(_ledger(url))}

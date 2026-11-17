@@ -1,11 +1,13 @@
 """
 WebSocket Camera Vitals — Real-time BPM streaming during measurement
 """
-from fastapi import APIRouter, WebSocket, WebSocketDisconnect
-from app.services.camera_vitals import camera_vitals_service
-from app.core.dependencies import authenticate_websocket
+import contextlib
 import json
-import time
+
+from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+
+from app.core.dependencies import authenticate_websocket
+from app.services.camera_vitals import camera_vitals_service
 
 router = APIRouter()
 
@@ -89,7 +91,5 @@ async def websocket_bpm(websocket: WebSocket):
     except WebSocketDisconnect:
         pass
     except Exception as e:
-        try:
+        with contextlib.suppress(Exception):
             await websocket.send_json({"type": "error", "message": str(e)})
-        except Exception:
-            pass

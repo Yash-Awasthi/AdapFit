@@ -8,13 +8,13 @@ Features:
 - Request logging with timing
 - IP blocking for abuse
 """
-import time
 import re
-from typing import Callable
+import time
+from collections.abc import Callable
+
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse
-
 
 # IP blocklist (in production, use Redis)
 blocked_ips: set[str] = set()
@@ -86,7 +86,7 @@ class InputSanitizationMiddleware(BaseHTTPMiddleware):
                 )
 
         # Check query parameters
-        for key, value in request.query_params.items():
+        for value in request.query_params.values():
             for pattern in SUSPICIOUS_PATTERNS:
                 if pattern.search(value):
                     return JSONResponse(

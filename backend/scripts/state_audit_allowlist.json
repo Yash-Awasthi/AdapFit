@@ -1,0 +1,349 @@
+{
+  "comment": "Recorded by `uv run python -m scripts.audit_service_state --write-allowlist`. A new stateful attribute in a service must be added here deliberately, after deciding where it lives after restart.",
+  "services": {
+    "allergy_tracker": {
+      "_pollen_readings": "durable",
+      "profiles": "durable",
+      "symptom_logs": "durable"
+    },
+    "ambient_health": {
+      "_motion_events": "durable",
+      "alerts": "durable",
+      "devices": "durable",
+      "homes": "durable"
+    },
+    "camera_vitals": {
+      "_fatigue_history": "durable",
+      "_samples": "durable",
+      "bpm_history": "cache-safe",
+      "quality_history": "cache-safe",
+      "rgb_buffer": "cache-safe",
+      "sample_buffer": "cache-safe"
+    },
+    "cardiac_rehab": {
+      "daily_logs": "durable",
+      "profiles": "durable"
+    },
+    "chronic_disease_manager": {
+      "care_plans": "durable",
+      "condition_logs": "unused",
+      "goals": "unused",
+      "medication_logs": "durable",
+      "patients": "durable",
+      "symptom_diaries": "durable",
+      "vital_logs": "durable"
+    },
+    "chronic_fatigue": {
+      "crashes": "durable",
+      "days": "durable"
+    },
+    "chronic_pain": {
+      "pain_logs": "durable",
+      "profiles": "durable"
+    },
+    "circadian_rhythm": {
+      "_energy_log": "durable",
+      "_light_log": "durable",
+      "_sleep_log": "unused",
+      "_user_profile": "unused"
+    },
+    "cognitive_training": {
+      "profiles": "durable",
+      "sessions": "durable"
+    },
+    "content_platform": {
+      "_bookmarks": "durable",
+      "_user_engagement": "durable"
+    },
+    "conversational_memory": {
+      "_active_sessions": "durable",
+      "_preferences": "durable",
+      "_summaries": "durable",
+      "_topic_keywords": "read-only constant",
+      "_user_facts": "durable"
+    },
+    "device_data": {
+      "records": "durable"
+    },
+    "diabetes_manager": {
+      "_carb_logs": "durable",
+      "_glucose_readings": "durable",
+      "_insulin_logs": "durable",
+      "_meals": "unused"
+    },
+    "digital_detox": {
+      "profiles": "durable",
+      "usage_logs": "durable"
+    },
+    "digital_wellbeing": {
+      "_daily_reports": "durable",
+      "_detox_plans": "durable",
+      "_focus_sessions": "unused",
+      "_usage_log": "durable"
+    },
+    "emergency_sos": {
+      "_active_alerts": "durable",
+      "_alert_history": "durable",
+      "_contacts": "durable",
+      "_medical_info": "durable",
+      "_safety_checks": "durable",
+      "_safety_history": "durable"
+    },
+    "environmental_health": {
+      "_air_readings": "durable",
+      "_uv_readings": "durable",
+      "locations": "unused"
+    },
+    "family_network": {
+      "_audit_log": "durable",
+      "_connections": "durable",
+      "_invites": "durable"
+    },
+    "fertility_tracker": {
+      "daily_logs": "durable",
+      "users": "durable"
+    },
+    "first_aid": {
+      "cpr_training": "read-only constant",
+      "disaster_preparedness": "read-only constant",
+      "emergency_protocols": "read-only constant",
+      "first_aid_kit_guide": "read-only constant"
+    },
+    "genomics_insights": {
+      "genotypes": "durable"
+    },
+    "habit_coach": {
+      "_com_b_assessments": "durable",
+      "_habit_log": "unused",
+      "_user_habits": "durable"
+    },
+    "health_accessibility": {
+      "accessibility_audit": "unused",
+      "user_preferences": "durable"
+    },
+    "health_api_rate_limiter": {
+      "quota_usage": "unused",
+      "request_logs": "durable",
+      "user_tiers": "durable"
+    },
+    "health_calendar": {
+      "_appointments": "durable",
+      "_cycle_entries": "durable",
+      "_medication_schedule": "durable",
+      "_symptoms_log": "durable"
+    },
+    "health_chat_moderation": {
+      "flagged_content": "durable",
+      "user_reports": "durable"
+    },
+    "health_equity": {
+      "community_profiles": "durable",
+      "interventions": "unused",
+      "outcomes": "durable",
+      "resources": "durable"
+    },
+    "health_notepad": {
+      "notes": "durable"
+    },
+    "health_passport": {
+      "certificates": "durable",
+      "lab_results": "durable",
+      "passports": "durable",
+      "travel_plans": "unused",
+      "vaccinations": "durable"
+    },
+    "health_savings": {
+      "accounts": "durable",
+      "receipts": "durable",
+      "recurring": "unused",
+      "transactions": "durable"
+    },
+    "hospital_at_home": {
+      "care_plans": "durable",
+      "discharge_plans": "durable",
+      "escalation_events": "durable",
+      "monitoring_sessions": "durable",
+      "patients": "durable"
+    },
+    "lab_results": {
+      "readings": "durable"
+    },
+    "learning_loop": {
+      "_accuracy_stats": "durable",
+      "_feedback_queue": "durable",
+      "_predictions": "durable",
+      "_recommendations": "durable"
+    },
+    "location_tracker": {
+      "_daily_summaries": "unused",
+      "_sessions": "durable"
+    },
+    "longevity_tracker": {
+      "interventions": "durable",
+      "profiles": "durable"
+    },
+    "medical_imaging": {
+      "rash_patterns": "durable"
+    },
+    "medication_reminder": {
+      "_dose_logs": "durable",
+      "_medications": "durable"
+    },
+    "meditation": {
+      "_mood_logs": "durable",
+      "_sessions": "durable"
+    },
+    "ml_engine": {
+      "_correlation_cache": "unused"
+    },
+    "peer_support": {
+      "check_ins": "durable",
+      "circles": "durable",
+      "matches": "durable",
+      "profiles": "durable"
+    },
+    "pose_estimation": {
+      "angle_history": "cache-safe"
+    },
+    "posture_analysis": {
+      "_alerts": "unused",
+      "_assessments": "durable",
+      "_posture_scores": "durable",
+      "_session_data": "durable"
+    },
+    "precision_nutrition": {
+      "diet_plans": "durable",
+      "food_logs": "durable",
+      "profiles": "durable",
+      "supplement_logs": "unused"
+    },
+    "pregnancy_tracker": {
+      "daily_logs": "durable",
+      "kick_sessions": "durable",
+      "profiles": "durable"
+    },
+    "preventive_screening": {
+      "history": "durable",
+      "profile": "durable"
+    },
+    "rag_knowledge": {
+      "_flat_entries": "cache-safe"
+    },
+    "realtime_monitor": {
+      "active_sessions": "durable",
+      "alerts": "durable",
+      "care_team_notifications": "durable",
+      "connected_devices": "durable",
+      "vital_buffers": "durable"
+    },
+    "recipe_generator": {
+      "_favorites": "unused",
+      "_meal_plans": "unused"
+    },
+    "rehabilitation": {
+      "_exercise_log": "durable",
+      "_milestones": "unused",
+      "_pain_log": "durable",
+      "_programs": "durable",
+      "_progress": "durable"
+    },
+    "remote_monitoring": {
+      "_alerts": "durable",
+      "_devices": "durable",
+      "_readings": "durable",
+      "care_team_roles": "unused",
+      "device_types": "read-only constant"
+    },
+    "respiratory_training": {
+      "_breath_holds": "durable",
+      "_breathing_rates": "durable",
+      "_lung_capacity_estimates": "durable",
+      "_sessions": "durable"
+    },
+    "senior_health": {
+      "checks": "durable"
+    },
+    "skin_health": {
+      "_moles": "durable",
+      "_photos": "durable",
+      "_uv_log": "durable"
+    },
+    "sleep_audio_analyzer": {
+      "sessions": "durable"
+    },
+    "sleep_tracker": {
+      "_nights": "durable"
+    },
+    "stress_engine": {
+      "_interventions_used": "durable",
+      "_stress_entries": "durable"
+    },
+    "stroke_rehab": {
+      "brain_exercises": "durable",
+      "cognitive_exercises": "durable",
+      "fitness_programs": "durable",
+      "motor_exercises": "durable",
+      "rehab_phases": "durable",
+      "speech_exercises": "durable"
+    },
+    "substance_use": {
+      "craving_logs": "durable",
+      "journal_entries": "durable",
+      "mat_logs": "durable",
+      "profiles": "durable",
+      "sobriety_dates": "durable",
+      "support_contacts": "durable"
+    },
+    "symptom_checker": {
+      "_history": "durable"
+    },
+    "telemedicine": {
+      "_doctors": "durable"
+    },
+    "travel_health": {
+      "trips": "durable"
+    },
+    "vector_store": {
+      "exercises": "read-only constant"
+    },
+    "vision_health": {
+      "exercise_logs": "durable",
+      "eye_exams": "durable",
+      "prescriptions": "durable",
+      "screen_time_logs": "durable",
+      "strain_logs": "durable"
+    },
+    "vital_signs": {
+      "_ecg_readings": "durable",
+      "_measurement_session": "unused",
+      "_pulse_readings": "unused",
+      "_spo2_readings": "durable",
+      "_temperature_readings": "durable"
+    },
+    "voice_biomarker": {
+      "analyses": "durable",
+      "user_baselines": "durable"
+    },
+    "wearable_realtime": {
+      "_hr_buffer": "cache-safe",
+      "_sleep_data": "unused",
+      "_step_buffer": "cache-safe"
+    },
+    "websocket_manager": {
+      "_last_seen": "cache-safe",
+      "active_connections": "cache-safe"
+    },
+    "workout_engine": {
+      "_prs": "durable",
+      "_sessions": "durable"
+    },
+    "workplace_ergonomics": {
+      "profiles": "durable",
+      "sessions": "durable"
+    },
+    "wound_care": {
+      "assessments": "durable",
+      "wounds": "durable"
+    }
+  }
+}

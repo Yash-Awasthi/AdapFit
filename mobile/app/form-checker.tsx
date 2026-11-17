@@ -4,7 +4,7 @@
  * extracts landmarks, computes the exercise's joint angle, and scores it.
  */
 
-import React, { useState, useRef } from 'react';
+import { useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -12,7 +12,6 @@ import {
   TouchableOpacity,
   StyleSheet,
   Animated,
-  Easing,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { CameraView, useCameraPermissions } from 'expo-camera';
@@ -290,7 +289,7 @@ export default function FormCheckerScreen() {
         {suggestions.length > 0 && (
           <View style={s.rulesContainer}>
             <Text style={s.rulesTitle}>Corrections:</Text>
-            {suggestions.map((s2, i) => (
+            {suggestions.map((s2, _i) => (
               <View key={s2} style={s.ruleRow}>
                 <Ionicons name="warning-outline" size={14} color={theme.danger} />
                 <Text style={s.ruleText}>{s2}</Text>

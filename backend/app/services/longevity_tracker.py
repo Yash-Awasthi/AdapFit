@@ -9,17 +9,15 @@ Based on 2025-2026 research on epigenetic clocks and wearable-based aging:
 """
 
 import time
-import math
-import random
-from typing import Dict, List, Optional, Any
+from typing import Any
 
 
 class LongevityTrackerService:
     """Track and optimize biological age and health span."""
 
     def __init__(self):
-        self.profiles: Dict[str, Dict] = {}
-        self.interventions: Dict[str, List] = {}
+        self.profiles: dict[str, dict] = {}
+        self.interventions: dict[str, list] = {}
         self._init_longevity_factors()
 
     def _init_longevity_factors(self):
@@ -84,7 +82,7 @@ class LongevityTrackerService:
     # weights no longer sum to one and the score is not comparable.
     MIN_FACTORS_ANSWERED = 4
 
-    def assess_longevity(self, user_id: str, lifestyle_data: Dict[str, Any]) -> Dict[str, Any]:
+    def assess_longevity(self, user_id: str, lifestyle_data: dict[str, Any]) -> dict[str, Any]:
         """
         Score the lifestyle factors the user reported.
 
@@ -171,7 +169,7 @@ class LongevityTrackerService:
         self.profiles[profile["profile_id"]] = profile
         return profile
 
-    def track_intervention(self, user_id: str, intervention: Dict[str, Any]) -> Dict[str, Any]:
+    def track_intervention(self, user_id: str, intervention: dict[str, Any]) -> dict[str, Any]:
         """Track a longevity intervention being followed."""
         if user_id not in self.interventions:
             self.interventions[user_id] = []
@@ -189,7 +187,7 @@ class LongevityTrackerService:
         self.interventions[user_id].append(entry)
         return entry
 
-    def get_longevity_recommendations(self, user_id: str) -> List[Dict]:
+    def get_longevity_recommendations(self, user_id: str) -> list[dict]:
         """Get personalized longevity recommendations."""
         user_profiles = [p for p in self.profiles.values() if p["user_id"] == user_id]
         if not user_profiles:
@@ -209,7 +207,7 @@ class LongevityTrackerService:
 
         return recommendations[:10]
 
-    def get_longevity_comparison(self, user_id: str) -> Dict[str, Any]:
+    def get_longevity_comparison(self, user_id: str) -> dict[str, Any]:
         """Compare user's longevity metrics against population averages."""
         user_profiles = [p for p in self.profiles.values() if p["user_id"] == user_id]
         if not user_profiles:
@@ -235,7 +233,7 @@ class LongevityTrackerService:
 
         return comparison
 
-    def _score_factor(self, name: str, value: float, factor: Dict) -> float:
+    def _score_factor(self, name: str, value: float, factor: dict) -> float:
         rng = factor["optimal_range"]
         impact = factor["impact"]
 
@@ -253,7 +251,7 @@ class LongevityTrackerService:
         else:
             return impact.get("above_optimal", 0.8)
 
-    def _factor_status(self, value: float, optimal_range: Dict) -> str:
+    def _factor_status(self, value: float, optimal_range: dict) -> str:
         if value < optimal_range["min"]:
             return "below_optimal"
         elif value <= optimal_range["max"]:
@@ -261,7 +259,7 @@ class LongevityTrackerService:
         else:
             return "above_optimal"
 
-    def _assess_blue_zones(self, data: Dict) -> Dict[str, Any]:
+    def _assess_blue_zones(self, data: dict) -> dict[str, Any]:
         habits_present = []
         habits_missing = []
 
@@ -290,7 +288,7 @@ class LongevityTrackerService:
             "missing": habits_missing,
         }
 
-    def _prioritize_interventions(self, factor_scores: Dict) -> List[Dict]:
+    def _prioritize_interventions(self, factor_scores: dict) -> list[dict]:
         interventions = []
         sorted_factors = sorted(factor_scores.items(), key=lambda x: x[1]["score"])
 
@@ -317,7 +315,7 @@ class LongevityTrackerService:
 
         return interventions
 
-    def _get_tier(self, score: float) -> Dict[str, str]:
+    def _get_tier(self, score: float) -> dict[str, str]:
         if score >= 85:
             return {"tier": "Elite", "label": "Exceptional longevity", "emoji": "🏆"}
         elif score >= 70:
@@ -329,7 +327,7 @@ class LongevityTrackerService:
         else:
             return {"tier": "Foundation", "label": "Significant opportunities", "emoji": "🌱"}
 
-    def _get_factor_recommendations(self, factor: str, data: Dict) -> List[Dict]:
+    def _get_factor_recommendations(self, factor: str, data: dict) -> list[dict]:
         recs = {
             "exercise": [
                 {"recommendation": "Start with 30-min brisk walks 5x/week", "priority": "high", "category": "exercise"},

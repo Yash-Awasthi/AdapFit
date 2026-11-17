@@ -9,7 +9,7 @@
  *
  * UV comes from Open-Meteo for the user's location rather than a fixed 4.
  */
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, TextInput, Modal, Alert,
 } from 'react-native';

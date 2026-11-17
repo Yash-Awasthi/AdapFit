@@ -1,13 +1,13 @@
 from datetime import date
-from typing import Optional
 
 from fastapi import APIRouter, HTTPException, Query, status
-from app.models.schemas import RecoveryCalculationRequest, RecoveryCalculationResponse
-from app.services.recovery_engine import RecoveryEngine
-from app.services import personal_baseline
+
 from app.core import workout_metrics
 from app.core.storage import storage
 from app.core.workout_metrics import HISTORY_ENTRIES, acwr_ratio
+from app.models.schemas import RecoveryCalculationRequest, RecoveryCalculationResponse
+from app.services import personal_baseline
+from app.services.recovery_engine import RecoveryEngine
 
 router = APIRouter()
 
@@ -100,7 +100,7 @@ def _domain(name: str, score, insight: str) -> dict:
 
 
 @router.get("/today")
-async def recovery_today(user_id: str, day: Optional[str] = Query(None, pattern=r"^\d{4}-\d{2}-\d{2}$")):
+async def recovery_today(user_id: str, day: str | None = Query(None, pattern=r"^\d{4}-\d{2}-\d{2}$")):
     """
     Today's check-in explained: each domain against the user's own baseline,
     and the training decision with its reasons. Same score as the check-in.

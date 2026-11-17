@@ -10,8 +10,6 @@ All pure functions — no DB, no async.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional
-
 
 # --- Activity Levels ---
 
@@ -44,9 +42,9 @@ class ProteinRecommendation:
     daily_grams: float
     per_kg_bodyweight: float
     activity_level: str
-    body_weight_kg: Optional[float] = None
-    timing: Optional[list[str]] = None
-    notes: Optional[str] = None
+    body_weight_kg: float | None = None
+    timing: list[str] | None = None
+    notes: str | None = None
 
 
 @dataclass

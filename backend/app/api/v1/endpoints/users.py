@@ -1,12 +1,11 @@
-import uuid
-from datetime import datetime, timezone
-from typing import Optional
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
-from app.models.schemas import UserProfileCreate, UserProfileResponse, UserProfileUpdate
+
 from app.core.dependencies import require_user
 from app.core.storage import storage
+from app.models.schemas import UserProfileCreate, UserProfileResponse, UserProfileUpdate
 from app.services import personal_baseline
 
 router = APIRouter()
@@ -17,7 +16,7 @@ async def create_user(profile: UserProfileCreate, account: dict = Depends(requir
     user_data = profile.model_dump()
     user_data["email"] = account.get("email") or user_data["email"]
     user_data["name"] = user_data.get("name") or account.get("display_name") or account.get("username")
-    user_data["onboarded_at"] = datetime.now(timezone.utc)
+    user_data["onboarded_at"] = datetime.now(UTC)
     existing = await storage.get_user(account["id"])
     if existing:
         return UserProfileResponse(**await storage.update_user(account["id"], user_data))
@@ -58,8 +57,8 @@ class BaselineUpdate(BaseModel):
     The measured ones — HRV mean and deviation, resting heart rate — come from
     their own readings and are recalibrated, not typed in.
     """
-    sleep_target_hours: Optional[float] = Field(None, ge=4, le=12)
-    chronic_load_28d: Optional[float] = Field(None, ge=0, le=5000)
+    sleep_target_hours: float | None = Field(None, ge=4, le=12)
+    chronic_load_28d: float | None = Field(None, ge=0, le=5000)
 
 
 @router.post("/{user_id}/baselines")

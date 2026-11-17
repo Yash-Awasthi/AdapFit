@@ -2,8 +2,6 @@
 Emergency First Aid Guide & Disaster Health Preparedness Service
 Step-by-step emergency guidance, CPR training, disaster preparedness
 """
-from datetime import datetime
-from typing import Dict, List, Optional, Any
 
 
 class FirstAidService:
@@ -420,13 +418,13 @@ class FirstAidService:
             ]
         }
 
-    def get_emergency_protocol(self, emergency_type: str) -> Dict:
+    def get_emergency_protocol(self, emergency_type: str) -> dict:
         """Get step-by-step protocol for specific emergency"""
         if emergency_type in self.emergency_protocols:
             return self.emergency_protocols[emergency_type]
         return {"error": f"Unknown emergency type: {emergency_type}. Available: {list(self.emergency_protocols.keys())}"}
 
-    def assess_emergency(self, symptoms: List[str]) -> Dict:
+    def assess_emergency(self, symptoms: list[str]) -> dict:
         """Triage symptoms and provide emergency guidance"""
         symptom_lower = [s.lower() for s in symptoms]
 
@@ -500,7 +498,7 @@ class FirstAidService:
             "call_emergency": len(life_threatening_signs) > 0
         }
 
-    def get_cpr_training(self, age_group: str = "adult") -> Dict:
+    def get_cpr_training(self, age_group: str = "adult") -> dict:
         """Get CPR training module"""
         if age_group == "adult":
             return self.cpr_training["adult_cpr"]
@@ -510,11 +508,11 @@ class FirstAidService:
             return self.cpr_training["infant_cpr"]
         return self.cpr_training
 
-    def get_disaster_preparedness(self) -> Dict:
+    def get_disaster_preparedness(self) -> dict:
         """Get comprehensive disaster preparedness guide"""
         return self.disaster_preparedness
 
-    def get_first_aid_kit(self) -> Dict:
+    def get_first_aid_kit(self) -> dict:
         """Get first aid kit guide"""
         return self.first_aid_kit_guide
 

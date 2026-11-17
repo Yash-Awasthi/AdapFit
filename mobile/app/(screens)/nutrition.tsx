@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import {
   View, Text, FlatList, TouchableOpacity, TextInput, StyleSheet, Alert, ActivityIndicator,
 } from 'react-native';
@@ -88,7 +88,7 @@ export default function NutritionScreen() {
   const fetchCurrentPlan = useCallback(async () => {
     try {
       const plan = await api.getCurrentMealPlan(userId);
-      if (plan && plan.targets) setGeneratedPlan(plan);
+      if (plan?.targets) setGeneratedPlan(plan);
     } catch {}
   }, [userId]);
   useEffect(() => { fetchData(); fetchCurrentPlan(); }, [fetchData, fetchCurrentPlan]);
@@ -103,7 +103,7 @@ export default function NutritionScreen() {
         training_day: true,
       }, userId);
       setGeneratedPlan(plan);
-    } catch (e) {
+    } catch (_e) {
       Alert.alert('Notice', 'Could not generate meal plan right now.');
     }
     setGenerating(false);
@@ -113,7 +113,7 @@ export default function NutritionScreen() {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     const payload = quick
       ? { name: quick.name, calories: quick.cal, protein_g: quick.pro, carbs_g: quick.carb, fat_g: quick.fat, meal_type: 'snack' }
-      : { name: name.trim(), calories: parseInt(calories) || 0, protein_g: parseFloat(protein) || 0, carbs_g: parseFloat(carbs) || 0, fat_g: parseFloat(fat) || 0, meal_type: mealType };
+      : { name: name.trim(), calories: parseInt(calories, 10) || 0, protein_g: parseFloat(protein) || 0, carbs_g: parseFloat(carbs) || 0, fat_g: parseFloat(fat) || 0, meal_type: mealType };
     if (!payload.name) return;
     try {
       const res = await authedFetch(`${API}/api/v1/nutrition/meals?user_id=${userId}`, {
@@ -189,7 +189,7 @@ export default function NutritionScreen() {
 
   if (loading) return <LoadingScreen />;
 
-  const caloriePct = summary && summary.calorie_target
+  const caloriePct = summary?.calorie_target
     ? Math.min(100, Math.round((summary.total_calories / summary.calorie_target) * 100))
     : 0;
   const visibleMeals = filterType ? meals.filter((m) => m.meal_type === filterType) : meals;
@@ -247,7 +247,7 @@ export default function NutritionScreen() {
           </Text>
           {!!generatedPlan.meals && (
             <View style={s.planMealList}>
-              {generatedPlan.meals.slice(0, 3).map((m: any, idx: number) => (
+              {generatedPlan.meals.slice(0, 3).map((m: any, _idx: number) => (
                 <Text key={m.name} style={s.planMealItem}>
                   • {m.name}: {m.foods?.map((f: any) => f.food_name).join(', ')}
                 </Text>

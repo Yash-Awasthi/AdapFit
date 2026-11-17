@@ -4,7 +4,6 @@ from collections import defaultdict
 from app.main import app
 from tests.conftest import iter_api_routes
 
-
 # Modules that extend one feature under its prefix without overlapping paths.
 COMPANIONS = {
     "auth": {"auth", "auth_api"},
@@ -47,5 +46,6 @@ def test_registering_twice_gives_the_same_routes():
     first, second = FastAPI(), FastAPI()
     assert register_endpoints(first)["errors"] == 0
     register_endpoints(second)
-    paths = lambda a: sorted(p for p, _m, _e in iter_api_routes(a))
+    def paths(app):
+        return sorted(p for p, _m, _e in iter_api_routes(app))
     assert paths(first) == paths(second)

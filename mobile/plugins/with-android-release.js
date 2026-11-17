@@ -109,6 +109,8 @@ const withShortCmakePaths = (config) =>
         'if (System.getProperty("os.name").toLowerCase().contains("windows")) {',
         '  subprojects { p ->',
         '    p.plugins.withId("com.android.library") {',
+        // Gradle placeholder ${p.name...}, not JS interpolation.
+        // biome-ignore lint/suspicious/noTemplateCurlyInString: literal Gradle string
         '      p.android.externalNativeBuild.cmake.buildStagingDirectory = new File(System.getenv("SystemDrive") + "/cxx/${p.name.hashCode().abs()}")',
         '    }',
         '  }',

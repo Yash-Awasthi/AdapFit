@@ -5,7 +5,7 @@
  * and the phase boundaries, and therefore every recommendation below, shift
  * with it.
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput,
   ActivityIndicator, RefreshControl, Alert,

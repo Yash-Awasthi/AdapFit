@@ -1,9 +1,9 @@
 """
 Health Savings Account (HSA/FSA) API
 """
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Optional
 
 router = APIRouter(prefix="/health-savings", tags=["Health Savings Account"])
 
@@ -12,7 +12,7 @@ class CreateAccountRequest(BaseModel):
     user_id: str
     account_type: str
     provider: str = ""
-    plan_year: Optional[int] = None
+    plan_year: int | None = None
 
 
 class ContributeRequest(BaseModel):
@@ -28,8 +28,8 @@ class ExpenseRequest(BaseModel):
     category: str
     description: str
     provider_name: str = ""
-    date: Optional[str] = None
-    receipt_url: Optional[str] = None
+    date: str | None = None
+    receipt_url: str | None = None
 
 
 @router.post("/account/create")
@@ -57,7 +57,7 @@ async def get_summary(user_id: str):
 
 
 @router.get("/transactions/{user_id}")
-async def get_transactions(user_id: str, limit: int = 50, type: Optional[str] = None):
+async def get_transactions(user_id: str, limit: int = 50, type: str | None = None):
     from app.services.health_savings import health_savings
     return health_savings.get_transaction_history(user_id, limit, type)
 

@@ -2,7 +2,8 @@
  * Everyday Wellbeing — today's air, desk health, a working-memory game,
  * focus modes, and travel health. Small habits that add up.
  */
-import React, { useEffect, useRef, useState } from 'react';
+import type React from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';

@@ -16,16 +16,17 @@ as silently dropped data.
 """
 import json
 import uuid
+from collections.abc import Sequence
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any, Dict, List, Optional, Sequence, Union
+from typing import Any
 
 import asyncpg
 
 from app.core.db import get_pool
 from app.core.user_ids import normalize_user_id
 
-ConflictCols = Union[str, Sequence[str]]
+ConflictCols = str | Sequence[str]
 
 
 async def _pool() -> asyncpg.Pool:
@@ -78,15 +79,15 @@ def _to_pg(column: str, value: Any) -> Any:
     return value
 
 
-def _row(record: Optional[asyncpg.Record]) -> Optional[Dict[str, Any]]:
+def _row(record: asyncpg.Record | None) -> dict[str, Any] | None:
     return {k: _normalize(v) for k, v in record.items()} if record is not None else None
 
 
-def _rows(records: Sequence[asyncpg.Record]) -> List[Dict[str, Any]]:
+def _rows(records: Sequence[asyncpg.Record]) -> list[dict[str, Any]]:
     return [_row(r) for r in records]
 
 
-def _timestamp(value: Any) -> Optional[datetime]:
+def _timestamp(value: Any) -> datetime | None:
     """An ISO timestamp from a log as a datetime asyncpg can bind; None leaves the column default."""
     if isinstance(value, datetime):
         return value
@@ -96,7 +97,7 @@ def _timestamp(value: Any) -> Optional[datetime]:
         return None
 
 
-def _decode_json(row: Optional[Dict[str, Any]], keys: Sequence[str]) -> Optional[Dict[str, Any]]:
+def _decode_json(row: dict[str, Any] | None, keys: Sequence[str]) -> dict[str, Any] | None:
     """asyncpg returns jsonb columns as raw text; decode the given keys in place."""
     if row is None:
         return None
@@ -116,7 +117,7 @@ def _encode_json(data: dict, keys: Sequence[str]) -> dict:
     return out
 
 
-async def _insert(conn: asyncpg.Connection, table: str, allowed: Sequence[str], data: dict) -> Dict[str, Any]:
+async def _insert(conn: asyncpg.Connection, table: str, allowed: Sequence[str], data: dict) -> dict[str, Any]:
     cols = [c for c in allowed if c in data]
     if not cols:
         row = await conn.fetchrow(f"INSERT INTO {table} DEFAULT VALUES RETURNING *")
@@ -131,7 +132,7 @@ async def _insert(conn: asyncpg.Connection, table: str, allowed: Sequence[str], 
 
 async def _update(
     conn: asyncpg.Connection, table: str, allowed: Sequence[str], data: dict, where_col: str, where_val: Any
-) -> Optional[Dict[str, Any]]:
+) -> dict[str, Any] | None:
     cols = [c for c in allowed if c in data]
     if not cols:
         row = await conn.fetchrow(f"SELECT * FROM {table} WHERE {where_col} = $1", where_val)
@@ -147,7 +148,7 @@ async def _update(
 
 async def _upsert(
     conn: asyncpg.Connection, table: str, allowed: Sequence[str], data: dict, conflict_cols: ConflictCols
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     cols = [c for c in allowed if c in data]
     conflict = (conflict_cols,) if isinstance(conflict_cols, str) else tuple(conflict_cols)
     placeholders = ", ".join(f"${i + 1}" for i in range(len(cols)))
@@ -174,14 +175,14 @@ class UserRepository:
         async with pool.acquire() as conn:
             return await _insert(conn, "users", self._COLUMNS, user_data)
 
-    async def get(self, user_id: str) -> Optional[dict]:
+    async def get(self, user_id: str) -> dict | None:
         user_id = _to_pg("user_id", normalize_user_id(user_id))
         pool = await _pool()
         async with pool.acquire() as conn:
             row = await conn.fetchrow("SELECT * FROM users WHERE id = $1", user_id)
             return _row(row)
 
-    async def update(self, user_id: str, updates: dict) -> Optional[dict]:
+    async def update(self, user_id: str, updates: dict) -> dict | None:
         user_id = _to_pg("user_id", normalize_user_id(user_id))
         pool = await _pool()
         async with pool.acquire() as conn:
@@ -198,7 +199,7 @@ class BaselineRepository:
         async with pool.acquire() as conn:
             return await _upsert(conn, "user_baselines", self._COLUMNS, baseline, "user_id")
 
-    async def get(self, user_id: str) -> Optional[dict]:
+    async def get(self, user_id: str) -> dict | None:
         user_id = _to_pg("user_id", normalize_user_id(user_id))
         pool = await _pool()
         async with pool.acquire() as conn:
@@ -222,7 +223,7 @@ class RecoveryLogRepository:
         async with pool.acquire() as conn:
             return await _upsert(conn, "daily_recovery_logs", self._COLUMNS, log, ("user_id", "log_date"))
 
-    async def get(self, user_id: str, days: int = 28) -> List[dict]:
+    async def get(self, user_id: str, days: int = 28) -> list[dict]:
         user_id = _to_pg("user_id", normalize_user_id(user_id))
         pool = await _pool()
         async with pool.acquire() as conn:
@@ -232,7 +233,7 @@ class RecoveryLogRepository:
             )
         return list(reversed(_rows(rows)))
 
-    async def get_sleep(self, user_id: str, days: int = 14) -> List[dict]:
+    async def get_sleep(self, user_id: str, days: int = 14) -> list[dict]:
         """Recovery logs that carry sleep data — there is no separate sleep_logs source in this app."""
         user_id = _to_pg("user_id", normalize_user_id(user_id))
         pool = await _pool()
@@ -275,8 +276,7 @@ class WorkoutRepository:
         workout = _encode_json({**workout, "user_id": user_id, "id": workout.get("workout_id") or workout.get("id")},
                                self._JSON_KEYS)
         pool = await _pool()
-        async with pool.acquire() as conn:
-            async with conn.transaction():
+        async with pool.acquire() as conn, conn.transaction():
                 saved = await _insert(conn, "workouts", ("id",) + self._COLUMNS if workout["id"] else self._COLUMNS, workout)
                 if exercises:
                     rows = [
@@ -289,7 +289,7 @@ class WorkoutRepository:
                     saved["exercises"] = rows
         return _as_api_workout(saved)
 
-    async def _attach_exercises(self, conn: asyncpg.Connection, workouts: List[dict]) -> List[dict]:
+    async def _attach_exercises(self, conn: asyncpg.Connection, workouts: list[dict]) -> list[dict]:
         for w in workouts:
             rows = await conn.fetch(
                 "SELECT * FROM workout_exercises WHERE workout_id = $1 ORDER BY order_index", w["id"]
@@ -297,7 +297,7 @@ class WorkoutRepository:
             w["exercises"] = _rows(rows)
         return [_as_api_workout(w) for w in workouts]
 
-    async def get(self, user_id: str, days: int = 14) -> List[dict]:
+    async def get(self, user_id: str, days: int = 14) -> list[dict]:
         user_id = _to_pg("user_id", normalize_user_id(user_id))
         pool = await _pool()
         async with pool.acquire() as conn:
@@ -308,7 +308,7 @@ class WorkoutRepository:
             workouts = list(reversed(_rows(rows)))
             return await self._attach_exercises(conn, workouts)
 
-    async def get_latest(self, user_id: str, count: int = 3) -> List[dict]:
+    async def get_latest(self, user_id: str, count: int = 3) -> list[dict]:
         user_id = _to_pg("user_id", normalize_user_id(user_id))
         pool = await _pool()
         async with pool.acquire() as conn:
@@ -335,7 +335,7 @@ class WorkoutLogRepository:
         result = _decode_json(_row(saved), self._JSON_KEYS)
         return {**result["data"], "id": result["id"], "completed_at": result["completed_at"]}
 
-    async def get(self, user_id: str, days: int = 28) -> List[dict]:
+    async def get(self, user_id: str, days: int = 28) -> list[dict]:
         user_id = _to_pg("user_id", normalize_user_id(user_id))
         pool = await _pool()
         async with pool.acquire() as conn:
@@ -366,7 +366,7 @@ class WorkloadRepository:
         result = _decode_json(_row(saved), self._JSON_KEYS)
         return {**result["data"], "recorded_at": result["recorded_at"]}
 
-    async def get(self, user_id: str, days: int = 28) -> List[dict]:
+    async def get(self, user_id: str, days: int = 28) -> list[dict]:
         user_id = _to_pg("user_id", normalize_user_id(user_id))
         pool = await _pool()
         async with pool.acquire() as conn:
@@ -396,7 +396,7 @@ class HealthMetricRepository:
         result = _decode_json(_row(saved), self._JSON_KEYS)
         return {**result["data"], "id": result["id"], "recorded_at": result["recorded_at"]}
 
-    async def get(self, user_id: str, metric_type: Optional[str] = None, days: int = 30) -> List[dict]:
+    async def get(self, user_id: str, metric_type: str | None = None, days: int = 30) -> list[dict]:
         user_id = _to_pg("user_id", normalize_user_id(user_id))
         pool = await _pool()
         async with pool.acquire() as conn:
@@ -434,7 +434,7 @@ class DietPlanRepository:
         result = _decode_json(_row(saved), self._JSON_KEYS)
         return {**result["data"], "user_id": user_id}
 
-    async def get(self, user_id: str) -> Optional[dict]:
+    async def get(self, user_id: str) -> dict | None:
         user_id = _to_pg("user_id", normalize_user_id(user_id))
         pool = await _pool()
         async with pool.acquire() as conn:
@@ -483,16 +483,15 @@ class AgentMemoryRepository:
         user_id = _to_pg("user_id", normalize_user_id(user_id))
         others = {k: v for k, v in updates.items() if k not in self._COLUMNS and k not in self._ROW_KEYS}
         pool = await _pool()
-        async with pool.acquire() as conn:
-            async with conn.transaction():
-                data = {k: v for k, v in updates.items() if k in self._COLUMNS}
-                if others:
-                    current = await conn.fetchval(
-                        "SELECT extra FROM agent_memory WHERE user_id = $1 FOR UPDATE", user_id)
-                    current = json.loads(current) if isinstance(current, str) else (current or {})
-                    data["extra"] = {**current, **others}
-                data = _encode_json({**data, "user_id": user_id}, self._JSON_KEYS)
-                row = await _upsert(conn, "agent_memory", self._COLUMNS, data, "user_id")
+        async with pool.acquire() as conn, conn.transaction():
+            data = {k: v for k, v in updates.items() if k in self._COLUMNS}
+            if others:
+                current = await conn.fetchval(
+                    "SELECT extra FROM agent_memory WHERE user_id = $1 FOR UPDATE", user_id)
+                current = json.loads(current) if isinstance(current, str) else (current or {})
+                data["extra"] = {**current, **others}
+            data = _encode_json({**data, "user_id": user_id}, self._JSON_KEYS)
+            row = await _upsert(conn, "agent_memory", self._COLUMNS, data, "user_id")
         return self._flatten(row)
 
 

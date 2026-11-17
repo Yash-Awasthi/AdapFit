@@ -1,21 +1,21 @@
 /**
  * Register Screen — Premium signup UI
  */
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, KeyboardAvoidingView, Platform, ActivityIndicator, ScrollView, Switch } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, typography, spacing, radius, presets } from '../src/theme';
+import { colors, spacing, radius, presets } from '../src/theme';
 
 import { API_V1 as API } from '../src/services/config';
 import { setTokens } from '../src/services/authToken';
 import { useUserStore } from '../src/stores';
-import { DOCUMENTS, Purpose, PurposeId, getPurposes } from '../src/services/privacy';
+import { DOCUMENTS, type Purpose, type PurposeId, getPurposes } from '../src/services/privacy';
 
 function ageFrom(birth: string): number | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(birth)) return null;
   const b = new Date(`${birth}T00:00:00`);
-  if (isNaN(b.getTime())) return null;
+  if (Number.isNaN(b.getTime())) return null;
   const now = new Date();
   let age = now.getFullYear() - b.getFullYear();
   if (now.getMonth() < b.getMonth() || (now.getMonth() === b.getMonth() && now.getDate() < b.getDate())) age--;

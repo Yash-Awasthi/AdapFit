@@ -11,8 +11,6 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import Optional
-
 
 # UCI-style climb categories
 # Index = length_km * avg_grade_pct
@@ -143,10 +141,7 @@ def detect_climbs(
                     elev_gain = max(0, elev_end - elev_start)
                     length_km = length_m / 1000.0
 
-                    if length_km > 0:
-                        avg_grade = (elev_gain / length_m) * 100.0
-                    else:
-                        avg_grade = 0.0
+                    avg_grade = elev_gain / length_m * 100.0 if length_km > 0 else 0.0
 
                     # Max gradient in the climb
                     climb_grads = gradients[climb_start:i - 1]

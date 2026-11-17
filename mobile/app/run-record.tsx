@@ -3,12 +3,12 @@
  * (a notification shows while it does); the server filters bad GPS fixes and
  * saves the finished route to workout history.
  */
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Alert, ActivityIndicator, Linking } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, radius } from '../src/theme';
-import { activeRun, ActiveRun, discardRun, finishRun, FinishResult, Fix, haversineM, onFixes, startRun } from '../src/services/runTracker';
+import { activeRun, type ActiveRun, discardRun, finishRun, type FinishResult, type Fix, haversineM, onFixes, startRun } from '../src/services/runTracker';
 
 const TYPES = [
   { id: 'running', label: 'Run', icon: 'walk' },

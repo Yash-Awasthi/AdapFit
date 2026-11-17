@@ -3,7 +3,7 @@
  * Monitors network status and syncs pending mutations when online.
  */
 
-import NetInfo, { NetInfoState } from '@react-native-community/netinfo';
+import NetInfo, { type NetInfoState } from '@react-native-community/netinfo';
 import {
   getDatabase,
   getPendingSync,

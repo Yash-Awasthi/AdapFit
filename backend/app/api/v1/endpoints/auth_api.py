@@ -1,12 +1,12 @@
 """User Authentication API — Register, Login, Profile, Token Management"""
 import html
 
-from fastapi import APIRouter, Form, Header, HTTPException, Request, Depends
+from fastapi import APIRouter, Depends, Form, Header, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
-from typing import Optional
+
 from app.core import audit
-from app.core.auth import user_manager, decode_access_token
+from app.core.auth import decode_access_token, user_manager
 from app.core.dependencies import require_admin, require_user
 
 router = APIRouter()
@@ -36,13 +36,13 @@ class RefreshRequest(BaseModel):
 
 
 class ProfileUpdateRequest(BaseModel):
-    display_name: Optional[str] = None
-    avatar_url: Optional[str] = None
-    date_of_birth: Optional[str] = None
-    gender: Optional[str] = None
-    height: Optional[float] = None
-    weight: Optional[float] = None
-    units: Optional[str] = None
+    display_name: str | None = None
+    avatar_url: str | None = None
+    date_of_birth: str | None = None
+    gender: str | None = None
+    height: float | None = None
+    weight: float | None = None
+    units: str | None = None
 
 
 class PasswordResetRequest(BaseModel):
@@ -54,7 +54,7 @@ class PasswordChangeRequest(BaseModel):
     new_password: str = Field(min_length=8, max_length=128)
 
 
-async def _extract_user(authorization: Optional[str] = None) -> Optional[dict]:
+async def _extract_user(authorization: str | None = None) -> dict | None:
     """Extract user from Authorization header."""
     if not authorization:
         return None
@@ -105,7 +105,7 @@ async def logout(request: RefreshRequest):
 
 
 @router.get("/me")
-async def get_current_user(authorization: Optional[str] = Header(None)):
+async def get_current_user(authorization: str | None = Header(None)):
     """Get current authenticated user profile."""
     user = await _extract_user(authorization)
     if not user:
@@ -114,7 +114,7 @@ async def get_current_user(authorization: Optional[str] = Header(None)):
 
 
 @router.put("/me")
-async def update_profile(request: ProfileUpdateRequest, authorization: Optional[str] = Header(None)):
+async def update_profile(request: ProfileUpdateRequest, authorization: str | None = Header(None)):
     """Update current user profile."""
     user = await _extract_user(authorization)
     if not user:
@@ -124,7 +124,7 @@ async def update_profile(request: ProfileUpdateRequest, authorization: Optional[
 
 
 @router.post("/change-password")
-async def change_password(request: PasswordChangeRequest, authorization: Optional[str] = Header(None)):
+async def change_password(request: PasswordChangeRequest, authorization: str | None = Header(None)):
     """Change password for authenticated user."""
     user = await _extract_user(authorization)
     if not user:
@@ -137,7 +137,7 @@ async def change_password(request: PasswordChangeRequest, authorization: Optiona
 
 
 @router.post("/delete-account")
-async def delete_account(request: DeleteAccountRequest, authorization: Optional[str] = Header(None)):
+async def delete_account(request: DeleteAccountRequest, authorization: str | None = Header(None)):
     """Schedule erasure of the account and everything held for it, after a short grace period."""
     user = await _extract_user(authorization)
     if not user:
@@ -149,7 +149,7 @@ async def delete_account(request: DeleteAccountRequest, authorization: Optional[
 
 
 @router.post("/delete-account/cancel")
-async def cancel_delete_account(authorization: Optional[str] = Header(None)):
+async def cancel_delete_account(authorization: str | None = Header(None)):
     from app.core import privacy
 
     user = await _extract_user(authorization)
@@ -213,7 +213,7 @@ async def reset_password_submit(token: str, req: Request, password: str = Form(.
 
 
 @router.get("/validate")
-async def validate_token(authorization: Optional[str] = Header(None)):
+async def validate_token(authorization: str | None = Header(None)):
     """Validate current token and return user info."""
     user = await _extract_user(authorization)
     if not user:
@@ -228,7 +228,7 @@ async def my_security_activity(limit: int = 50, user: dict = Depends(require_use
 
 
 @router.get("/audit-log")
-async def audit_log(limit: int = 50, user_id: Optional[str] = None, admin: dict = Depends(require_admin)):
+async def audit_log(limit: int = 50, user_id: str | None = None, admin: dict = Depends(require_admin)):
     """Security audit log across all accounts (admin only). Reading it is itself logged."""
     await audit.record("audit_log_read", user_id=user_id or "", actor_id=admin["id"])
     return {"entries": await audit.entries(user_id, limit), "admin": admin["id"]}

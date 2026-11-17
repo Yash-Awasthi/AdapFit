@@ -11,11 +11,8 @@ Features:
 - Personalized behavior change plans
 - Progress tracking with behavioral insights
 """
-import time
 import random
-from typing import Optional
-from dataclasses import dataclass, field
-
+import time
 
 HABIT_DATABASE = [
     {"id": "h001", "name": "Morning Walk", "category": "fitness", "habit_type": "keystone", "difficulty": "easy", "time_required": 15, "trigger": "after_waking", "cue": "Put on shoes", "reward": "Fresh air and energy", "description": "Start your day with a 15-minute walk"},

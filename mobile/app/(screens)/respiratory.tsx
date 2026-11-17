@@ -8,9 +8,9 @@
  * until the profile carries them — the endpoint used to assume a 175 cm
  * thirty-year-old man.
  */
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, Dimensions, Alert,
+  View, Text, TouchableOpacity, StyleSheet, Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, radius } from '../../src/theme';
@@ -21,7 +21,6 @@ import { useApis } from '../../src/hooks/useApi';
 import { postJson, asArray, asNumber } from '../../src/services/http';
 import { useUserStore } from '../../src/stores';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 interface BreathingExercise {
   id: string;

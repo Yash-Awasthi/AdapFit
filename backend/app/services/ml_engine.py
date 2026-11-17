@@ -1,15 +1,17 @@
 """Trend analytics over a user's measured logs. Nothing here fills in a missing value."""
 import math
-from typing import Any, Dict, List
+from typing import Any
+
 from app.core.workout_metrics import session_load
+
 
 class TrendCorrelationAnalyzer:
     """Analyzes correlations between health metrics over time."""
 
     def __init__(self):
-        self._correlation_cache: Dict[str, Dict] = {}
+        self._correlation_cache: dict[str, dict] = {}
 
-    def pearson_correlation(self, x: List[float], y: List[float]) -> Dict[str, Any]:
+    def pearson_correlation(self, x: list[float], y: list[float]) -> dict[str, Any]:
         """Compute Pearson correlation coefficient between two metric series."""
         n = min(len(x), len(y))
         if n < 3:
@@ -67,10 +69,10 @@ class TrendCorrelationAnalyzer:
             return "Negligible correlation"
 
     def analyze_metric_correlations(
-        self, recovery_logs: List[dict], workload_logs: List[dict]
-    ) -> Dict[str, Any]:
+        self, recovery_logs: list[dict], workload_logs: list[dict]
+    ) -> dict[str, Any]:
         """Correlations between measured metrics, paired by calendar day; a missing value drops that day."""
-        by_day: Dict[str, dict] = {str(r.get("log_date", ""))[:10]: dict(r) for r in recovery_logs if r.get("log_date")}
+        by_day: dict[str, dict] = {str(r.get("log_date", ""))[:10]: dict(r) for r in recovery_logs if r.get("log_date")}
         for w in workload_logs:
             load, day = session_load(w), str(w.get("recorded_at") or w.get("completed_at") or "")[:10]
             if load is not None and day in by_day:
@@ -122,7 +124,7 @@ class WorkoutPerformancePredictor:
     def predict_volume_capacity(
         self, recovery_score: float, recent_avg_volume: float,
         acwr: float, sleep_hours: float
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Estimate today's volume capacity compared to baseline."""
         # Base capacity from recovery score
         recovery_factor = recovery_score / 100.0
@@ -166,11 +168,11 @@ class AdvancedMLEngine:
         self.correlation = TrendCorrelationAnalyzer()
         self.performance_predictor = WorkoutPerformancePredictor()
 
-    def train_readiness_model(self, features_list: List[List[float]], labels: List[int]):
+    def train_readiness_model(self, features_list: list[list[float]], labels: list[int]):
         # No trained model: a global net over every user's feedback is not personal, and it never ran.
         return {"status": "not_trained", "model_type": "rule_based"}
 
-    def forecast_hrv(self, hrv_history: List[float], days_ahead: int = 7) -> Dict[str, Any]:
+    def forecast_hrv(self, hrv_history: list[float], days_ahead: int = 7) -> dict[str, Any]:
         if len(hrv_history) < 3:
             return {"forecast": [], "trend": "insufficient_data", "slope": 0.0}
 
@@ -204,7 +206,7 @@ class AdvancedMLEngine:
             "method": "linear_regression",
         }
 
-    def detect_anomalies(self, values: List[float], threshold: float = 2.0) -> Dict[str, Any]:
+    def detect_anomalies(self, values: list[float], threshold: float = 2.0) -> dict[str, Any]:
         if len(values) < 3:
             return {"anomalies": [], "anomaly_count": 0}
         mean = sum(values) / len(values)

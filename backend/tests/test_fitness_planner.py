@@ -1,9 +1,15 @@
 """Tests for fitness_planner.py — AI fitness planning service."""
 
 import pytest
+
 from app.services.fitness_planner import (
-    FitnessPlanner, UserProfile, FitnessGoal, ActivityLevel,
-    TrainingStyle, SplitType, FoodItem, MealType,
+    ActivityLevel,
+    FitnessGoal,
+    FitnessPlanner,
+    FoodItem,
+    SplitType,
+    TrainingStyle,
+    UserProfile,
 )
 
 

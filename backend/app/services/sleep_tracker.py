@@ -8,11 +8,12 @@ and, optionally, awakenings. Scores use only the measured parts
 """
 import uuid
 from dataclasses import asdict, dataclass
-from datetime import datetime, timedelta, timezone
-from typing import Optional
+from datetime import UTC, datetime
 
 from app.services.sleep_analyzer import (
-    SleepAnalyzer, bedtime_consistency_std, grade_for,
+    SleepAnalyzer,
+    bedtime_consistency_std,
+    grade_for,
 )
 
 RECOMMENDED_SLEEP = {
@@ -50,17 +51,17 @@ class SleepNight:
     wake_time: str
     total_minutes: int
     source: str = "manual"
-    efficiency_pct: Optional[float] = None
-    deep_minutes: Optional[float] = None
-    rem_minutes: Optional[float] = None
-    light_minutes: Optional[float] = None
-    awake_minutes: Optional[float] = None
-    interruptions: Optional[int] = None
-    minutes_to_fall_asleep: Optional[float] = None
-    quality_rating: Optional[int] = None
-    heart_rate_avg: Optional[float] = None
-    hrv_avg: Optional[float] = None
-    notes: Optional[str] = None
+    efficiency_pct: float | None = None
+    deep_minutes: float | None = None
+    rem_minutes: float | None = None
+    light_minutes: float | None = None
+    awake_minutes: float | None = None
+    interruptions: int | None = None
+    minutes_to_fall_asleep: float | None = None
+    quality_rating: int | None = None
+    heart_rate_avg: float | None = None
+    hrv_avg: float | None = None
+    notes: str | None = None
     logged_at: str = ""
 
     @property
@@ -72,13 +73,13 @@ class SleepJournal:
     def __init__(self):
         self._nights: list[SleepNight] = []
         self.age_group = "adult"
-        self.target_bedtime: Optional[str] = None
-        self.target_wake: Optional[str] = None
+        self.target_bedtime: str | None = None
+        self.target_wake: str | None = None
         self._analyzer = SleepAnalyzer()
 
     # --- profile ---
-    def set_profile(self, age_group: str = "adult", target_bedtime: Optional[str] = None,
-                    target_wake: Optional[str] = None) -> dict:
+    def set_profile(self, age_group: str = "adult", target_bedtime: str | None = None,
+                    target_wake: str | None = None) -> dict:
         if age_group not in RECOMMENDED_SLEEP:
             raise ValueError(f"age_group must be one of {sorted(RECOMMENDED_SLEEP)}")
         for value in (target_bedtime, target_wake):
@@ -93,15 +94,15 @@ class SleepJournal:
                 "target_wake": self.target_wake, "recommended_hours": [low, high]}
 
     # --- nights ---
-    def log(self, bedtime: str, wake_time: str, date: Optional[str] = None,
-            total_minutes: Optional[int] = None, **measured) -> dict:
+    def log(self, bedtime: str, wake_time: str, date: str | None = None,
+            total_minutes: int | None = None, **measured) -> dict:
         in_bed = minutes_between(bedtime, wake_time)
         night = SleepNight(
             id=uuid.uuid4().hex[:8],
-            date=date or datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+            date=date or datetime.now(UTC).strftime("%Y-%m-%d"),
             bedtime=bedtime, wake_time=wake_time,
             total_minutes=total_minutes if total_minutes is not None else in_bed,
-            logged_at=datetime.now(timezone.utc).isoformat(),
+            logged_at=datetime.now(UTC).isoformat(),
             **{k: v for k, v in measured.items() if v is not None},
         )
         if night.total_minutes <= 0:
@@ -126,7 +127,7 @@ class SleepJournal:
         data["score"] = self._score_night(night)["sleep_score"]
         return data
 
-    def _score_night(self, night: SleepNight, consistency_std: Optional[float] = None) -> dict:
+    def _score_night(self, night: SleepNight, consistency_std: float | None = None) -> dict:
         return self._analyzer.calculate_sleep_score(
             duration_hours=night.total_minutes / 60,
             deep_minutes=night.deep_minutes,
@@ -160,7 +161,7 @@ class SleepJournal:
         staged = [x for x in nights if x.has_stages]
         consistency = bedtime_consistency_std([x.bedtime for x in nights]) if n >= 2 else None
 
-        def avg_stage(stage: str) -> Optional[float]:
+        def avg_stage(stage: str) -> float | None:
             vals = [getattr(x, f"{stage}_minutes") for x in staged if getattr(x, f"{stage}_minutes") is not None]
             return sum(vals) / len(vals) if vals else None
 
@@ -220,7 +221,7 @@ class SleepJournal:
         scored = [self._score_night(x) for x in nights]
         return self._analyzer.detect_trends(scored)
 
-    def bedtime_plan(self) -> Optional[dict]:
+    def bedtime_plan(self) -> dict | None:
         """Bedtimes that end on a full 90-minute cycle at the target wake time."""
         if not self.target_wake:
             return None

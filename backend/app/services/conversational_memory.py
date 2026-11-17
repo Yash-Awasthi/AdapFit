@@ -4,11 +4,9 @@ Persistent conversation memory across sessions.
 Stores summaries, user preferences, key decisions, and coaching context
 so the AI coach remembers prior conversations.
 """
-import json
-import hashlib
-from typing import Dict, List, Any, Optional, Tuple
-from datetime import datetime, timedelta, timezone
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from typing import Any
 
 
 @dataclass
@@ -16,8 +14,8 @@ class ConversationTurn:
     role: str
     content: str
     timestamp: str
-    intent: Optional[str] = None
-    entities: Optional[Dict] = None
+    intent: str | None = None
+    entities: dict | None = None
 
 
 @dataclass
@@ -27,13 +25,13 @@ class ConversationSummary:
     started_at: str
     ended_at: str
     turn_count: int
-    topics: List[str]
-    key_decisions: List[str]
-    user_preferences_discovered: Dict[str, Any]
+    topics: list[str]
+    key_decisions: list[str]
+    user_preferences_discovered: dict[str, Any]
     summary: str
     mood: str = "neutral"
     pain_reported: bool = False
-    goals_mentioned: List[str] = field(default_factory=list)
+    goals_mentioned: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -55,10 +53,10 @@ class ConversationalMemory:
 
     def __init__(self):
         # In-memory stores (replace with Supabase in production)
-        self._summaries: Dict[str, List[ConversationSummary]] = {}  # user_id -> summaries
-        self._preferences: Dict[str, Dict[str, UserPreference]] = {}  # user_id -> prefs
-        self._active_sessions: Dict[str, List[ConversationTurn]] = {}  # session_id -> turns
-        self._user_facts: Dict[str, List[Dict]] = {}  # user_id -> extracted facts
+        self._summaries: dict[str, list[ConversationSummary]] = {}  # user_id -> summaries
+        self._preferences: dict[str, dict[str, UserPreference]] = {}  # user_id -> prefs
+        self._active_sessions: dict[str, list[ConversationTurn]] = {}  # session_id -> turns
+        self._user_facts: dict[str, list[dict]] = {}  # user_id -> extracted facts
 
         # Topic detection keywords
         self._topic_keywords = {
@@ -76,13 +74,13 @@ class ConversationalMemory:
 
     def start_session(self, user_id: str) -> str:
         """Start a new conversation session. Returns session_id."""
-        session_id = f"{user_id}_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
+        session_id = f"{user_id}_{datetime.now(UTC).strftime('%Y%m%d_%H%M%S')}"
         self._active_sessions[session_id] = []
         return session_id
 
     def add_turn(
         self, session_id: str, role: str, content: str,
-        intent: Optional[str] = None, entities: Optional[Dict] = None
+        intent: str | None = None, entities: dict | None = None
     ):
         """Record a conversation turn."""
         if session_id not in self._active_sessions:
@@ -91,7 +89,7 @@ class ConversationalMemory:
         turn = ConversationTurn(
             role=role,
             content=content,
-            timestamp=datetime.now(timezone.utc).isoformat(),
+            timestamp=datetime.now(UTC).isoformat(),
             intent=intent,
             entities=entities,
         )
@@ -190,13 +188,13 @@ class ConversationalMemory:
             context = context[:max_tokens * 4]
         return context
 
-    def get_preference(self, user_id: str, key: str) -> Optional[Any]:
+    def get_preference(self, user_id: str, key: str) -> Any | None:
         """Get a specific user preference."""
         prefs = self._preferences.get(user_id, {})
         pref = prefs.get(key)
         return pref.value if pref and pref.confidence >= 0.5 else None
 
-    def get_all_preferences(self, user_id: str) -> Dict[str, Any]:
+    def get_all_preferences(self, user_id: str) -> dict[str, Any]:
         """Get all user preferences."""
         prefs = self._preferences.get(user_id, {})
         return {k: {"value": v.value, "confidence": v.confidence, "source": v.source}
@@ -205,7 +203,7 @@ class ConversationalMemory:
     def get_conversation_count(self, user_id: str) -> int:
         return len(self._summaries.get(user_id, []))
 
-    def get_last_topics(self, user_id: str, n: int = 3) -> List[str]:
+    def get_last_topics(self, user_id: str, n: int = 3) -> list[str]:
         """Get topics from last N sessions."""
         summaries = self._summaries.get(user_id, [])[-n:]
         topics = []
@@ -220,7 +218,7 @@ class ConversationalMemory:
                 unique.append(t)
         return unique[:10]
 
-    def get_status(self) -> Dict[str, Any]:
+    def get_status(self) -> dict[str, Any]:
         return {
             "total_users": len(self._summaries),
             "total_sessions": sum(len(s) for s in self._summaries.values()),
@@ -230,7 +228,7 @@ class ConversationalMemory:
 
     # --- Internal analysis methods ---
 
-    def _detect_topics(self, turns: List[ConversationTurn]) -> List[str]:
+    def _detect_topics(self, turns: list[ConversationTurn]) -> list[str]:
         """Detect topics discussed in the conversation."""
         all_text = " ".join(t.content.lower() for t in turns)
         topics = []
@@ -239,7 +237,7 @@ class ConversationalMemory:
                 topics.append(topic)
         return topics[:5]
 
-    def _extract_key_decisions(self, turns: List[ConversationTurn]) -> List[str]:
+    def _extract_key_decisions(self, turns: list[ConversationTurn]) -> list[str]:
         """Extract key decisions or action items from conversation."""
         decisions = []
         decision_phrases = [
@@ -262,7 +260,7 @@ class ConversationalMemory:
                         break
         return decisions[:3]
 
-    def _extract_preferences(self, turns: List[ConversationTurn]) -> Dict[str, Any]:
+    def _extract_preferences(self, turns: list[ConversationTurn]) -> dict[str, Any]:
         """Extract user preferences from conversation."""
         prefs = {}
         for turn in turns:
@@ -321,7 +319,7 @@ class ConversationalMemory:
 
         return prefs
 
-    def _detect_mood(self, turns: List[ConversationTurn]) -> str:
+    def _detect_mood(self, turns: list[ConversationTurn]) -> str:
         """Detect overall user mood from conversation."""
         user_texts = " ".join(t.content.lower() for t in turns if t.role == "user")
         positive = sum(1 for w in ["great", "amazing", "awesome", "love", "good", "happy", "excited", "motivated"] if w in user_texts)
@@ -333,12 +331,12 @@ class ConversationalMemory:
             return "negative"
         return "neutral"
 
-    def _check_pain(self, turns: List[ConversationTurn]) -> bool:
+    def _check_pain(self, turns: list[ConversationTurn]) -> bool:
         """Check if pain was reported."""
         user_texts = " ".join(t.content.lower() for t in turns if t.role == "user")
         return any(w in user_texts for w in ["pain", "hurt", "hurts", "sore", "injury", "strain"])
 
-    def _extract_goals(self, turns: List[ConversationTurn]) -> List[str]:
+    def _extract_goals(self, turns: list[ConversationTurn]) -> list[str]:
         """Extract goals mentioned."""
         goals = []
         user_texts = " ".join(t.content.lower() for t in turns if t.role == "user")
@@ -358,11 +356,11 @@ class ConversationalMemory:
         return goals
 
     def _generate_summary(
-        self, turns: List[ConversationTurn], topics: List[str], decisions: List[str]
+        self, turns: list[ConversationTurn], topics: list[str], decisions: list[str]
     ) -> str:
         """Generate a concise conversation summary."""
         user_turns = [t for t in turns if t.role == "user"]
-        assistant_turns = [t for t in turns if t.role == "assistant"]
+        [t for t in turns if t.role == "assistant"]
 
         topic_str = ", ".join(topics[:3]) if topics else "general fitness"
         turn_count = len(turns)
@@ -377,10 +375,10 @@ class ConversationalMemory:
 
         return summary[:300]
 
-    def _extract_facts(self, turns: List[ConversationTurn]) -> List[Dict]:
+    def _extract_facts(self, turns: list[ConversationTurn]) -> list[dict]:
         """Extract verifiable facts from conversation."""
         facts = []
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
 
         for turn in turns:
             if turn.role != "user":
@@ -405,12 +403,12 @@ class ConversationalMemory:
 
         return facts[:5]
 
-    def _update_preferences(self, user_id: str, new_prefs: Dict[str, Any]):
+    def _update_preferences(self, user_id: str, new_prefs: dict[str, Any]):
         """Update user preferences with confidence scoring."""
         if user_id not in self._preferences:
             self._preferences[user_id] = {}
 
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
 
         for key, value in new_prefs.items():
             existing = self._preferences[user_id].get(key)

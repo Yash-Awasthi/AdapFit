@@ -1,17 +1,17 @@
-from typing import List, Optional
-from fastapi import APIRouter, Query, HTTPException
-from app.models.schemas import ExerciseItem, SemanticSearchRequest, ExerciseSubstitutionRequest
+from fastapi import APIRouter, HTTPException, Query
+
+from app.core.cache import api_response_cache as cache
+from app.models.schemas import ExerciseItem, ExerciseSubstitutionRequest, SemanticSearchRequest
 from app.services.exercise_service import exercise_service
 from app.services.vector_store import vector_store
-from app.core.cache import api_response_cache as cache
 
 router = APIRouter()
 
 @router.get("")
 async def list_exercises(
-    category: Optional[str] = Query(None, description="strength, stretching, cardio"),
-    equipment: Optional[str] = Query(None, description="barbell, dumbbells, bodyweight, cables"),
-    muscle: Optional[str] = Query(None, description="chest, back, quads, hamstrings, shoulders, core"),
+    category: str | None = Query(None, description="strength, stretching, cardio"),
+    equipment: str | None = Query(None, description="barbell, dumbbells, bodyweight, cables"),
+    muscle: str | None = Query(None, description="chest, back, quads, hamstrings, shoulders, core"),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
 ):

@@ -7,12 +7,13 @@ Ponytail: stdlib `functools.lru_cache` for simple cases, custom TTL dict for tim
 """
 
 from __future__ import annotations
-import time
-import threading
-from collections import OrderedDict
-from typing import Optional, Any, Callable
-from functools import wraps
+
 import asyncio
+import threading
+import time
+from collections import OrderedDict
+from functools import wraps
+from typing import Any
 
 
 class TTLCache:
@@ -26,7 +27,7 @@ class TTLCache:
         self._hits = 0
         self._misses = 0
 
-    def get(self, key: str) -> Optional[Any]:
+    def get(self, key: str) -> Any | None:
         with self._lock:
             if key in self._cache:
                 value, expires_at = self._cache[key]
@@ -39,7 +40,7 @@ class TTLCache:
             self._misses += 1
             return None
 
-    def set(self, key: str, value: Any, ttl: Optional[float] = None):
+    def set(self, key: str, value: Any, ttl: float | None = None):
         with self._lock:
             if key in self._cache:
                 del self._cache[key]
@@ -121,10 +122,7 @@ def cached(ttl: float = 300, cache_key: str = ""):
             _cache.set(key, result)
             return result
 
-        if asyncio.iscoroutinefunction(func):
-            wrapper = async_wrapper
-        else:
-            wrapper = sync_wrapper
+        wrapper = async_wrapper if asyncio.iscoroutinefunction(func) else sync_wrapper
 
         wrapper.cache = _cache
         wrapper.invalidate = lambda: _cache.clear()

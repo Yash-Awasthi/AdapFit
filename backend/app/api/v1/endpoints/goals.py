@@ -1,9 +1,10 @@
 """Goal tracking: set goals, track progress, milestones, and celebrations."""
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
+
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
-from typing import List, Optional
+
 from app.core.durable import durable_dict
 
 router = APIRouter()
@@ -16,13 +17,13 @@ class GoalCreate(BaseModel):
     target_value: float = Field(ge=0, examples=[120])
     target_unit: str = Field(default="kg", examples=["kg", "reps", "minutes", "days", "sessions"])
     deadline_days: int = Field(ge=1, le=365, default=90)
-    milestones: List[float] = Field(default_factory=list, description="Intermediate milestone values")
+    milestones: list[float] = Field(default_factory=list, description="Intermediate milestone values")
 
 
 class GoalUpdate(BaseModel):
-    current_value: Optional[float] = None
-    name: Optional[str] = None
-    notes: Optional[str] = None
+    current_value: float | None = None
+    name: str | None = None
+    notes: str | None = None
 
 
 class GoalResponse(BaseModel):
@@ -35,18 +36,18 @@ class GoalResponse(BaseModel):
     current_value: float
     progress_pct: float
     status: str  # "active", "achieved", "expired", "paused"
-    milestones_achieved: List[float]
+    milestones_achieved: list[float]
     streak_days: int
     best_streak: int
     created_at: str
     deadline: str
-    celebration: Optional[str] = None
+    celebration: str | None = None
 
 
 class MilestoneResponse(BaseModel):
     goal_id: str
     milestone_value: float
-    achieved_at: Optional[str]
+    achieved_at: str | None
     is_achieved: bool
     celebration_message: str
 
@@ -74,8 +75,8 @@ def _update_streak(goal_id: str):
     dates = sorted(set(l["date"] for l in logs))
     streak = goal_streaks.setdefault(goal_id, {"current": 0, "best": 0, "last_date": ""})
 
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    yesterday = (datetime.now(timezone.utc) - timedelta(days=1)).strftime("%Y-%m-%d")
+    today = datetime.now(UTC).strftime("%Y-%m-%d")
+    yesterday = (datetime.now(UTC) - timedelta(days=1)).strftime("%Y-%m-%d")
 
     if dates:
         last = dates[-1]
@@ -99,12 +100,12 @@ def _update_streak(goal_id: str):
         streak["last_date"] = last
 
 
-@router.get("", response_model=List[GoalResponse])
-async def list_goals(user_id: str = Query("default"), status: Optional[str] = Query(None)):
+@router.get("", response_model=list[GoalResponse])
+async def list_goals(user_id: str = Query("default"), status: str | None = Query(None)):
     """List user goals."""
     goals = user_goals.get(user_id, [])
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     results = []
     for g in goals:
         # Check if expired
@@ -152,7 +153,7 @@ async def list_goals(user_id: str = Query("default"), status: Optional[str] = Qu
 @router.post("", response_model=GoalResponse, status_code=201)
 async def create_goal(request: GoalCreate, user_id: str = Query("default")):
     """Create a new goal."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     gid = str(uuid.uuid4())[:8]
     deadline = (now + timedelta(days=request.deadline_days)).isoformat()
 
@@ -209,7 +210,7 @@ async def update_goal_progress(goal_id: str, update: GoalUpdate, user_id: str = 
         goal["name"] = update.name
 
     # Log the update
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    today = datetime.now(UTC).strftime("%Y-%m-%d")
     goal_logs.setdefault(goal_id, []).append({"date": today, "value": goal["current_value"]})
 
     # Check if achieved
@@ -243,7 +244,7 @@ async def update_goal_progress(goal_id: str, update: GoalUpdate, user_id: str = 
     )
 
 
-@router.get("/{goal_id}/milestones", response_model=List[MilestoneResponse])
+@router.get("/{goal_id}/milestones", response_model=list[MilestoneResponse])
 async def get_milestones(goal_id: str, user_id: str = Query("default")):
     """Get milestone details for a goal."""
     goal = None
@@ -262,7 +263,7 @@ async def get_milestones(goal_id: str, user_id: str = Query("default")):
         MilestoneResponse(
             goal_id=goal_id,
             milestone_value=m,
-            achieved_at=datetime.now(timezone.utc).isoformat() if current >= m else None,
+            achieved_at=datetime.now(UTC).isoformat() if current >= m else None,
             is_achieved=current >= m,
             celebration_message=CELEBRATIONS.get(int(m / goal["target_value"] * 100), f"Milestone {m} reached!"),
         )

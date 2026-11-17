@@ -12,10 +12,6 @@ Features:
 - Chronic pain management exercises
 """
 import time
-import random
-from typing import Optional
-from dataclasses import dataclass, field
-
 
 INJURY_PROGRAMS = {
     "knee_acl": {"name": "ACL Recovery", "duration_weeks": 12, "phases": ["Acute (0-2 weeks)", "Strengthening (2-6 weeks)", "Functional (6-10 weeks)", "Return to Sport (10-12 weeks)"], "exercises": ["Quad sets", "Straight leg raises", "Heel slides", "Wall squats", "Step-ups", "Leg press", "Hamstring curls", "Balance board"]},
@@ -53,7 +49,7 @@ class RehabilitationService:
     def get_injury_programs(self) -> list[dict]:
         return [{"id": k, **v, "total_exercises": len(v["exercises"])} for k, v in INJURY_PROGRAMS.items()]
 
-    def get_program(self, injury_type: str) -> Optional[dict]:
+    def get_program(self, injury_type: str) -> dict | None:
         return INJURY_PROGRAMS.get(injury_type)
 
     def get_exercise_library(self, body_part: str = "", difficulty: str = "") -> list[dict]:

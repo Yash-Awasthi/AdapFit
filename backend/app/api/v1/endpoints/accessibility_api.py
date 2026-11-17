@@ -1,9 +1,9 @@
 """
 Health Accessibility API
 """
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Dict, Optional
 
 router = APIRouter(prefix="/accessibility", tags=["Health Accessibility"])
 

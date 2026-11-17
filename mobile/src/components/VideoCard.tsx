@@ -6,7 +6,7 @@
  * dependency optional means the feed works on the current build without a
  * native rebuild.
  */
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Linking,
   NativeModules, UIManager,

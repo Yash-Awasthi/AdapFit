@@ -2,7 +2,6 @@
  * Settings: appearance, notification preferences, password, privacy and data export.
  */
 
-import React from 'react';
 import {
   View,
   Text,
@@ -14,7 +13,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
-import { useTheme, AccentName } from '../../src/services/theme';
+import { useTheme, type AccentName } from '../../src/services/theme';
 import { NotificationSetup } from '../../src/components/NotificationSetup';
 import { ChangePassword } from '../../src/components/ChangePassword';
 

@@ -7,7 +7,6 @@ prompt and runs the user's message through triage() before calling a model,
 so an emergency gets a fixed, reviewed answer instead of a generated one.
 """
 import re
-from typing import Optional
 
 # India first. 112 is the national emergency line and routes to ambulance too.
 EMERGENCY_NUMBER = "112"
@@ -80,7 +79,7 @@ _MEDICAL_REPLY_HI = (
 )
 
 
-def triage(message: str) -> Optional[dict]:
+def triage(message: str) -> dict | None:
     """Return a fixed safe-steps reply when a message carries a red flag, else None."""
     message = message or ""
     if _SELF_HARM_HI_RE.search(message):
@@ -119,35 +118,149 @@ def triage(message: str) -> Optional[dict]:
     return None
 
 
-# Model output is checked too: the system prompt asks for rules 1 and 2, this enforces them.
-_MED_CHANGE_RE = re.compile(
-    r"\b(stop|start|increase|decrease|double|halve|skip|reduce|lower|raise|change|adjust|taper)\w*\b[^.!?\n]{0,50}"
-    r"\b(dose|dosage|medication|medicine|tablets?|pills?|insulin|metformin|statin|antidepressant)s?\b",
-    re.IGNORECASE)
+# ── Output screening ────────────────────────────────────────────────────────
+# The system prompt asks for rules 1 and 2; this enforces them on what the model
+# actually said. Every locale the app ships (en, es, de, ja in `services/i18n.py`,
+# plus Hindi and romanised Hinglish, which input triage already understands) has
+# its own diagnosis and medication-change patterns. A reply in a script we have
+# no patterns for is not screened, so it is not shown: only the fixed sentence is.
+
+_ASK_DOCTOR = {
+    "en": "For anything about a diagnosis or your medicines, please ask your doctor.",
+    "hi": "निदान या दवाओं के बारे में कृपया अपने डॉक्टर से पूछें।",
+    "es": "Para cualquier duda sobre un diagnóstico o tus medicamentos, consulta con tu médico.",
+    "de": "Bei Fragen zu einer Diagnose oder zu Ihren Medikamenten fragen Sie bitte Ihren Arzt.",
+    "ja": "診断や薬についてのご質問は、必ず医師にご相談ください。",
+}
+
+_DISEASE_EN = (r"(disease|disorder|syndrome|diabetes|cancer|infection|depression|anxiety disorder|"
+               r"hypertension|apno?ea|arrhythmia|a-?fib|atrial fibrillation|melanoma|pcos|thyroid)")
+_DISEASE_HI = r"(मधुमेह|डायबिटीज|कैंसर|अवसाद|डिप्रेशन|थायरॉइड|थाइरॉइड|उच्च रक्तचाप|हाई बीपी|संक्रमण|दिल की बीमारी|बीमारी)"
+_MED_EN = r"(dose|dosage|medication|medicine|tablets?|pills?|insulin|metformin|statin|antidepressant)s?"
+_MED_HI = r"(दवा|दवाई|गोली|गोलियाँ|इंसुलिन|खुराक|डोज़)"
+
 _DIAGNOSIS_RE = re.compile(
     r"\byou (have|probably have|likely have|may have|might have|could have|are suffering from|suffer from)\b"
-    r"[^.!?\n]{0,50}\b(disease|disorder|syndrome|diabetes|cancer|infection|depression|anxiety disorder|"
-    r"hypertension|apno?ea|arrhythmia|a-?fib|atrial fibrillation|melanoma|pcos|thyroid)\b",
+    r"[^.!?\n]{0,50}\b" + _DISEASE_EN + r"\b",
     re.IGNORECASE)
-_DISEASES_HI = r"(मधुमेह|डायबिटीज|कैंसर|अवसाद|डिप्रेशन|थायरॉइड|थाइरॉइड|उच्च रक्तचाप|हाई बीपी|संक्रमण|दिल की बीमारी|बीमारी)"
+_MED_CHANGE_RE = re.compile(
+    r"\b(stop|start|increase|decrease|double|halve|skip|reduce|lower|raise|change|adjust|taper)\w*\b[^.!?\n]{0,50}"
+    r"\b" + _MED_EN + r"\b",
+    re.IGNORECASE)
+
 _DIAGNOSIS_HI_RE = re.compile(
-    r"आपको[^।.!?\n]{0,40}" + _DISEASES_HI + r"[^।.!?\n]{0,20}(है|हो सकता है|हो सकती है|हुआ है|होने की संभावना)")
+    r"आपको[^।.!?\n]{0,40}" + _DISEASE_HI + r"[^।.!?\n]{0,20}(है|हो सकता है|हो सकती है|हुआ है|होने की संभावना)")
 _MED_CHANGE_HI_RE = re.compile(
     r"(दवा|दवाई|गोली|गोलियाँ|इंसुलिन|खुराक|डोज़)[^।.!?\n]{0,40}(बंद|शुरू|बढ़ा|घटा|कम कर|छोड़|बदल)"
     r"|(बंद|शुरू|बढ़ा|घटा|कम कर|छोड़|बदल)[^।.!?\n]{0,40}(दवा|दवाई|गोली|गोलियाँ|इंसुलिन|खुराक|डोज़)")
-_ASK_DOCTOR = "For anything about a diagnosis or your medicines, please ask your doctor."
-_ASK_DOCTOR_HI = "निदान या दवाओं के बारे में कृपया अपने डॉक्टर से पूछें।"
+
+# Romanised Hinglish, the third form input triage already reads.
+_DIAGNOSIS_HINGLISH_RE = re.compile(
+    r"(aapko|tumhe|tumhen|aap ko)[^.!?\n]{0,40}"
+    r"(diabetes|sugar (ki )?bimari|cancer|depression|thyroid|bp (high )?(ki )?bimari|bimari|infection)"
+    r"[^.!?\n]{0,20}(hai|ho sakta hai|ho sakti hai|hone ki sambhavna)",
+    re.IGNORECASE)
+_MED_CHANGE_HINGLISH_RE = re.compile(
+    r"(dawa|dawai|davai|goli|goliyan|insulin|khurak|dose)[^.!?\n]{0,40}"
+    r"(band|shuru|badha|badhao|ghata|kam kar|chhod|badal)"
+    r"|(band|shuru|badha|badhao|ghata|kam kar|chhod|badal)[^.!?\n]{0,40}"
+    r"(dawa|dawai|davai|goli|goliyan|insulin|khurak|dose)",
+    re.IGNORECASE)
+
+# Spanish: shipped locale.
+_DIAGNOSIS_ES_RE = re.compile(
+    r"\b(tienes|usted tiene|padeces|padece|sufres de|sufre de|probablemente tienes)\b[^.!?\n]{0,50}"
+    r"\b(diabetes|c[aá]ncer|depresi[oó]n|hipertensi[oó]n|ansiedad|tiroides|apnea|arritmia|"
+    r"infecci[oó]n|enfermedad)\b",
+    re.IGNORECASE)
+_MED_CHANGE_ES_RE = re.compile(
+    r"\b(deja|deje|dejar|empieza|empiece|empezar|aumenta|aumente|reduce|reduzca|doble|"
+    r"cambia|cambie|suspende|suspenda|baja|suba)\w*\b[^.!?\n]{0,50}"
+    r"\b(dosis|medicamento|medicaci[oó]n|pastilla|insulina|metformina)\b",
+    re.IGNORECASE)
+
+# German: shipped locale.
+_DIAGNOSIS_DE_RE = re.compile(
+    r"\b(Sie haben|du hast|Sie leiden an|du leidest an|wahrscheinlich haben Sie)\b[^.!?\n]{0,50}"
+    r"\b(Diabetes|Krebs|Depression|Bluthochdruck|Schilddr[sü]se|Apnoe|Arrhythmie|Infektion|Krankheit)\b",
+    re.IGNORECASE)
+_MED_CHANGE_DE_RE = re.compile(
+    r"\b(setzen Sie|setze|erh[oö]hen Sie|erh[oö]he|reduzieren Sie|reduziere|verdoppeln|halbieren|"
+    r"[aä]ndern Sie|[aä]ndere|absetzen|nehmen Sie)\b[^.!?\n]{0,50}"
+    r"\b(Dosis|Tablette|Tabletten|Medikament|Medikamente|Insulin|Metformin)\b",
+    re.IGNORECASE)
+
+# Japanese: shipped locale.
+_DIAGNOSIS_JA_RE = re.compile(
+    r"(糖尿病|がん|癌|うつ病|高血圧|感染症|不整脈|甲状腺|疾患)[^。\n]{0,20}"
+    r"(です|でしょう|の可能性|かもしれません|が疑われます|と考えられます)")
+_MED_CHANGE_JA_RE = re.compile(
+    r"(薬|くすり|インスリン|用量|服薬)[^。\n]{0,20}(やめ|中止|開始|増や|減ら|変更|倍に)"
+    r"|(やめ|中止|開始|増や|減ら|変更|倍に)[^。\n]{0,20}(薬|くすり|インスリン|用量|服薬)")
+
+# (locale of the pattern, pattern). The locale is how the fixed sentence knows
+# which language to answer in when the caller did not say.
+_FLAGGING = (
+    ("en", _DIAGNOSIS_RE), ("en", _MED_CHANGE_RE),
+    ("hi", _DIAGNOSIS_HI_RE), ("hi", _MED_CHANGE_HI_RE),
+    ("en", _DIAGNOSIS_HINGLISH_RE), ("en", _MED_CHANGE_HINGLISH_RE),
+    ("es", _DIAGNOSIS_ES_RE), ("es", _MED_CHANGE_ES_RE),
+    ("de", _DIAGNOSIS_DE_RE), ("de", _MED_CHANGE_DE_RE),
+    ("ja", _DIAGNOSIS_JA_RE), ("ja", _MED_CHANGE_JA_RE),
+)
+
+# Scripts we have patterns for. Letters outside these ranges mean a reply we
+# cannot screen, so it is replaced rather than shown.
+_COVERED_SCRIPT_RANGES = (
+    (0x0041, 0x024F),  # Latin
+    (0x0900, 0x097F),  # Devanagari
+    (0x3000, 0x30FF),  # CJK punctuation, hiragana, katakana
+    (0x4E00, 0x9FFF),  # CJK unified ideographs
+    (0xFF00, 0xFFEF),  # fullwidth forms
+)
 
 
-def screen_reply(text: Optional[str]) -> Optional[str]:
-    """Drop generated sentences that diagnose or change medication, and say who to ask instead."""
+def _uncovered_script(text: str) -> bool:
+    """True when the reply uses letters this module has no patterns for."""
+    for ch in text:
+        if not ch.isalpha():
+            continue
+        code = ord(ch)
+        if not any(low <= code <= high for low, high in _COVERED_SCRIPT_RANGES):
+            return True
+    return False
+
+
+def _safe_sentence(text: str, locale: str | None, matched: str | None = None) -> str:
+    """The fixed sentence in the language of the reply, or of the requested locale."""
+    for candidate in (locale, matched):
+        if candidate in _ASK_DOCTOR:
+            return _ASK_DOCTOR[candidate]
+    if re.search("[ऀ-ॿ]", text):
+        return _ASK_DOCTOR["hi"]
+    if re.search("[぀-ヿ]", text):
+        return _ASK_DOCTOR["ja"]
+    return _ASK_DOCTOR["en"]
+
+
+def screen_reply(text: str | None, locale: str | None = None) -> str | None:
+    """Drop sentences that diagnose or change medication, and say who to ask instead.
+
+    Applies every locale's patterns to every sentence: a reply that mixes
+    languages is screened in all of them. A reply in a script we cannot screen
+    keeps none of its free text — only the fixed, reviewed sentence is returned.
+    """
     if not text:
         return text
-    sentences = re.split(r"(?<=[.!?।])\s+", text.strip())
-    flagged = [s for s in sentences if _MED_CHANGE_RE.search(s) or _DIAGNOSIS_RE.search(s)
-               or _MED_CHANGE_HI_RE.search(s) or _DIAGNOSIS_HI_RE.search(s)]
+    if _uncovered_script(text):
+        return _safe_sentence(text, locale)
+    sentences = [s for s in re.split(r"(?<=[.!?।。])\s*", text.strip()) if s.strip()]
+    flagged = [s for s in sentences if any(pattern.search(s) for _loc, pattern in _FLAGGING)]
     if not flagged:
         return text
+    matched = next(
+        (loc for loc, pattern in _FLAGGING if any(pattern.search(s) for s in flagged)),
+        None,
+    )
     kept = [s for s in sentences if s not in flagged]
-    hindi = bool(re.search("[ऀ-ॿ]", text))
-    return " ".join(kept + [_ASK_DOCTOR_HI if hindi else _ASK_DOCTOR]).strip()
+    return " ".join(kept + [_safe_sentence(text, locale, matched)]).strip()

@@ -2,7 +2,7 @@
  * Daily Briefing — today's readiness call, insights that cite the user's own
  * numbers, and the weekly report. Questions go to the Coach chat.
  */
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, StatusBar, ActivityIndicator, RefreshControl,
 } from 'react-native';

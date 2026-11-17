@@ -10,7 +10,7 @@ Based on 2025 EPA/ACSM guidelines:
 """
 
 import time
-from typing import Dict, List, Optional, Any
+from typing import Any
 
 
 class EnvironmentalHealthService:
@@ -18,9 +18,9 @@ class EnvironmentalHealthService:
 
     def __init__(self):
         # Readings keyed by location, from a provider or a monitor.
-        self._air_readings: Dict[str, Dict[str, Any]] = {}
-        self._uv_readings: Dict[str, Dict[str, Any]] = {}
-        self.locations: Dict[str, Dict] = {}
+        self._air_readings: dict[str, dict[str, Any]] = {}
+        self._uv_readings: dict[str, dict[str, Any]] = {}
+        self.locations: dict[str, dict] = {}
         self._init_aqi_scale()
 
     def _init_aqi_scale(self):
@@ -50,7 +50,7 @@ class EnvironmentalHealthService:
             "unhealthy"
         )
 
-    def record_air_quality(self, location: str, aqi: int, pollutants: Optional[Dict] = None) -> Dict[str, Any]:
+    def record_air_quality(self, location: str, aqi: int, pollutants: dict | None = None) -> dict[str, Any]:
         """
         Store a reading for a location, from a provider or a monitor.
 
@@ -64,7 +64,7 @@ class EnvironmentalHealthService:
         }
         return {"recorded": True, "location": location, "aqi": int(aqi)}
 
-    async def fetch_air_quality(self, location: str) -> Dict[str, Any]:
+    async def fetch_air_quality(self, location: str) -> dict[str, Any]:
         """Fetch a live reading, record it, and return the interpreted result."""
         from app.services import open_meteo
 
@@ -77,7 +77,7 @@ class EnvironmentalHealthService:
         result["observed_at"] = reading["observed_at"]
         return result
 
-    async def fetch_uv_index(self, location: str) -> Dict[str, Any]:
+    async def fetch_uv_index(self, location: str) -> dict[str, Any]:
         from app.services import open_meteo
 
         reading = await open_meteo.uv_index(location)
@@ -89,13 +89,13 @@ class EnvironmentalHealthService:
         result["observed_at"] = reading["observed_at"]
         return result
 
-    async def fetch_outdoor_exercise_safety(self, location: str, activity: str = "running") -> Dict[str, Any]:
+    async def fetch_outdoor_exercise_safety(self, location: str, activity: str = "running") -> dict[str, Any]:
         """Refresh both readings, then judge conditions."""
         await self.fetch_air_quality(location)
         await self.fetch_uv_index(location)
         return self.get_outdoor_exercise_safety(location, activity)
 
-    def get_air_quality(self, location: str) -> Dict[str, Any]:
+    def get_air_quality(self, location: str) -> dict[str, Any]:
         """
         Air quality for a location, from the last recorded reading.
 
@@ -133,12 +133,12 @@ class EnvironmentalHealthService:
             "exercise_recommendation": self._get_exercise_recommendation(aqi),
         }
 
-    def record_uv_index(self, location: str, uv_index: float) -> Dict[str, Any]:
+    def record_uv_index(self, location: str, uv_index: float) -> dict[str, Any]:
         """Store a UV index reading for a location."""
         self._uv_readings[location] = {"uv_index": float(uv_index), "recorded_at": time.time()}
         return {"recorded": True, "location": location, "uv_index": float(uv_index)}
 
-    def get_uv_index(self, location: str) -> Dict[str, Any]:
+    def get_uv_index(self, location: str) -> dict[str, Any]:
         """UV index for a location, from the last recorded reading."""
         reading = self._uv_readings.get(location)
         if reading is None:
@@ -169,7 +169,7 @@ class EnvironmentalHealthService:
             "safe_exposure_minutes": scale["burn_time_minutes"],
         }
 
-    def get_outdoor_exercise_safety(self, location: str, activity: str = "running") -> Dict[str, Any]:
+    def get_outdoor_exercise_safety(self, location: str, activity: str = "running") -> dict[str, Any]:
         """Whether conditions suit training outdoors, when both readings exist."""
         aqi_data = self.get_air_quality(location)
         uv_data = self.get_uv_index(location)
@@ -218,7 +218,7 @@ class EnvironmentalHealthService:
             "tips": self._get_exercise_tips(activity, safety),
         }
 
-    def track_pollution_exposure(self, user_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    def track_pollution_exposure(self, user_id: str, data: dict[str, Any]) -> dict[str, Any]:
         """Track personal pollution exposure throughout the day."""
         return {
             "user_id": user_id,
@@ -232,7 +232,7 @@ class EnvironmentalHealthService:
             "tips": ["Use air purifier indoors during high AQI", "Keep car windows closed with recirculation on", "Wear N95 mask during commute on bad air days"],
         }
 
-    def get_indoor_air_quality_tips(self) -> List[Dict]:
+    def get_indoor_air_quality_tips(self) -> list[dict]:
         """Get indoor air quality improvement tips."""
         return [
             {"area": "Ventilation", "tips": ["Open windows for 10 min daily", "Use exhaust fans while cooking"], "impact": "high"},
@@ -254,7 +254,7 @@ class EnvironmentalHealthService:
         else:
             return "Avoid all outdoor exercise. Use indoor facilities."
 
-    def _get_exercise_tips(self, activity: str, safety: str) -> List[str]:
+    def _get_exercise_tips(self, activity: str, safety: str) -> list[str]:
         tips = []
         if safety == "unsafe":
             tips = ["Exercise indoors", "Use treadmill or indoor cycling", "Do yoga or bodyweight exercises at home"]

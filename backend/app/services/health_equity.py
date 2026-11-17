@@ -2,9 +2,8 @@
 Health Equity — Community health scoring, intervention recommendations, resource optimization
 Addresses social determinants of health for underserved communities.
 """
-from datetime import datetime
-from typing import Dict, List, Optional
 import uuid
+from datetime import datetime
 
 
 class HealthEquityService:
@@ -46,10 +45,10 @@ class HealthEquityService:
     RESOURCE_TYPES = ["food_bank", "health_clinic", "mental_health_center", "housing_assistance", "job_center", "legal_aid", "pharmacy", "dental_clinic", "urgent_care", "community_center"]
 
     def __init__(self):
-        self.community_profiles: Dict[str, dict] = {}
-        self.interventions: Dict[str, List[dict]] = {}
-        self.resources: Dict[str, List[dict]] = {}
-        self.outcomes: Dict[str, List[dict]] = {}
+        self.community_profiles: dict[str, dict] = {}
+        self.interventions: dict[str, list[dict]] = {}
+        self.resources: dict[str, list[dict]] = {}
+        self.outcomes: dict[str, list[dict]] = {}
 
     def create_community_profile(self, community_id: str, name: str, population: int, demographics: dict = None) -> dict:
         profile = {
@@ -64,11 +63,11 @@ class HealthEquityService:
         self.community_profiles[community_id] = profile
         return profile
 
-    def get_communities(self) -> List[dict]:
+    def get_communities(self) -> list[dict]:
         """Communities registered by the current user."""
         return list(self.community_profiles.values())
 
-    def calculate_sdoh_score(self, community_id: str, category_scores: Dict[str, float]) -> dict:
+    def calculate_sdoh_score(self, community_id: str, category_scores: dict[str, float]) -> dict:
         profile = self.community_profiles.get(community_id)
         if not profile:
             return {"error": "Community not found"}
@@ -96,7 +95,7 @@ class HealthEquityService:
         
         return {"community_id": community_id, "overall_score": overall, "grade": profile["equity_grade"], "categories": category_results, "calculated_at": datetime.now().isoformat()}
 
-    def get_interventions(self, category: str = None) -> List[dict]:
+    def get_interventions(self, category: str = None) -> list[dict]:
         interventions = []
         for cat, items in self.INTERVENTION_LIBRARY.items():
             if category and cat != category:
@@ -105,7 +104,7 @@ class HealthEquityService:
                 interventions.append({**item, "category": cat})
         return interventions
 
-    def recommend_interventions(self, community_id: str) -> List[dict]:
+    def recommend_interventions(self, community_id: str) -> list[dict]:
         profile = self.community_profiles.get(community_id)
         if not profile or not profile.get("sdoh_scores"):
             return []
@@ -113,7 +112,7 @@ class HealthEquityService:
         weak_categories = [k for k, v in profile["sdoh_scores"].items() if v["score"] < 60]
         recommendations = []
         for cat in weak_categories:
-            cat_name = cat.replace("_", " ")
+            cat.replace("_", " ")
             for intervention in self.INTERVENTION_LIBRARY.get(cat, []):
                 recommendations.append({**intervention, "target_category": cat, "priority": "high" if intervention["impact"] == "high" else "medium"})
         
@@ -124,7 +123,7 @@ class HealthEquityService:
         self.resources.setdefault(community_id, []).append(resource)
         return resource
 
-    def get_resources(self, community_id: str, resource_type: str = None) -> List[dict]:
+    def get_resources(self, community_id: str, resource_type: str = None) -> list[dict]:
         resources = self.resources.get(community_id, [])
         if resource_type:
             resources = [r for r in resources if r["type"] == resource_type]

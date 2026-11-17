@@ -2,7 +2,6 @@
 Wearable Realtime Service — Live HR streaming, step counting, sleep detection
 """
 import time
-from typing import Optional
 from collections import deque
 
 

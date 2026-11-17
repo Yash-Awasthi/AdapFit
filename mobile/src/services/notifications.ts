@@ -1,8 +1,4 @@
-/**
- * Smart Notification System — Medication reminders, emergency alerts,
- * health check-ins, and intelligent timing based on user patterns.
- */
-import { Platform } from 'react-native';
+
 
 // ─── Notification Types ───────────────────────────────────────
 export type NotificationType =

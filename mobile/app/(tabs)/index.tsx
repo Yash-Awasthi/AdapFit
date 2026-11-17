@@ -3,24 +3,23 @@
  * Modern glassmorphism design with animated elements, health metrics, quick actions.
  * Uses Reanimated worklets for all animations (UI thread).
  */
-import React, { useCallback } from 'react';
+import { useCallback } from 'react';
 import {
   View, Text, ScrollView, StyleSheet, TouchableOpacity,
-  RefreshControl, useWindowDimensions,
+  RefreshControl, 
 } from 'react-native';
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, spacing, radius } from '../../src/theme';
+import { colors, spacing, } from '../../src/theme';
 import { useGrid } from '../../src/theme/layout';
 import {
   ScoreRing, GradientCard, GlassCard, HealthMetricMini,
   SectionHeaderPremium, QuickAction,
 } from '../../src/components/PremiumComponents';
 import { MetricCardWithChart } from '../../src/components/InteractiveCharts';
-import { SwipeableCard } from '../../src/components/GestureSystem';
 
 import { FloatingActionButton } from '../../src/components/NavigationHelpers';
 import { TodayDecision } from '../../src/components/TodayDecision';
@@ -71,7 +70,6 @@ interface HydrationToday {
 export default function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { width: screenWidth } = useWindowDimensions();
   const grid = useGrid(3);
   const greeting = getGreeting();
 
@@ -207,7 +205,7 @@ export default function HomeScreen() {
       {/* Quick Actions Row */}
       <View style={styles.section}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.quickActionsScroll}>
-          {quickActions.map((action, i) => (
+          {quickActions.map((action, _i) => (
             <QuickAction
               key={action.label}
               icon={action.icon}

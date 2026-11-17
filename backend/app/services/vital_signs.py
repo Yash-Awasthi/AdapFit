@@ -17,8 +17,7 @@ Features:
 - ECG readings recorded from a connected device
 """
 import time
-from typing import Optional
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 
 @dataclass
@@ -28,9 +27,9 @@ class ECGReading:
     rhythm: str  # normal, atrial_fibrillation, bradycardia, tachycardia
     # None when the recording device did not report the interval. Never filled
     # in with a plausible value: an absent interval must stay visibly absent.
-    pr_interval_ms: Optional[float]
-    qrs_duration_ms: Optional[float]
-    qt_interval_ms: Optional[float]
+    pr_interval_ms: float | None
+    qrs_duration_ms: float | None
+    qt_interval_ms: float | None
     abnormalities: list[str]
 
 
@@ -41,7 +40,7 @@ class SpO2Reading:
     confidence: str  # high, medium, low
     # From the pulse source that supplied it, if any. The R-ratio yields
     # saturation only, so this is None unless a device reported a pulse.
-    pulse_rate: Optional[int]
+    pulse_rate: int | None
     classification: str  # normal, mild_hypoxemia, moderate_hypoxemia, severe
 
 
@@ -100,10 +99,10 @@ class VitalSignsService:
         self,
         heart_rate: int,
         rhythm: str = "normal",
-        pr_interval_ms: Optional[float] = None,
-        qrs_duration_ms: Optional[float] = None,
-        qt_interval_ms: Optional[float] = None,
-        abnormalities: Optional[list[str]] = None,
+        pr_interval_ms: float | None = None,
+        qrs_duration_ms: float | None = None,
+        qt_interval_ms: float | None = None,
+        abnormalities: list[str] | None = None,
     ) -> dict:
         """
         Store an ECG a device actually measured.
@@ -150,7 +149,7 @@ class VitalSignsService:
 
     # === SpO2 ===
 
-    def estimate_spo2(self, red_avg: float, infrared_avg: float, pulse_rate: Optional[int] = None) -> dict:
+    def estimate_spo2(self, red_avg: float, infrared_avg: float, pulse_rate: int | None = None) -> dict:
         """
         Estimate blood oxygen from a PPG signal by the R-value method.
 

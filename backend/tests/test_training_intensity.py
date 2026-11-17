@@ -1,15 +1,16 @@
 """Tests for Training Intensity Distribution Analytics."""
+
 import pytest
-import math
+
 from app.services.training_intensity import (
-    polarization_index,
-    treff_polarization_index,
+    analyze_weekly_distribution,
+    cap_rep_power,
     classify_distribution,
     compute_distribution_from_sessions,
     pmax_envelope,
+    polarization_index,
     should_cap_rep,
-    cap_rep_power,
-    analyze_weekly_distribution,
+    treff_polarization_index,
 )
 
 

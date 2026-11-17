@@ -1,9 +1,10 @@
 """Hydration tracking: log water intake, daily goals, streaks, reminders."""
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
+
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
-from typing import List, Optional
+
 from app.core.durable import durable_dict
 
 router = APIRouter()
@@ -12,7 +13,7 @@ router = APIRouter()
 class HydrateLogRequest(BaseModel):
     amount_ml: int = Field(ge=10, le=5000, examples=[250])
     drink_type: str = Field(default="water", examples=["water", "tea", "coffee", "sports_drink", "juice"])
-    note: Optional[str] = Field(None, max_length=200)
+    note: str | None = Field(None, max_length=200)
 
 
 class HydrateGoalUpdate(BaseModel):
@@ -24,7 +25,7 @@ class HydrateLogResponse(BaseModel):
     id: str
     amount_ml: int
     drink_type: str
-    note: Optional[str]
+    note: str | None
     logged_at: str
 
 
@@ -57,7 +58,7 @@ hydration_goals = durable_dict("app.api.v1.endpoints.hydration.hydration_goals")
 
 
 def _today() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    return datetime.now(UTC).strftime("%Y-%m-%d")
 
 
 def _update_streak(user_id: str) -> tuple[int, int]:
@@ -77,7 +78,7 @@ def _update_streak(user_id: str) -> tuple[int, int]:
 
     # Current streak
     current = 0
-    expected = datetime.now(timezone.utc).date()
+    expected = datetime.now(UTC).date()
     for d_str in met_dates:
         d = datetime.strptime(d_str, "%Y-%m-%d").date()
         diff = (expected - d).days
@@ -146,7 +147,7 @@ async def log_hydration(request: HydrateLogRequest, user_id: str = Query("defaul
         "amount_ml": request.amount_ml,
         "drink_type": request.drink_type,
         "note": request.note,
-        "logged_at": datetime.now(timezone.utc).isoformat(),
+        "logged_at": datetime.now(UTC).isoformat(),
     }
     hydration_logs.setdefault(user_id, []).append(entry)
     return HydrateLogResponse(**entry)
@@ -163,8 +164,8 @@ async def delete_log(log_id: str, user_id: str = Query("default")):
     raise HTTPException(status_code=404, detail="Log not found")
 
 
-@router.get("/logs", response_model=List[HydrateLogResponse])
-async def list_logs(user_id: str = Query("default"), date: Optional[str] = Query(None), limit: int = Query(50, ge=1, le=200)):
+@router.get("/logs", response_model=list[HydrateLogResponse])
+async def list_logs(user_id: str = Query("default"), date: str | None = Query(None), limit: int = Query(50, ge=1, le=200)):
     """List hydration logs."""
     logs = hydration_logs.get(user_id, [])
     if date:
@@ -194,7 +195,7 @@ async def get_stats(user_id: str = Query("default"), days: int = Query(30, ge=7,
     """Get hydration statistics."""
     logs = hydration_logs.get(user_id, [])
     goal = hydration_goals.get(user_id, {}).get("daily_goal_ml", 3000)
-    cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%d")
+    cutoff = (datetime.now(UTC) - timedelta(days=days)).strftime("%Y-%m-%d")
     recent = [l for l in logs if l["logged_at"][:10] >= cutoff]
 
     # Daily totals

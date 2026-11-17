@@ -3,7 +3,7 @@
  * files exported from Garmin, Strava or any app that writes GPX. Nothing here
  * produces a reading the user's own device did not.
  */
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -14,7 +14,7 @@ import { colors, spacing } from '../../src/theme';
 import { GlassCard, SectionHeaderPremium } from '../../src/components/PremiumComponents';
 import { getJson, postJson } from '../../src/services/http';
 import {
-  HealthConnectState, healthConnectState, grantedTypes, requestHealthAccess, syncHealthConnect, openHealthConnectSettings,
+  type HealthConnectState, healthConnectState, grantedTypes, requestHealthAccess, syncHealthConnect, openHealthConnectSettings,
   HC_RECORD_TYPES,
 } from '../../src/services/healthConnect';
 import { plural } from '../../src/utils/plural';

@@ -11,7 +11,7 @@ raw file is discarded after parsing.
 import io
 import time
 import zipfile
-from typing import Iterable, Optional
+from collections.abc import Iterable
 
 MAX_UPLOAD_BYTES = 60 * 1024 * 1024
 
@@ -133,12 +133,12 @@ def parse_raw_file(data: bytes) -> dict[str, str]:
     return out
 
 
-def _copies(genotypes: dict, rsid: str, allele: str) -> Optional[int]:
+def _copies(genotypes: dict, rsid: str, allele: str) -> int | None:
     g = genotypes.get(rsid)
     return None if g is None else g.count(allele)
 
 
-def _apoe(genotypes: dict) -> Optional[str]:
+def _apoe(genotypes: dict) -> str | None:
     a, b = genotypes.get("rs429358"), genotypes.get("rs7412")
     if not a or not b:
         return None
@@ -150,7 +150,7 @@ def _apoe(genotypes: dict) -> Optional[str]:
     return "/".join(sorted(alleles))
 
 
-def _cyp2c19(g: dict) -> Optional[dict]:
+def _cyp2c19(g: dict) -> dict | None:
     tested = [r for r in (*CYP2C19["no_function"], *CYP2C19["increased"]) if r in g]
     if "rs4244285" not in g:
         return None
@@ -169,7 +169,7 @@ def _cyp2c19(g: dict) -> Optional[dict]:
     return {"phenotype": pheno, "snps_read": tested}
 
 
-def _cyp2c9(g: dict) -> Optional[dict]:
+def _cyp2c9(g: dict) -> dict | None:
     if not all(r in g for r in CYP2C9):
         return None
     score = 2.0
@@ -180,7 +180,7 @@ def _cyp2c9(g: dict) -> Optional[dict]:
     return {"phenotype": pheno, "activity_score": score, "snps_read": list(CYP2C9)}
 
 
-def _single(g: dict, rsid: str, allele: str, labels: tuple[str, str, str]) -> Optional[dict]:
+def _single(g: dict, rsid: str, allele: str, labels: tuple[str, str, str]) -> dict | None:
     n = _copies(g, rsid, allele)
     return None if n is None else {"phenotype": labels[n], "snps_read": [rsid]}
 
@@ -190,7 +190,7 @@ class GenomicsInsightsService:
 
     def __init__(self):
         self.genotypes: dict[str, str] = {}
-        self.uploaded_at: Optional[float] = None
+        self.uploaded_at: float | None = None
         self.source_snps = 0
         self.show_apoe = False
 

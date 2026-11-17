@@ -10,18 +10,20 @@ Ponytail: stdlib asyncio + queues. No Redis/Celery dependency.
 """
 
 from __future__ import annotations
+
 import asyncio
+import logging
 import time
 import uuid
-import logging
-from enum import Enum
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Optional, Callable, Any
+from enum import StrEnum
+from typing import Any
 
 logger = logging.getLogger("adapfit.job_queue")
 
 
-class JobStatus(str, Enum):
+class JobStatus(StrEnum):
     PENDING = "pending"
     RUNNING = "running"
     COMPLETED = "completed"
@@ -29,7 +31,7 @@ class JobStatus(str, Enum):
     RETRYING = "retrying"
 
 
-class JobPriority(str, Enum):
+class JobPriority(StrEnum):
     CRITICAL = "critical"  # Process immediately
     HIGH = "high"          # Within 1 second
     NORMAL = "normal"      # Within 5 seconds
@@ -44,16 +46,16 @@ class Job:
     status: JobStatus = JobStatus.PENDING
     priority: JobPriority = JobPriority.NORMAL
     created_at: float = field(default_factory=time.time)
-    started_at: Optional[float] = None
-    completed_at: Optional[float] = None
+    started_at: float | None = None
+    completed_at: float | None = None
     result: Any = None
-    error: Optional[str] = None
+    error: str | None = None
     attempts: int = 0
     max_retries: int = 3
     timeout_seconds: float = 300
 
     @property
-    def duration_ms(self) -> Optional[float]:
+    def duration_ms(self) -> float | None:
         if self.started_at and self.completed_at:
             return round((self.completed_at - self.started_at) * 1000, 1)
         return None
@@ -133,10 +135,10 @@ class JobQueue:
         logger.debug(f"Job {job.job_id} ({job_type}) submitted with {priority.value} priority")
         return job.job_id
 
-    def get_job(self, job_id: str) -> Optional[Job]:
+    def get_job(self, job_id: str) -> Job | None:
         return self._jobs.get(job_id)
 
-    def get_jobs(self, status: Optional[JobStatus] = None, limit: int = 50) -> list[Job]:
+    def get_jobs(self, status: JobStatus | None = None, limit: int = 50) -> list[Job]:
         jobs = list(self._jobs.values())
         if status:
             jobs = [j for j in jobs if j.status == status]
@@ -161,7 +163,7 @@ class JobQueue:
                 _, _, job_id = await asyncio.wait_for(
                     self._queue.get(), timeout=1.0
                 )
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 continue
             except asyncio.CancelledError:
                 break
@@ -191,7 +193,7 @@ class JobQueue:
                 self._stats["completed"] += 1
                 logger.debug(f"Job {job_id} completed in {job.duration_ms}ms")
 
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 job.error = f"Timeout after {job.timeout_seconds}s"
                 self._handle_failure(job)
 
@@ -226,7 +228,7 @@ job_queue = JobQueue(max_workers=3)
 async def _handle_ml_inference(payload: dict) -> dict:
     """Handle ML inference job."""
     model = payload.get("model", "default")
-    data = payload.get("data", {})
+    payload.get("data", {})
     return {"model": model, "predictions": {}, "latency_ms": 50}
 
 
@@ -239,7 +241,7 @@ async def _handle_data_sync(payload: dict) -> dict:
 async def _handle_notification(payload: dict) -> dict:
     """Handle notification delivery job."""
     user_id = payload.get("user_id", "")
-    message = payload.get("message", "")
+    payload.get("message", "")
     return {"user_id": user_id, "delivered": True}
 
 

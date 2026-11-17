@@ -1,7 +1,8 @@
 """AI Recipe Generator API"""
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Optional
+
 from app.services.recipe_generator import recipe_generator_service
 
 router = APIRouter()

@@ -7,14 +7,15 @@ Provides route-level dependencies for protecting endpoints:
 - require_admin: Require admin role
 - require_owner_or_admin: Require resource owner or admin
 """
-from typing import Optional
-from fastapi import Depends, Header, HTTPException, status
+
+from fastapi import Header, HTTPException, status
+
 from app.core.auth import decode_access_token, user_manager
 from app.core.config import settings
 from app.middleware.auth import auth_bypass_active
 
 
-def _extract_bearer_token(authorization: Optional[str] = Header(None)) -> Optional[str]:
+def _extract_bearer_token(authorization: str | None = Header(None)) -> str | None:
     """Extract JWT token from Authorization header."""
     if not authorization:
         return None
@@ -23,7 +24,7 @@ def _extract_bearer_token(authorization: Optional[str] = Header(None)) -> Option
     return authorization[7:]
 
 
-async def _decode_user_from_token(token: Optional[str]) -> Optional[dict]:
+async def _decode_user_from_token(token: str | None) -> dict | None:
     """Decode and validate JWT, return user dict or None."""
     if not token:
         return None
@@ -54,8 +55,8 @@ async def _dev_user() -> dict:
 
 
 async def get_current_user(
-    authorization: Optional[str] = Header(None),
-) -> Optional[dict]:
+    authorization: str | None = Header(None),
+) -> dict | None:
     """
     Dependency: Extract authenticated user from request.
     Returns None if not authenticated (does NOT raise).
@@ -69,7 +70,7 @@ async def get_current_user(
 
 
 async def require_user(
-    authorization: Optional[str] = Header(None),
+    authorization: str | None = Header(None),
 ) -> dict:
     """
     Dependency: Require valid authentication.
@@ -92,7 +93,7 @@ async def require_user(
 
 
 async def require_admin(
-    authorization: Optional[str] = Header(None),
+    authorization: str | None = Header(None),
 ) -> dict:
     """
     Dependency: Require admin or superadmin role.
@@ -117,7 +118,7 @@ def require_owner_or_owner_id(user_id: str):
         async def get_item(item_id: str, user: dict = Depends(require_owner_or_owner_id("me"))):
             ...
     """
-    async def _check(authorization: Optional[str] = Header(None)) -> dict:
+    async def _check(authorization: str | None = Header(None)) -> dict:
         user = await require_user(authorization)
         if user["id"] == user_id or user.get("role") in ("admin", "superadmin"):
             return user
@@ -130,8 +131,8 @@ def require_owner_or_owner_id(user_id: str):
 
 # Default dependency for most endpoints — extracts user_id from query or body
 async def get_user_id(
-    user_id: Optional[str] = None,
-    authorization: Optional[str] = Header(None),
+    user_id: str | None = None,
+    authorization: str | None = Header(None),
 ) -> str:
     """
     Extract user_id from query parameter or authenticated token.
@@ -146,7 +147,7 @@ async def get_user_id(
     return "default"
 
 
-def ensure_owner(caller: dict, user_id: Optional[str]) -> None:
+def ensure_owner(caller: dict, user_id: str | None) -> None:
     """
     Raise 403 unless the caller is the named user or an admin.
 
@@ -180,7 +181,7 @@ def ensure_owner(caller: dict, user_id: Optional[str]) -> None:
 WS_POLICY_VIOLATION = 1008
 
 
-async def authenticate_websocket(websocket, expected_user_id: Optional[str] = None) -> Optional[dict]:
+async def authenticate_websocket(websocket, expected_user_id: str | None = None) -> dict | None:
     """
     Authenticate a WebSocket handshake and return the caller's user record.
 
@@ -208,10 +209,9 @@ async def authenticate_websocket(websocket, expected_user_id: Optional[str] = No
         await websocket.close(code=WS_POLICY_VIOLATION, reason="Authentication required")
         return None
 
-    if expected_user_id and user["id"] != expected_user_id:
-        if user.get("role") not in ("admin", "superadmin"):
-            await websocket.close(code=WS_POLICY_VIOLATION, reason="Not the owner of this connection")
-            return None
+    if expected_user_id and user["id"] != expected_user_id and user.get("role") not in ("admin", "superadmin"):
+        await websocket.close(code=WS_POLICY_VIOLATION, reason="Not the owner of this connection")
+        return None
 
     from app.core import privacy
     from app.core.per_user import CURRENT_USER

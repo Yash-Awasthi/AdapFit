@@ -147,8 +147,8 @@ def test_deletion_waits_out_the_grace_period_then_erases_shared_records():
     assert asyncio.run(user_manager.get_user(uid)) is None
     held = str(asyncio.run(durable.export_shared(uid))) + str(privacy._records.peek(uid))
     assert uid not in held and "2026-09-01" not in held
-    from app.api.v1.endpoints.goals import goal_logs
     from app.api.v1.endpoints.community import community_comments, community_likes, shared_workouts
+    from app.api.v1.endpoints.goals import goal_logs
     assert goal["id"] not in goal_logs
     assert post["id"] in shared_workouts and not community_comments.get(post["id"])
     assert uid not in community_likes.get(post["id"], set())

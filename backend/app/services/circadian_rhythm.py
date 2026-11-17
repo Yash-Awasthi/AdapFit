@@ -11,11 +11,8 @@ Features:
 - Shift work adaptation strategies
 - Seasonal rhythm adjustments
 """
-import time
 import math
-from typing import Optional
-from dataclasses import dataclass, field
-
+import time
 
 CHRONOTYPES = {
     "lion": {
@@ -65,7 +62,7 @@ CHRONOTYPES = {
 }
 
 
-def _minutes_of_day(entry: dict) -> Optional[int]:
+def _minutes_of_day(entry: dict) -> int | None:
     # Energy entries store "time_of_day", light entries store "time".
     stamp = entry.get("time_of_day") or entry.get("time")
     if not isinstance(stamp, str) or ":" not in stamp:
@@ -125,7 +122,7 @@ class CircadianRhythmService:
         """Assess chronotype based on questionnaire answers."""
         wake_pref = answers.get("wake_preference", 7)
         energy_peak = answers.get("energy_peak", 12)
-        sleep_pref = answers.get("sleep_preference", 23)
+        answers.get("sleep_preference", 23)
 
         if wake_pref <= 6 and energy_peak <= 12:
             chronotype = "lion"

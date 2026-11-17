@@ -3,8 +3,7 @@ AdapFit Coach Prompt Templates
 Structured prompt engineering for different coaching scenarios.
 Each template uses context-aware variable injection for personalized responses.
 """
-from typing import Dict, Any, Optional
-import json
+from typing import Any
 
 from app.services.safety_policy import SAFETY_RULES
 
@@ -170,9 +169,9 @@ If high confidence, confirm and offer to log it.
     def build_prompt(
         cls,
         template: str,
-        context: Optional[Dict[str, Any]] = None,
+        context: dict[str, Any] | None = None,
         user_message: str = "",
-        extra: Optional[Dict[str, Any]] = None,
+        extra: dict[str, Any] | None = None,
     ) -> str:
         """Build a complete prompt from template + context."""
         context_str = template
@@ -192,7 +191,7 @@ If high confidence, confirm and offer to log it.
         return f"{cls.BASE_SYSTEM}\n\n{context_str}\n\nUser: {user_message}"
 
     @classmethod
-    def get_system_prompt(cls, context: Optional[Dict[str, Any]] = None) -> str:
+    def get_system_prompt(cls, context: dict[str, Any] | None = None) -> str:
         """Get the base system prompt with optional context injection."""
         if context:
             context_block = "\n".join(

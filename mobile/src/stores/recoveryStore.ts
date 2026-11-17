@@ -41,7 +41,7 @@ export const useRecoveryStore = create<RecoveryStore>((set) => ({
         }
       }
       set({ data: null, loading: false });
-    } catch (e) {
+    } catch (_e) {
       set({ error: 'Failed to fetch recovery data', loading: false });
     }
   },

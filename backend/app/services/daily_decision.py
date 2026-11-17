@@ -7,12 +7,11 @@ never selects the state, so a recommendation can always be traced to the
 numbers that produced it.
 """
 from dataclasses import dataclass, field
-from enum import Enum
-from typing import Any, Optional
+from enum import StrEnum
+from typing import Any
 
 
-
-class Decision(str, Enum):
+class Decision(StrEnum):
     TRAIN = "TRAIN"
     REDUCE = "REDUCE"
     RECOVER = "RECOVER"
@@ -45,14 +44,14 @@ SEVERE_FATIGUE = 3
 @dataclass
 class DecisionSignals:
     """Everything the rules are allowed to consider."""
-    recovery_score: Optional[float] = None
-    acwr: Optional[float] = None
-    sleep_hours: Optional[float] = None
-    sleep_score: Optional[float] = None
-    hrv_z_score: Optional[float] = None
-    soreness: Optional[float] = None       # 1 very sore - 10 fresh
-    fatigue: Optional[float] = None        # 1 exhausted - 10 energized
-    resting_hr_delta: Optional[float] = None
+    recovery_score: float | None = None
+    acwr: float | None = None
+    sleep_hours: float | None = None
+    sleep_score: float | None = None
+    hrv_z_score: float | None = None
+    soreness: float | None = None       # 1 very sore - 10 fresh
+    fatigue: float | None = None        # 1 exhausted - 10 energized
+    resting_hr_delta: float | None = None
     pain_flagged: bool = False
     illness_flagged: bool = False
     data_completeness: float = 0.0         # 0-1
@@ -67,7 +66,7 @@ class DailyDecision:
     confidence: str = "low"
     intensity_ceiling_pct: int = 100
     signals_used: dict[str, Any] = field(default_factory=dict)
-    safety_override: Optional[str] = None
+    safety_override: str | None = None
 
     def to_dict(self) -> dict:
         return {
@@ -207,10 +206,10 @@ def decide(signals: DecisionSignals) -> DailyDecision:
 
 
 def signals_from_logs(
-    recovery_log: Optional[dict],
-    checkin: Optional[dict],
-    acwr: Optional[float],
-    workout_logs: Optional[list[dict]] = None,
+    recovery_log: dict | None,
+    checkin: dict | None,
+    acwr: float | None,
+    workout_logs: list[dict] | None = None,
 ) -> DecisionSignals:
     """Assemble decision signals from whatever the stores actually hold."""
     recovery_log = recovery_log or {}

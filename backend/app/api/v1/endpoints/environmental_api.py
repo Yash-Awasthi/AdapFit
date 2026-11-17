@@ -1,7 +1,9 @@
 """Environmental Health API endpoints."""
+from typing import Any
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Any, Dict, Optional
+
 from app.services.environmental_health import environmental_health_service
 
 router = APIRouter(prefix="/environmental", tags=["Environmental Health"])
@@ -11,7 +13,7 @@ class AirQualityReading(BaseModel):
     """A measurement from an air quality provider or a monitor."""
     location: str
     aqi: int
-    pollutants: Optional[Dict[str, Any]] = None
+    pollutants: dict[str, Any] | None = None
 
 
 class UVReading(BaseModel):

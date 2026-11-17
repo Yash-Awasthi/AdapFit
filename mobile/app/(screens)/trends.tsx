@@ -2,7 +2,8 @@
  * Trends Screen — Premium Health Analytics & Trends Dashboard
  * Interactive charts, trend analysis, health insights
  */
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import type React from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet,
   Animated, ActivityIndicator,
@@ -341,7 +342,7 @@ export default function TrendsScreen() {
               <Text style={styles.emptyChartText}>No insights yet — keep logging recovery and workouts to unlock them.</Text>
             </GlassCard>
           ) : (
-            insights.map((insight, i) => (
+            insights.map((insight, _i) => (
               <GlassCard key={insight.title} variant="light" style={styles.insightCard}>
                 <View style={styles.insightRow}>
                   <View style={[styles.insightIcon, { backgroundColor: insight.color + '15' }]}>

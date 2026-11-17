@@ -1,5 +1,4 @@
 """Symptom triage: how soon to get care, with red-flag checks. Never a diagnosis."""
-from typing import List
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
@@ -14,7 +13,7 @@ class SymptomCheckRequest(BaseModel):
     symptom: str = Field(min_length=2, max_length=40)
     severity: int = Field(ge=1, le=10)
     days: float = Field(0, ge=0, le=3650)
-    red_flags: List[str] = Field(default_factory=list, max_length=10)
+    red_flags: list[str] = Field(default_factory=list, max_length=10)
     note: str = Field("", max_length=300)
 
 

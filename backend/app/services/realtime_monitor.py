@@ -1,10 +1,8 @@
 """
 Real-Time Health Monitoring — WebSocket streaming, threshold alerts, emergency detection
 """
-from datetime import datetime, timedelta
-from typing import Dict, List, Optional, Any
 import uuid
-import math
+from datetime import datetime
 
 
 class RealtimeHealthMonitor:
@@ -51,11 +49,11 @@ class RealtimeHealthMonitor:
     }
 
     def __init__(self):
-        self.active_sessions: Dict[str, dict] = {}
-        self.vital_buffers: Dict[str, List[dict]] = {}
-        self.alerts: Dict[str, List[dict]] = {}
-        self.care_team_notifications: Dict[str, List[dict]] = {}
-        self.connected_devices: Dict[str, List[dict]] = {}
+        self.active_sessions: dict[str, dict] = {}
+        self.vital_buffers: dict[str, list[dict]] = {}
+        self.alerts: dict[str, list[dict]] = {}
+        self.care_team_notifications: dict[str, list[dict]] = {}
+        self.connected_devices: dict[str, list[dict]] = {}
 
     def start_monitoring_session(self, user_id: str, device_id: str = "phone") -> dict:
         session_id = str(uuid.uuid4())
@@ -99,7 +97,7 @@ class RealtimeHealthMonitor:
         
         return {"reading": reading, "alert": alert}
 
-    def _check_threshold(self, vital_type: str, value: float, user_id: str) -> Optional[dict]:
+    def _check_threshold(self, vital_type: str, value: float, user_id: str) -> dict | None:
         thresholds = self.VITAL_THRESHOLDS.get(vital_type)
         if not thresholds:
             return None
@@ -184,11 +182,11 @@ class RealtimeHealthMonitor:
         
         return self.get_session_data(session_id)
 
-    def get_user_monitoring_history(self, user_id: str, limit: int = 10) -> List[dict]:
+    def get_user_monitoring_history(self, user_id: str, limit: int = 10) -> list[dict]:
         sessions = [s for s in self.active_sessions.values() if s["user_id"] == user_id]
         return sorted(sessions, key=lambda x: x["started_at"], reverse=True)[:limit]
 
-    def get_care_team_notifications(self, user_id: str, limit: int = 20) -> List[dict]:
+    def get_care_team_notifications(self, user_id: str, limit: int = 20) -> list[dict]:
         return self.care_team_notifications.get(user_id, [])[-limit:]
 
     def register_device(self, user_id: str, device_type: str, device_name: str) -> dict:

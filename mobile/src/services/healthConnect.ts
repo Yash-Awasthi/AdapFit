@@ -8,7 +8,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import { postJson } from './http';
-import { DeviceRecord, HC_RECORD_TYPES, HcType, toDeviceRecord } from './healthRecords';
+import { type DeviceRecord, HC_RECORD_TYPES, type HcType, toDeviceRecord } from './healthRecords';
 
 export { HC_RECORD_TYPES };
 

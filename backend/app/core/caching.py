@@ -2,8 +2,7 @@
 TTL-Based In-Memory Cache for API Responses
 """
 import time
-from typing import Optional, Any
-from functools import wraps
+from typing import Any
 
 
 class TTLCache:
@@ -15,7 +14,7 @@ class TTLCache:
         self._hits = 0
         self._misses = 0
 
-    def get(self, key: str) -> Optional[Any]:
+    def get(self, key: str) -> Any | None:
         if key in self._store:
             value, expiry = self._store[key]
             if time.time() < expiry:
@@ -26,7 +25,7 @@ class TTLCache:
         self._misses += 1
         return None
 
-    def set(self, key: str, value: Any, ttl: Optional[int] = None):
+    def set(self, key: str, value: Any, ttl: int | None = None):
         ttl = ttl or self._default_ttl
         self._store[key] = (value, time.time() + ttl)
 

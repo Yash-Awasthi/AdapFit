@@ -5,10 +5,8 @@ Parses Garmin Connect export format (JSON/CSV), maps fields to ZFIT
 internal format, and handles batch import with deduplication.
 Pure functions only — no DB.
 """
-from dataclasses import dataclass, field
-from typing import Optional
 import statistics
-from datetime import datetime
+from dataclasses import dataclass
 
 
 @dataclass
@@ -20,18 +18,18 @@ class GarminDailySummary:
     intensity_minutes: int = 0
     calories_burned: int = 0
     distance_meters: float = 0
-    resting_heart_rate: Optional[int] = None
-    heart_rate_variability: Optional[float] = None  # ms
-    stress_level: Optional[int] = None
-    body_battery_high: Optional[int] = None
-    body_battery_low: Optional[int] = None
-    vo2_max: Optional[float] = None
-    sleep_score: Optional[int] = None
-    sleep_hours: Optional[float] = None
-    deep_sleep_hours: Optional[float] = None
-    rem_sleep_hours: Optional[float] = None
-    respiration_avg: Optional[float] = None
-    spo2_avg: Optional[float] = None
+    resting_heart_rate: int | None = None
+    heart_rate_variability: float | None = None  # ms
+    stress_level: int | None = None
+    body_battery_high: int | None = None
+    body_battery_low: int | None = None
+    vo2_max: float | None = None
+    sleep_score: int | None = None
+    sleep_hours: float | None = None
+    deep_sleep_hours: float | None = None
+    rem_sleep_hours: float | None = None
+    respiration_avg: float | None = None
+    spo2_avg: float | None = None
     steps_goal: int = 10000
     floors_goal: int = 10
 
@@ -44,15 +42,15 @@ class GarminWorkout:
     duration_seconds: int = 0
     distance_meters: float = 0
     calories: int = 0
-    avg_heart_rate: Optional[int] = None
-    max_heart_rate: Optional[int] = None
-    avg_speed: Optional[float] = None  # m/s
-    max_speed: Optional[float] = None
+    avg_heart_rate: int | None = None
+    max_heart_rate: int | None = None
+    avg_speed: float | None = None  # m/s
+    max_speed: float | None = None
     elevation_gain: float = 0  # meters
-    avg_cadence: Optional[int] = None
-    avg_power: Optional[int] = None  # watts
-    training_effect_aerobic: Optional[float] = None
-    training_effect_anaerobic: Optional[float] = None
+    avg_cadence: int | None = None
+    avg_power: int | None = None  # watts
+    training_effect_aerobic: float | None = None
+    training_effect_anaerobic: float | None = None
 
 
 @dataclass
@@ -66,10 +64,10 @@ class GarminSleepRecord:
     light_minutes: int = 0
     rem_minutes: int = 0
     awake_minutes: int = 0
-    sleep_score: Optional[int] = None
-    sleep_quality: Optional[str] = None  # "good", "fair", "poor"
-    resting_heart_rate: Optional[int] = None
-    hrv_status: Optional[str] = None  # "balanced", "unbalanced", "poor"
+    sleep_score: int | None = None
+    sleep_quality: str | None = None  # "good", "fair", "poor"
+    resting_heart_rate: int | None = None
+    hrv_status: str | None = None  # "balanced", "unbalanced", "poor"
 
 
 # ── Activity Type Mapping ──────────────────────────────────────────────────
@@ -107,7 +105,7 @@ GARMIN_ACTIVITY_MAP = {
 
 # ── Field Mapping ──────────────────────────────────────────────────────────
 
-def map_daily_summary(raw: dict) -> Optional[GarminDailySummary]:
+def map_daily_summary(raw: dict) -> GarminDailySummary | None:
     """
     Map a Garmin daily summary dict to GarminDailySummary.
 
@@ -148,7 +146,7 @@ def map_daily_summary(raw: dict) -> Optional[GarminDailySummary]:
         return None
 
 
-def map_workout(raw: dict) -> Optional[GarminWorkout]:
+def map_workout(raw: dict) -> GarminWorkout | None:
     """Map a Garmin workout dict to GarminWorkout."""
     try:
         raw_type = raw.get("activityType", raw.get("type", ""))
@@ -179,7 +177,7 @@ def map_workout(raw: dict) -> Optional[GarminWorkout]:
         return None
 
 
-def map_sleep(raw: dict) -> Optional[GarminSleepRecord]:
+def map_sleep(raw: dict) -> GarminSleepRecord | None:
     """Map a Garmin sleep dict to GarminSleepRecord."""
     try:
         date = raw.get("date", "") or raw.get("calendarDate", "")
@@ -336,7 +334,7 @@ def import_sleep_records(records: list[dict]) -> dict:
 
 # ── Helpers ────────────────────────────────────────────────────────────────
 
-def _opt_int(v) -> Optional[int]:
+def _opt_int(v) -> int | None:
     if v is None:
         return None
     try:
@@ -345,7 +343,7 @@ def _opt_int(v) -> Optional[int]:
         return None
 
 
-def _opt_float(v) -> Optional[float]:
+def _opt_float(v) -> float | None:
     if v is None:
         return None
     try:

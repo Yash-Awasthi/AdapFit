@@ -1,21 +1,26 @@
 """Tests for Sleep Architecture Analysis."""
 import pytest
+
 from app.services.sleep_architecture import (
-    calculate_sol,
-    calculate_waso,
-    calculate_tst,
-    calculate_sleep_efficiency,
+    N1,
+    N2,
+    N3,
+    REM,
+    WAKE,
+    analyze_sleep_architecture,
+    calculate_continuity_index,
     calculate_rem_latency,
+    calculate_sleep_efficiency,
+    calculate_sleep_score,
+    calculate_sol,
+    calculate_tst,
+    calculate_waso,
+    classify_sleep_quality,
+    count_sleep_cycles,
     count_wake_episodes,
+    detect_sleep_patterns,
     get_stage_durations,
     get_stage_percentages,
-    count_sleep_cycles,
-    calculate_continuity_index,
-    calculate_sleep_score,
-    analyze_sleep_architecture,
-    classify_sleep_quality,
-    detect_sleep_patterns,
-    WAKE, N1, N2, N3, REM,
 )
 
 

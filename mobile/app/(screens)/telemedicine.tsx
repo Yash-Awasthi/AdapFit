@@ -3,7 +3,7 @@
  * doctor to see, and a check against the NMC Indian Medical Register. AdapFit
  * does not host consultations; every service here opens outside the app.
  */
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, TextInput, ActivityIndicator, Alert, Linking,
 } from 'react-native';

@@ -1,5 +1,4 @@
 """Lab results: values from your reports, compared with the report's own range, over time."""
-from typing import Optional
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
@@ -13,9 +12,9 @@ class ReadingRequest(BaseModel):
     test: str = Field(min_length=2, max_length=40, pattern=r"^[a-z0-9_]+$")
     value: float = Field(ge=0, le=100000)
     taken_on: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
-    ref_low: Optional[float] = Field(None, ge=0)
-    ref_high: Optional[float] = Field(None, ge=0)
-    unit: Optional[str] = Field(None, max_length=20)
+    ref_low: float | None = Field(None, ge=0)
+    ref_high: float | None = Field(None, ge=0)
+    unit: str | None = Field(None, max_length=20)
     lab: str = Field("", max_length=80)
 
 

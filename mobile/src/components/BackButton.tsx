@@ -1,12 +1,4 @@
-/**
- * Floating back control for screens that draw their own header.
- *
- * The navigator header is transparent and those screens paint a title in the
- * same top-left corner, so the control needs its own scrim to stay readable
- * over a gradient, and the screen header needs BACK_BUTTON_INSET of left
- * padding to keep its title clear of it.
- */
-import React from 'react';
+
 import { TouchableOpacity, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';

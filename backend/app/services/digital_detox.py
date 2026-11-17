@@ -11,16 +11,15 @@ Based on 2025 research on digital wellness:
 """
 
 import time
-import random
-from typing import Dict, List, Optional, Any
+from typing import Any
 
 
 class DigitalDetoxService:
     """Digital wellness, screen time management, and detox programs."""
 
     def __init__(self):
-        self.profiles: Dict[str, Dict] = {}
-        self.usage_logs: Dict[str, List] = {}
+        self.profiles: dict[str, dict] = {}
+        self.usage_logs: dict[str, list] = {}
         self._init_detox_programs()
 
     def _init_detox_programs(self):
@@ -92,7 +91,7 @@ class DigitalDetoxService:
             ],
         }
 
-    def setup_profile(self, user_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    def setup_profile(self, user_id: str, data: dict[str, Any]) -> dict[str, Any]:
         """Set up digital detox profile."""
         self.profiles[user_id] = {
             "user_id": user_id,
@@ -105,7 +104,7 @@ class DigitalDetoxService:
         }
         return self.profiles[user_id]
 
-    def log_usage(self, user_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    def log_usage(self, user_id: str, data: dict[str, Any]) -> dict[str, Any]:
         """Log screen time usage."""
         if user_id not in self.usage_logs:
             self.usage_logs[user_id] = []
@@ -138,16 +137,16 @@ class DigitalDetoxService:
             "tips": self._get_tips(entry),
         }
 
-    def get_detox_program(self, level: str = "beginner") -> Dict[str, Any]:
+    def get_detox_program(self, level: str = "beginner") -> dict[str, Any]:
         """Get a detox program."""
         program_key = f"{level}_7day" if level == "beginner" else f"{level}_21day"
         return self.detox_programs.get(program_key, self.detox_programs["beginner_7day"])
 
-    def get_dopamine_fasting_guide(self) -> Dict[str, Any]:
+    def get_dopamine_fasting_guide(self) -> dict[str, Any]:
         """Get dopamine fasting guide."""
         return self.dopamine_fasting_info
 
-    def get_wellness_score(self, user_id: str) -> Dict[str, Any]:
+    def get_wellness_score(self, user_id: str) -> dict[str, Any]:
         """Calculate digital wellness score."""
         logs = self.usage_logs.get(user_id, [])
         if not logs:
@@ -185,10 +184,10 @@ class DigitalDetoxService:
             "recommendation": self._get_wellness_recommendation(score),
         }
 
-    def get_focus_presets(self) -> Dict[str, Any]:
+    def get_focus_presets(self) -> dict[str, Any]:
         return self.detox_programs["focus_mode"]["presets"]
 
-    def _get_tips(self, entry: Dict) -> List[str]:
+    def _get_tips(self, entry: dict) -> list[str]:
         tips = []
         if entry["total_screen_time_min"] > 360:
             tips.append("Try a 30-min screen-free break every 2 hours")

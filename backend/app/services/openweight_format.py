@@ -6,10 +6,8 @@ Schemas: WorkoutLog, WorkoutTemplate, Program, LifterProfile.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field, asdict
-from datetime import datetime
-from typing import Any
 import json
+from dataclasses import asdict, dataclass, field
 
 
 @dataclass

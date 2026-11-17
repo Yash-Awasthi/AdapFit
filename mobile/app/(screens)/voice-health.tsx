@@ -12,7 +12,7 @@
  * What is real: the vocal exercises, and the acoustic features of a recording
  * compared with the user's own earlier ones.
  */
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, RefreshControl,
 } from 'react-native';
@@ -150,7 +150,7 @@ export default function VoiceHealthScreen() {
               {exercises.length === 0 ? (
                 <Text style={styles.emptyText}>The exercise list could not be loaded.</Text>
               ) : (
-                exercises.map((exercise, i) => (
+                exercises.map((exercise, _i) => (
                   <View key={exercise.name} style={styles.exerciseCard}>
                     <View style={styles.exerciseHeader}>
                       <Text style={styles.exerciseName}>{exercise.name}</Text>

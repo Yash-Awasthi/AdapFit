@@ -13,9 +13,8 @@ Features:
 
 Inspired by: Google Fit GPS tracking, Samsung Health workout tracking, Strava
 """
-import time
 import math
-from typing import Optional
+import time
 from dataclasses import dataclass, field
 from enum import Enum
 
@@ -44,7 +43,7 @@ class GeoPoint:
     accuracy: float = 10.0
     speed: float = 0.0
     timestamp: float = field(default_factory=time.time)
-    heart_rate: Optional[int] = None
+    heart_rate: int | None = None
 
 
 @dataclass
@@ -54,7 +53,7 @@ class RouteSegment:
     distance_meters: float
     duration_seconds: float
     avg_speed: float
-    avg_pace: Optional[float]  # min/km
+    avg_pace: float | None  # min/km
     elevation_change: float
     activity_type: ActivityType
 
@@ -63,7 +62,7 @@ class RouteSegment:
 class WalkSession:
     session_id: str
     start_time: float
-    end_time: Optional[float]
+    end_time: float | None
     status: TrackingStatus
     route_points: list[GeoPoint]
     total_distance_meters: float
@@ -132,7 +131,7 @@ class LocationTrackerService:
 
     def __init__(self):
         self._sessions: list[WalkSession] = []
-        self._current_session: Optional[WalkSession] = None
+        self._current_session: WalkSession | None = None
         self._daily_summaries: list[DailyWalkSummary] = []
         self._user_weight_kg: float = 70.0
         self._user_height_cm: float = 170.0
@@ -181,7 +180,7 @@ class LocationTrackerService:
         }
 
     def add_location_point(self, latitude: float, longitude: float, altitude: float = 0.0,
-                          accuracy: float = 10.0, heart_rate: Optional[int] = None) -> dict:
+                          accuracy: float = 10.0, heart_rate: int | None = None) -> dict:
         """Add a new GPS location point during active tracking."""
         if not self._current_session or self._current_session.status != TrackingStatus.TRACKING:
             return {"error": "No active tracking session"}

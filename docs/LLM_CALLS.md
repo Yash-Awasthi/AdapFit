@@ -60,7 +60,13 @@ about 60 × 3,500 tokens per active user per day.
 
 ## Known limits
 
-- `screen_reply` is English pattern matching. A reply in Hindi or another
-  language passes through unscreened; the system rules still apply.
-- The food photo "confidence" per item is a fixed label (0.85), not a
-  probability the model reported.
+- `screen_reply` has diagnosis and medication-change patterns for every locale
+  the app ships (`en, es, de, ja` in `backend/app/services/i18n.py`) plus Hindi
+  and romanised Hinglish, which input triage already understands. A reply whose
+  text uses a script we have no patterns for (Cyrillic, Arabic, Hangul, …) is
+  not screened, so none of it is shown: the fixed sentence ("ask your doctor")
+  is returned instead. Evidence: `backend/tests/fixtures/screen_reply_multilingual.json`
+  (48 sentences) driven by `tests/test_reply_guard_multilingual.py`.
+- The food photo per-item `confidence` is the model's own number when it reports
+  one in `[0, 1]`, and `null` otherwise — never a fixed label. `confidence_source`
+  says where it came from (`model_estimate`, `database`, `none`).

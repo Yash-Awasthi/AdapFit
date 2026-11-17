@@ -3,7 +3,7 @@
  * Switches playlists based on workout phase (warmup/main/cooldown).
  */
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -132,7 +132,7 @@ export function SmartMusicPlayer({
 
   const getCurrentTrack = useCallback(() => {
     const playlist = getCurrentPlaylist();
-    if (!playlist || !playlist.tracks[trackIndex]) return null;
+    if (!playlist?.tracks[trackIndex]) return null;
     return playlist.tracks[trackIndex];
   }, [trackIndex, getCurrentPlaylist]);
   useEffect(() => {

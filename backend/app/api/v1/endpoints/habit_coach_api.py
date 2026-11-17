@@ -1,8 +1,8 @@
 """AI Habit Coach API — Behavioral science-based behavior change"""
-from fastapi import APIRouter
-from fastapi import HTTPException
+
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
-from typing import Optional
+
 from app.services.habit_coach import habit_coach_service
 
 router = APIRouter()

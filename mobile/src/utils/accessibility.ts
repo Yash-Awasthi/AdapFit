@@ -8,7 +8,6 @@
  * - Screen reader support via accessibilityLabel, accessibilityRole, accessibilityHint
  */
 
-import { Platform } from 'react-native';
 
 // --- Contrast helpers ---
 
@@ -88,7 +87,7 @@ export function buttonLabel(label: string, hint?: string) {
   };
 }
 
-export function headingLabel(level: 1 | 2 | 3 = 1) {
+export function headingLabel(_level: 1 | 2 | 3 = 1) {
   return {
     accessible: true,
     accessibilityRole: 'header' as const,

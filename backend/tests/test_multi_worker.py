@@ -38,7 +38,8 @@ def servers():
     procs, urls = [], []
     for n in range(2):
         port = _free_port()
-        log = open(Path(data) / f"server{n}.log", "wb")
+        # Handed to the child process, so it must stay open after this loop body.
+        log = open(Path(data) / f"server{n}.log", "wb")  # noqa: SIM115
         procs.append(subprocess.Popen(
             [sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", str(port)],
             cwd=BACKEND, env=env, stdout=log, stderr=subprocess.STDOUT))
@@ -117,5 +118,7 @@ def test_the_sign_in_limit_holds_across_workers(servers):
         statuses.append(worker.post("/auth/login", json={"email": "nobody@example.com", "password": "x"}).status_code)
         if statuses[-1] == 429:
             break
-    # Earlier tests in this module already spent a few attempts from this address.
-    assert statuses[-1] == 429 and len(statuses) <= 30, statuses
+    # The rule is "30 failures allowed, the 31st attempt refused": the limit is
+    # spent on the attempt that fails, so a refusal on attempt 30 or 31 both obey it.
+    # Earlier tests in this module may already have spent a few attempts from this address.
+    assert statuses[-1] == 429 and len(statuses) <= 31, statuses

@@ -11,8 +11,6 @@ Patterns extracted:
 - Comprehensive plan summary
 """
 
-import math
-from typing import List, Dict, Optional, Tuple
 from dataclasses import dataclass, field
 from enum import Enum
 
@@ -64,13 +62,13 @@ class UserProfile:
     sex: str  # male, female
     activity_level: ActivityLevel
     fitness_goal: FitnessGoal
-    target_calories: Optional[int] = None
-    target_protein_g: Optional[float] = None
-    target_carbs_g: Optional[float] = None
-    target_fat_g: Optional[float] = None
-    dietary_restrictions: List[str] = field(default_factory=list)
-    allergies: List[str] = field(default_factory=list)
-    equipment_available: List[str] = field(default_factory=list)
+    target_calories: int | None = None
+    target_protein_g: float | None = None
+    target_carbs_g: float | None = None
+    target_fat_g: float | None = None
+    dietary_restrictions: list[str] = field(default_factory=list)
+    allergies: list[str] = field(default_factory=list)
+    equipment_available: list[str] = field(default_factory=list)
     workout_frequency: int = 3
     workout_duration_minutes: int = 60
     experience_level: str = "intermediate"  # beginner, intermediate, advanced
@@ -86,7 +84,7 @@ class FoodItem:
     carbs_g: float
     fat_g: float
     fiber_g: float = 0.0
-    tags: List[str] = field(default_factory=list)
+    tags: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -102,7 +100,7 @@ class MealFood:
 @dataclass
 class Meal:
     meal_type: MealType
-    foods: List[MealFood]
+    foods: list[MealFood]
     total_calories: float
     total_protein_g: float
     total_carbs_g: float
@@ -114,7 +112,7 @@ class Meal:
 class DailyMealPlan:
     day: int
     day_name: str
-    meals: List[Meal]
+    meals: list[Meal]
     daily_calories: float
     daily_protein_g: float
     daily_carbs_g: float
@@ -136,10 +134,10 @@ class WorkoutDay:
     day: int
     day_name: str
     focus: str
-    exercises: List[Exercise]
+    exercises: list[Exercise]
     estimated_duration: int
-    warm_up: List[str] = field(default_factory=list)
-    cool_down: List[str] = field(default_factory=list)
+    warm_up: list[str] = field(default_factory=list)
+    cool_down: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -147,17 +145,17 @@ class WorkoutPlan:
     plan_name: str
     split_type: SplitType
     training_style: TrainingStyle
-    weekly_schedule: List[WorkoutDay]
+    weekly_schedule: list[WorkoutDay]
     progression_strategy: str
-    equipment_needed: List[str]
-    key_principles: List[str]
+    equipment_needed: list[str]
+    key_principles: list[str]
 
 
 @dataclass
 class FitnessPlan:
     user_id: str
-    meal_plan: Optional[Dict] = None
-    workout_plan: Optional[Dict] = None
+    meal_plan: dict | None = None
+    workout_plan: dict | None = None
     summary: str = ""
     generated_at: float = 0.0
 
@@ -250,7 +248,7 @@ class FitnessPlanner:
         return bmr * ACTIVITY_MULTIPLIERS[activity_level]
 
     @classmethod
-    def calculate_target_calories(cls, profile: UserProfile) -> Dict:
+    def calculate_target_calories(cls, profile: UserProfile) -> dict:
         """Calculate target calories and macros based on user profile and goal."""
         bmr = cls.calculate_bmr(profile.weight_kg, profile.height_cm, profile.age, profile.sex)
         tdee = cls.calculate_tdee(bmr, profile.activity_level)
@@ -285,7 +283,7 @@ class FitnessPlanner:
     @staticmethod
     def distribute_meals(target_calories: float, target_protein: float,
                          target_carbs: float, target_fat: float,
-                         meal_count: int = 5) -> List[Dict]:
+                         meal_count: int = 5) -> list[dict]:
         """Distribute macros across meals with appropriate ratios."""
         meal_ratios = {
             3: [0.30, 0.35, 0.35],
@@ -317,7 +315,7 @@ class FitnessPlanner:
         return " | ".join(parts)
 
     @staticmethod
-    def score_food_match(food: FoodItem, target_macros: Dict, restrictions: List[str]) -> float:
+    def score_food_match(food: FoodItem, target_macros: dict, restrictions: list[str]) -> float:
         """Score how well a food matches target macros and restrictions."""
         score = 1.0
 
@@ -337,7 +335,7 @@ class FitnessPlanner:
 
     @staticmethod
     def generate_split(split_type: SplitType, days_per_week: int,
-                       training_style: TrainingStyle) -> List[Dict]:
+                       training_style: TrainingStyle) -> list[dict]:
         """Generate workout split based on type and frequency."""
         splits = {
             SplitType.FULL_BODY: [
@@ -364,8 +362,8 @@ class FitnessPlanner:
         return template[:days_per_week]
 
     @staticmethod
-    def select_exercises(muscles: List[str], equipment: List[str],
-                         exercises_per_muscle: int = 2) -> List[Dict]:
+    def select_exercises(muscles: list[str], equipment: list[str],
+                         exercises_per_muscle: int = 2) -> list[dict]:
         """Select exercises based on available equipment."""
         selected = []
         for muscle in muscles:
@@ -473,7 +471,7 @@ class FitnessPlanner:
         )
 
     @staticmethod
-    def _generate_summary(profile: UserProfile, macros: Dict, plan: WorkoutPlan) -> str:
+    def _generate_summary(profile: UserProfile, macros: dict, plan: WorkoutPlan) -> str:
         """Generate a human-readable summary of the fitness plan."""
         goal_text = {
             FitnessGoal.CUT: "fat loss while preserving muscle",

@@ -4,7 +4,8 @@
  * notes for the doctor. Everything here points to a next step; nothing here
  * diagnoses.
  */
-import React, { useEffect, useState, useCallback } from 'react';
+import type React from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput, ActivityIndicator, Alert, Linking,
 } from 'react-native';

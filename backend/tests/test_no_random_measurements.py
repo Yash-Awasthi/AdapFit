@@ -95,3 +95,80 @@ def test_the_allowlist_has_no_stale_entries():
         if unused:
             stale.append(f"{name} no longer uses {', '.join(sorted(unused))}")
     assert stale == [], "Stale allowlist entries: " + "; ".join(stale)
+
+
+# ── Constants that read like measurements ───────────────────────────────────
+# A hardcoded 0.85 is the same defect as `random.uniform(0.7, 0.95)`, and it is
+# harder to see in review because it looks deliberate: food_vision reported
+# confidence=0.85 for every item in every photo. A number written into a
+# confidence/probability/score field is a claim; this test makes it show up.
+
+SCORE_FIELDS = {"confidence", "probability", "probability_score", "score", "risk_score", "quality_score", "severity"}
+
+# Values that are not a claim about the user, one reason each.
+CONSTANT_ALLOWED = {
+    # 0 when no sets were completed: the absence of data, not a measurement.
+    "auto_scaler.py": {"confidence"},
+    # 1.0 for a deterministic safety-screen match, which is certain by construction.
+    "chat.py": {"confidence"},
+    # Heuristic confidence of a parsed memory (0.5/0.6): a parser's own score,
+    # not a reading of the user's body.
+    "conversational_memory.py": {"confidence"},
+}
+
+
+def _literal_score_fields(path: pathlib.Path):
+    """(field, value, line) for every score-like field given an int/float literal."""
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+    except SyntaxError:  # pragma: no cover
+        return []
+    found = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            for keyword in node.keywords:
+                if (keyword.arg in SCORE_FIELDS and isinstance(keyword.value, ast.Constant)
+                        and isinstance(keyword.value.value, (int, float))
+                        and not isinstance(keyword.value.value, bool)):
+                    found.append((keyword.arg, keyword.value.value, node.lineno))
+        elif isinstance(node, ast.Assign) and len(node.targets) == 1:
+            target = node.targets[0]
+            if (
+                isinstance(target, ast.Attribute)
+                and target.attr in SCORE_FIELDS
+                and isinstance(node.value, ast.Constant)
+                and isinstance(node.value.value, (int, float))
+                and not isinstance(node.value.value, bool)
+            ):
+                found.append((target.attr, node.value.value, node.lineno))
+    return found
+
+
+@pytest.mark.parametrize("path", ALL_SERVICES, ids=lambda p: p.name)
+def test_no_service_writes_a_literal_into_a_score_field(path):
+    allowed = CONSTANT_ALLOWED.get(path.name, set())
+    offenders = [
+        f"{path.name}:{line} {field}={value!r}"
+        for field, value, line in _literal_score_fields(path)
+        if field not in allowed
+    ]
+    assert offenders == [], (
+        "These report a constant as if it were measured:\n  "
+        + "\n  ".join(offenders)
+        + "\n\nReport the measurement, or report that it is missing (None). "
+        "If the constant is not a claim about the user, add the file and field to CONSTANT_ALLOWED with a reason."
+    )
+
+
+def test_the_constant_allowlist_has_no_stale_entries():
+    stale = []
+    for name, allowed in CONSTANT_ALLOWED.items():
+        path = SERVICES / name if (SERVICES / name).exists() else ENDPOINTS / name
+        if not path.exists():
+            stale.append(f"{name} (no such file)")
+            continue
+        used = {field for field, _value, _line in _literal_score_fields(path)}
+        unused = allowed - used
+        if unused:
+            stale.append(f"{name} no longer assigns {', '.join(sorted(unused))} a literal")
+    assert stale == [], "Stale allowlist entries: " + "; ".join(stale)

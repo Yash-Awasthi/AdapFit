@@ -9,8 +9,8 @@ Nothing here is estimated: a day without a record type has no value for it.
 """
 import time
 from collections import defaultdict
-from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, List, Optional
+from datetime import UTC, datetime, timedelta
+from typing import Any
 
 TYPES = {
     "steps", "sleep", "heart_rate", "resting_heart_rate", "hrv_rmssd", "weight", "body_fat",
@@ -24,11 +24,11 @@ DEFAULT_OFFSET_MIN = 330
 
 class DeviceDataService:
     def __init__(self):
-        self.records: Dict[str, dict] = {}
-        self.last_sync: Optional[float] = None
+        self.records: dict[str, dict] = {}
+        self.last_sync: float | None = None
         self.tz_offset_min: int = DEFAULT_OFFSET_MIN
 
-    def import_records(self, records: List[dict], tz_offset_min: Optional[int] = None) -> dict:
+    def import_records(self, records: list[dict], tz_offset_min: int | None = None) -> dict:
         if tz_offset_min is not None:
             self.tz_offset_min = tz_offset_min
         cutoff = time.time() - RETENTION_DAYS * 86400
@@ -57,7 +57,7 @@ class DeviceDataService:
             result["glucose"] = diabetes_manager_service.import_readings(glucose)
         return result
 
-    def delete_records(self, record_ids: List[str]) -> dict:
+    def delete_records(self, record_ids: list[str]) -> dict:
         """Remove records deleted on the phone (Health Connect changes API), with the CGM copies of glucose ones."""
         ids = set(record_ids)
         gone = [k for k, r in self.records.items() if r["id"] in ids]
@@ -70,11 +70,11 @@ class DeviceDataService:
         return {"deleted": len(gone), "stored": len(self.records)}
 
     def _day(self, ts: float) -> str:
-        return (datetime.fromtimestamp(ts, tz=timezone.utc) + timedelta(minutes=self.tz_offset_min)).strftime("%Y-%m-%d")
+        return (datetime.fromtimestamp(ts, tz=UTC) + timedelta(minutes=self.tz_offset_min)).strftime("%Y-%m-%d")
 
-    def daily_summary(self, days: int = 14) -> List[dict]:
+    def daily_summary(self, days: int = 14) -> list[dict]:
         since = time.time() - days * 86400
-        by_day: Dict[str, Dict[str, list]] = defaultdict(lambda: defaultdict(list))
+        by_day: dict[str, dict[str, list]] = defaultdict(lambda: defaultdict(list))
         for r in self.records.values():
             if r["start"] < since:
                 continue
@@ -105,10 +105,10 @@ class DeviceDataService:
             }.items() if v is not None})
         return out
 
-    def hourly_steps(self, days: int = 14) -> Dict[str, Any]:
+    def hourly_steps(self, days: int = 14) -> dict[str, Any]:
         """Steps per local hour for each whole day covered, oldest first; days with no step record are dropped."""
         since = time.time() - days * 86400
-        grid: Dict[str, List[float]] = defaultdict(lambda: [0.0] * 24)
+        grid: dict[str, list[float]] = defaultdict(lambda: [0.0] * 24)
         for r in self.records.values():
             if r["type"] != "steps" or r["start"] < since or r.get("value") is None:
                 continue
@@ -116,7 +116,7 @@ class DeviceDataService:
             start, end = r["start"], max(r["end"], r["start"] + 1)
             t = start
             while t < end:
-                local = datetime.fromtimestamp(t, tz=timezone.utc) + timedelta(minutes=self.tz_offset_min)
+                local = datetime.fromtimestamp(t, tz=UTC) + timedelta(minutes=self.tz_offset_min)
                 hour_end = t + (3600 - (local.minute * 60 + local.second))
                 seg_end = min(end, hour_end)
                 grid[local.strftime("%Y-%m-%d")][local.hour] += float(r["value"]) * (seg_end - t) / (end - start)
@@ -126,7 +126,7 @@ class DeviceDataService:
         return {"days": days_sorted, "hourly": [grid[d] for d in days_sorted]}
 
     def status(self) -> dict:
-        counts: Dict[str, int] = defaultdict(int)
+        counts: dict[str, int] = defaultdict(int)
         for r in self.records.values():
             counts[r["type"]] += 1
         return {"last_sync": self.last_sync, "records": dict(counts), "tz_offset_min": self.tz_offset_min}

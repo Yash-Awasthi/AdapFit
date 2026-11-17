@@ -9,20 +9,19 @@ Based on 2025 Ambient Assisted Living (AAL) research:
 - Fall detection via ambient sensors
 """
 
-import time
 import random
-from typing import Dict, List, Optional, Any
-from datetime import datetime
+import time
+from typing import Any
 
 
 class AmbientHealthService:
     """Smart home health monitoring and optimization."""
 
     def __init__(self):
-        self._motion_events: Dict[str, List[Dict[str, Any]]] = {}
-        self.homes: Dict[str, Dict] = {}
-        self.devices: Dict[str, Dict] = {}
-        self.alerts: Dict[str, List] = {}
+        self._motion_events: dict[str, list[dict[str, Any]]] = {}
+        self.homes: dict[str, dict] = {}
+        self.devices: dict[str, dict] = {}
+        self.alerts: dict[str, list] = {}
         self._init_device_types()
 
     def _init_device_types(self):
@@ -82,7 +81,7 @@ class AmbientHealthService:
             {"condition": "light_level > 10 during sleep", "alert": "Bright sleep environment - use blackout curtains", "severity": "low"},
         ]
 
-    def register_home(self, user_id: str, home_config: Dict[str, Any]) -> Dict[str, Any]:
+    def register_home(self, user_id: str, home_config: dict[str, Any]) -> dict[str, Any]:
         """Register a smart home for health monitoring."""
         home_id = f"home_{user_id}_{int(time.time())}"
         self.homes[home_id] = {
@@ -97,11 +96,11 @@ class AmbientHealthService:
         }
         return self.homes[home_id]
 
-    def get_homes(self) -> List[Dict]:
+    def get_homes(self) -> list[dict]:
         """Homes registered by the current user."""
         return list(self.homes.values())
 
-    def register_device(self, home_id: str, device_config: Dict[str, Any]) -> Dict[str, Any]:
+    def register_device(self, home_id: str, device_config: dict[str, Any]) -> dict[str, Any]:
         """Register an IoT device for health monitoring."""
         device_id = f"dev_{int(time.time())}_{random.randint(1000, 9999)}"
         device_type = device_config.get("type", "air_quality_sensor")
@@ -126,7 +125,7 @@ class AmbientHealthService:
 
         return device
 
-    def process_reading(self, device_id: str, reading: Dict[str, Any]) -> Dict[str, Any]:
+    def process_reading(self, device_id: str, reading: dict[str, Any]) -> dict[str, Any]:
         """Process a sensor reading and check for health alerts."""
         device = self.devices.get(device_id)
         if not device:
@@ -158,7 +157,7 @@ class AmbientHealthService:
 
         return result
 
-    def get_environment_health(self, home_id: str) -> Dict[str, Any]:
+    def get_environment_health(self, home_id: str) -> dict[str, Any]:
         """Get overall environment health for a home."""
         home = self.homes.get(home_id)
         if not home:
@@ -193,7 +192,7 @@ class AmbientHealthService:
             "online_devices": sum(1 for d in home["devices"] if self.devices.get(d, {}).get("status") == "online"),
         }
 
-    def get_sleep_environment_score(self, home_id: str) -> Dict[str, Any]:
+    def get_sleep_environment_score(self, home_id: str) -> dict[str, Any]:
         """Assess sleep environment quality."""
         home = self.homes.get(home_id)
         if not home:
@@ -204,7 +203,7 @@ class AmbientHealthService:
             if self.devices.get(d, {}).get("room") == "bedroom"
         ]
 
-        metrics: Dict[str, float] = {}
+        metrics: dict[str, float] = {}
         for dev_id in bedroom_devices:
             device = self.devices[dev_id]
             reading = device.get("last_reading", {})
@@ -245,14 +244,14 @@ class AmbientHealthService:
             "recommendations": self._get_sleep_recommendations(metrics, scores),
         }
 
-    def record_motion(self, home_id: str, room: str, hour: int) -> Dict[str, Any]:
+    def record_motion(self, home_id: str, room: str, hour: int) -> dict[str, Any]:
         """Record a motion event a paired sensor detected."""
         self._motion_events.setdefault(home_id, []).append(
             {"room": room, "hour": int(hour) % 24, "recorded_at": time.time()}
         )
         return {"recorded": True, "home_id": home_id, "room": room}
 
-    def get_activity_patterns(self, home_id: str, days: int = 7) -> Dict[str, Any]:
+    def get_activity_patterns(self, home_id: str, days: int = 7) -> dict[str, Any]:
         """Analyze activity patterns from motion sensors."""
         motion_devices = [
             d for d in self.devices.values()
@@ -282,7 +281,7 @@ class AmbientHealthService:
             }
 
         hourly_activity = {h: 0 for h in range(24)}
-        room_activity: Dict[str, int] = {}
+        room_activity: dict[str, int] = {}
         for event in events:
             hour = int(event["hour"]) % 24
             hourly_activity[hour] += 1
@@ -307,7 +306,7 @@ class AmbientHealthService:
             "activity_score": round((active_hours / 16) * 100, 1),
         }
 
-    def _evaluate_rules(self, reading: Dict, device: Dict) -> List[Dict]:
+    def _evaluate_rules(self, reading: dict, device: dict) -> list[dict]:
         alerts = []
         device_type = device.get("type", "")
         type_info = self.supported_devices.get(device_type, {})
@@ -336,7 +335,7 @@ class AmbientHealthService:
                     })
         return alerts
 
-    def _calculate_environment_score(self, reading: Dict, device_type: str) -> float:
+    def _calculate_environment_score(self, reading: dict, device_type: str) -> float:
         type_info = self.supported_devices.get(device_type, {})
         ranges = type_info.get("optimal_ranges", {})
         if not ranges:
@@ -356,7 +355,7 @@ class AmbientHealthService:
 
         return sum(scores) / max(1, len(scores))
 
-    def _get_environment_recommendations(self, reading: Dict, score: float) -> List[str]:
+    def _get_environment_recommendations(self, reading: dict, score: float) -> list[str]:
         recs = []
         if reading.get("co2", 0) > 800:
             recs.append("Open windows or turn on ventilation to reduce CO2")
@@ -370,7 +369,7 @@ class AmbientHealthService:
             recs.append("Multiple environmental factors need attention")
         return recs
 
-    def _auto_optimize(self, device: Dict, reading: Dict, alerts: List) -> List[str]:
+    def _auto_optimize(self, device: dict, reading: dict, alerts: list) -> list[str]:
         actions = []
         for alert in alerts:
             if alert["metric"] == "co2" and alert["severity"] == "high":
@@ -381,7 +380,7 @@ class AmbientHealthService:
                 actions.append("Dimmed smart lights to 10%")
         return actions
 
-    def _get_sleep_recommendations(self, metrics: Dict, scores: Dict) -> List[str]:
+    def _get_sleep_recommendations(self, metrics: dict, scores: dict) -> list[str]:
         recs = []
         if metrics.get("noise", 0) > 35:
             recs.append("Use white noise machine or earplugs")
@@ -393,13 +392,13 @@ class AmbientHealthService:
             recs.append("Add humidity to prevent dry airways")
         return recs
 
-    def _detect_sleep_time(self, hourly: Dict) -> str:
+    def _detect_sleep_time(self, hourly: dict) -> str:
         for h in range(21, 24):
             if hourly.get(h, 0) < 15:
                 return f"{h:02d}:00"
         return "23:00"
 
-    def _detect_wake_time(self, hourly: Dict) -> str:
+    def _detect_wake_time(self, hourly: dict) -> str:
         for h in range(5, 9):
             if hourly.get(h, 0) > 30:
                 return f"{h:02d}:00"

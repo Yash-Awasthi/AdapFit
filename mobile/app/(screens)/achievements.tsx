@@ -1,8 +1,4 @@
-/**
- * Achievements — level, streaks and badges, all computed on the server from
- * what was logged. There is nothing here to tap for points.
- */
-import React from 'react';
+
 import {
   View, Text, ScrollView, StyleSheet, StatusBar, ActivityIndicator, RefreshControl, TouchableOpacity,
 } from 'react-native';

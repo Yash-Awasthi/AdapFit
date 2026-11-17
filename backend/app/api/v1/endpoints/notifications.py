@@ -1,12 +1,16 @@
 """Push notification scheduling: workout reminders, recovery check-ins, preferences."""
+
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
-from typing import Optional, List
+
 from app.services.notification_scheduler import (
-    create_workout_reminder, create_recovery_checkin, create_sleep_reminder,
-    get_pending_notifications, delete_notification,
-    get_or_create_preferences, update_preferences,
-    NotificationType, NotificationPriority,
+    create_recovery_checkin,
+    create_sleep_reminder,
+    create_workout_reminder,
+    delete_notification,
+    get_or_create_preferences,
+    get_pending_notifications,
+    update_preferences,
 )
 
 router = APIRouter()
@@ -14,13 +18,13 @@ router = APIRouter()
 
 class WorkoutReminderRequest(BaseModel):
     time_of_day: str = Field(default="18:00", examples=["18:00"])
-    days: List[int] = Field(default=[0, 1, 2, 3, 4], examples=[[0, 1, 2, 3, 4]])
-    message: Optional[str] = Field(None, examples=["Time to crush leg day!"])
+    days: list[int] = Field(default=[0, 1, 2, 3, 4], examples=[[0, 1, 2, 3, 4]])
+    message: str | None = Field(None, examples=["Time to crush leg day!"])
 
 
 class RecoveryCheckinRequest(BaseModel):
     time_of_day: str = Field(default="07:00", examples=["07:00"])
-    days: List[int] = Field(default=[0, 1, 2, 3, 4, 5, 6])
+    days: list[int] = Field(default=[0, 1, 2, 3, 4, 5, 6])
 
 
 class SleepReminderRequest(BaseModel):
@@ -28,13 +32,13 @@ class SleepReminderRequest(BaseModel):
 
 
 class PreferencesRequest(BaseModel):
-    workout_reminders: Optional[bool] = None
-    recovery_checkins: Optional[bool] = None
-    sleep_reminders: Optional[bool] = None
-    hydration: Optional[bool] = None
-    streak_alerts: Optional[bool] = None
-    quiet_hours_start: Optional[str] = None
-    quiet_hours_end: Optional[str] = None
+    workout_reminders: bool | None = None
+    recovery_checkins: bool | None = None
+    sleep_reminders: bool | None = None
+    hydration: bool | None = None
+    streak_alerts: bool | None = None
+    quiet_hours_start: str | None = None
+    quiet_hours_end: str | None = None
 
 
 @router.get("", response_model=list)

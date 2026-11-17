@@ -1,11 +1,16 @@
 """Adaptive workouts — difficulty adjustment, accessible alternatives, progression."""
+
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
-from typing import Optional
+
 from app.services.adaptive_workouts import (
-    Exercise, WorkoutPerformance, UserFitnessProfile,
-    select_adaptive_workout, get_accessible_alternatives,
-    score_exercise_accessibility, suggest_progression,
+    Exercise,
+    UserFitnessProfile,
+    WorkoutPerformance,
+    get_accessible_alternatives,
+    score_exercise_accessibility,
+    select_adaptive_workout,
+    suggest_progression,
 )
 
 router = APIRouter()
@@ -25,8 +30,8 @@ class PerformanceInput(BaseModel):
     exercise_id: str
     sets_completed: int
     reps_completed: list[int] = []
-    weight_kg: Optional[float] = None
-    rpe: Optional[int] = Field(None, ge=1, le=10)
+    weight_kg: float | None = None
+    rpe: int | None = Field(None, ge=1, le=10)
     completed: bool = True
 
 

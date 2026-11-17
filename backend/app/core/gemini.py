@@ -1,5 +1,5 @@
 """Shared request shaping for the Google Generative Language API."""
-from typing import Any, Dict, Optional, Tuple
+from typing import Any
 
 BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 
@@ -7,7 +7,7 @@ BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 DEFAULT_MODEL = "gemini-3.6-flash"
 
 
-def gemini_endpoint(key: str, model: str = DEFAULT_MODEL) -> Tuple[str, Dict[str, str]]:
+def gemini_endpoint(key: str, model: str = DEFAULT_MODEL) -> tuple[str, dict[str, str]]:
     """
     Build the generateContent URL and headers for a credential.
 
@@ -21,7 +21,7 @@ def gemini_endpoint(key: str, model: str = DEFAULT_MODEL) -> Tuple[str, Dict[str
     return f"{url}?key={key}", {}
 
 
-def extract_text(data: Any) -> Optional[str]:
+def extract_text(data: Any) -> str | None:
     """
     Pull the answer text out of a generateContent response.
 

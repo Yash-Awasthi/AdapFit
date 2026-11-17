@@ -11,11 +11,9 @@ HealthKit provides samples as dictionaries with these common fields:
   - startDate / endDate: ISO 8601 timestamps
   - metadata: optional dict with device info, source revision, etc.
 """
-from dataclasses import dataclass
-from typing import Optional
 import statistics
+from dataclasses import dataclass
 from datetime import datetime, timedelta
-
 
 # ── Sample type mappings ─────────────────────────────────────────────────────
 
@@ -86,7 +84,7 @@ class ZFITSample:
             self.metadata = {}
 
 
-def transform_sample(hk_sample: dict) -> Optional[ZFITSample]:
+def transform_sample(hk_sample: dict) -> ZFITSample | None:
     """
     Transform a single HealthKit sample dict into ZFIT format.
 
@@ -198,10 +196,7 @@ def weekly_trends(samples: list[ZFITSample]) -> dict:
     for stype in set(list(this_agg.keys()) + list(last_agg.keys())):
         this_avg = this_agg.get(stype, {}).get("avg", 0)
         last_avg = last_agg.get(stype, {}).get("avg", 0)
-        if last_avg > 0:
-            change_pct = ((this_avg - last_avg) / last_avg) * 100
-        else:
-            change_pct = 0 if this_avg == 0 else 100
+        change_pct = (this_avg - last_avg) / last_avg * 100 if last_avg > 0 else 0 if this_avg == 0 else 100
 
         direction = "up" if change_pct > 2 else "down" if change_pct < -2 else "stable"
         trends[stype] = {

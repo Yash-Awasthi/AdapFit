@@ -1,5 +1,5 @@
 """ME/CFS activity pacing: resting-heart-rate ceiling, daily log and crash log."""
-from typing import List, Literal, Optional
+from typing import Literal
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
@@ -19,8 +19,8 @@ class DayLog(BaseModel):
     date: str = Field(pattern=DATE)
     energy: int = Field(ge=0, le=10)
     activity_minutes: int = Field(ge=0, le=1440)
-    peak_hr: Optional[int] = Field(None, ge=30, le=230)
-    symptoms: List[str] = Field(default_factory=list, max_length=20)
+    peak_hr: int | None = Field(None, ge=30, le=230)
+    symptoms: list[str] = Field(default_factory=list, max_length=20)
     notes: str = Field("", max_length=500)
 
 

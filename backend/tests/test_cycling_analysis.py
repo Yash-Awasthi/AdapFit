@@ -1,14 +1,14 @@
 """Tests for Cycling Analysis."""
 import pytest
+
 from app.services.cycling_analysis import (
     categorise_climb,
-    detect_climbs,
+    classify_ride_type,
     compute_elevation_profile,
+    detect_climbs,
+    estimate_calories_climbing,
     estimate_power_required,
     estimate_vam,
-    classify_ride_type,
-    estimate_calories_climbing,
-    ClimbSegment,
 )
 
 

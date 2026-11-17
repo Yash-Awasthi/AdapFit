@@ -2,7 +2,7 @@
 import asyncio
 import json
 from collections import OrderedDict, defaultdict, deque
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from uuid import UUID
 
@@ -35,7 +35,7 @@ def _simulate_restart():
 
 def test_meals_sleep_and_medical_id_survive_a_restart():
     reg = register_user("durable@example.com", "durable-user")
-    uid, h = reg["user"]["id"], {"Authorization": f"Bearer {reg['tokens']['access_token']}"}
+    _uid, h = reg["user"]["id"], {"Authorization": f"Bearer {reg['tokens']['access_token']}"}
     assert c.post("/api/v1/nutrition/meals", headers=h, json={
         "name": "Poha", "calories": 300, "protein_g": 6, "carbs_g": 55, "fat_g": 7, "meal_type": "breakfast"}).status_code == 201
     assert c.post("/api/v1/sleep/logs", headers=h, json={"bedtime": "23:00", "wake_time": "06:30"}).status_code == 201
@@ -61,7 +61,7 @@ def test_stored_values_come_back_with_their_types():
     note = ScheduledNotification(id="n1", user_id="u1", type=NotificationType.HYDRATION, title="t", body="b",
                                  scheduled_at="09:00", created_at="2026-10-12")
     value = {
-        "when": datetime(2026, 10, 12, 7, 30, tzinfo=timezone.utc), "day": date(2026, 10, 12), "gap": timedelta(hours=3),
+        "when": datetime(2026, 10, 12, 7, 30, tzinfo=UTC), "day": date(2026, 10, 12), "gap": timedelta(hours=3),
         1: {"$t": "not a tag"}, ("a", 2): frozenset({3}), "seen": {"x"}, "order": OrderedDict(b=1, a=2),
         "counts": defaultdict(list, {"k": [1]}), "recent": deque([1, 2], maxlen=5), "dose": Decimal("2.50"),
         "id": UUID(int=7), "raw": b"\x00\xff", "kind": NotificationType.HYDRATION, "notes": [note],
@@ -107,9 +107,10 @@ def test_deleting_an_account_erases_its_feature_rows():
 
 def test_the_migration_script_turns_pickled_rows_into_json():
     import pickle
-    from scripts import migrate_feature_state_json as migration
+
     from app.core import crypto
     from app.services.notification_scheduler import NotificationPreference
+    from scripts import migrate_feature_state_json as migration
 
     old = {"prefs": NotificationPreference(hydration=True), "when": date(2026, 10, 1), "tags": {"a"}}
     ns = "tests.durable.migrated"
@@ -157,9 +158,9 @@ def test_a_row_another_worker_changed_is_merged_not_overwritten():
 
 
 def test_the_migration_script_splits_a_shared_service_row_per_user():
-    from scripts import migrate_feature_state_json as migration
     from app.core import crypto
     from app.services.health_notepad import health_notepad
+    from scripts import migrate_feature_state_json as migration
 
     old_ns = "app.services.health_notepad.health_notepad"
     old = {"notes": {"user-a": [{"id": "n1", "title": "Knee"}], "user-b": [{"id": "n2", "title": "Sleep"}]}}

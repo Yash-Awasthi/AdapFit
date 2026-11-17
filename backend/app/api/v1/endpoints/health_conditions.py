@@ -7,11 +7,13 @@ Every workout recommendation checks this profile before suggesting exercises.
 """
 
 from __future__ import annotations
+
 import uuid
-from datetime import datetime, timezone, timedelta
+from datetime import UTC, datetime, timedelta
+
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
-from typing import Optional
+
 from app.core.durable import durable_dict
 
 router = APIRouter()
@@ -75,12 +77,12 @@ FEVER_SEVERITY = ["mild_37_5", "moderate_38_39", "high_39_40", "severe_40plus"]
 
 class ConditionLog(BaseModel):
     condition_id: str = Field(..., description="Condition from CHRONIC_CONDITIONS or custom")
-    diagnosed_date: Optional[str] = None
+    diagnosed_date: str | None = None
     severity: int = Field(ge=1, le=10, default=5)
     is_active: bool = True
     notes: str = Field(max_length=500, default="")
-    doctor_name: Optional[str] = None
-    next_checkup: Optional[str] = None
+    doctor_name: str | None = None
+    next_checkup: str | None = None
 
 
 class MedicationLog(BaseModel):
@@ -90,8 +92,8 @@ class MedicationLog(BaseModel):
     category: str = Field(default="other")
     time_of_day: list[str] = Field(default_factory=lambda: ["morning"])
     with_food: bool = False
-    start_date: Optional[str] = None
-    end_date: Optional[str] = None
+    start_date: str | None = None
+    end_date: str | None = None
     side_effects: list[str] = Field(default_factory=list)
     interacts_with_exercise: bool = False
     exercise_notes: str = Field(max_length=300, default="")
@@ -104,7 +106,7 @@ class PhysioPlan(BaseModel):
     description: str
     sets: int = 3
     reps: str = "10"
-    hold_seconds: Optional[int] = None
+    hold_seconds: int | None = None
     frequency: str = "daily"
     contraindications: list[str] = Field(default_factory=list)
     pain_allowed: str = Field(default="mild", description="none, mild, moderate")
@@ -114,9 +116,9 @@ class EpisodeLog(BaseModel):
     episode_type: str  # fever, illness, flare_up, injury
     severity: int = Field(ge=1, le=10)
     start_date: str
-    end_date: Optional[str] = None
+    end_date: str | None = None
     symptoms: list[str] = Field(default_factory=list)
-    temperature_c: Optional[float] = None
+    temperature_c: float | None = None
     notes: str = Field(max_length=500, default="")
 
 
@@ -214,7 +216,7 @@ MEDICATION_EXERCISE_INTERACTIONS = {
 
 @router.post("/conditions")
 async def log_condition(req: ConditionLog, user_id: str = Query("default")):
-    record = {**req.model_dump(), "id": str(uuid.uuid4())[:12], "logged_at": datetime.now(timezone.utc).isoformat()}
+    record = {**req.model_dump(), "id": str(uuid.uuid4())[:12], "logged_at": datetime.now(UTC).isoformat()}
     _conditions.setdefault(user_id, []).append(record)
     return {"logged": True, "record": record}
 
@@ -226,7 +228,7 @@ async def get_conditions(user_id: str = Query("default")):
 
 @router.post("/medications")
 async def log_medication(req: MedicationLog, user_id: str = Query("default")):
-    record = {**req.model_dump(), "id": str(uuid.uuid4())[:12], "logged_at": datetime.now(timezone.utc).isoformat()}
+    record = {**req.model_dump(), "id": str(uuid.uuid4())[:12], "logged_at": datetime.now(UTC).isoformat()}
     _medications.setdefault(user_id, []).append(record)
 
     # Check exercise interactions
@@ -265,14 +267,14 @@ async def get_medication_schedule(user_id: str = Query("default")):
 
 @router.post("/episodes")
 async def log_episode(req: EpisodeLog, user_id: str = Query("default")):
-    record = {**req.model_dump(), "id": str(uuid.uuid4())[:12], "logged_at": datetime.now(timezone.utc).isoformat()}
+    record = {**req.model_dump(), "id": str(uuid.uuid4())[:12], "logged_at": datetime.now(UTC).isoformat()}
     _episodes.setdefault(user_id, []).append(record)
     return {"logged": True, "record": record}
 
 
 @router.get("/episodes")
 async def get_episodes(user_id: str = Query("default"), days: int = Query(30, ge=1, le=365)):
-    cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    cutoff = (datetime.now(UTC) - timedelta(days=days)).isoformat()
     episodes = [e for e in _episodes.get(user_id, []) if e.get("start_date", "") >= cutoff[:10]]
     return {"episodes": episodes, "total": len(episodes)}
 
@@ -338,7 +340,7 @@ async def get_health_profile_summary(user_id: str = Query("default")):
     elif len(active_conditions) >= 1:
         risk_level = "moderate"
 
-    recent_episodes = [e for e in episodes if e.get("start_date", "") >= (datetime.now(timezone.utc) - timedelta(days=14)).isoformat()[:10]]
+    recent_episodes = [e for e in episodes if e.get("start_date", "") >= (datetime.now(UTC) - timedelta(days=14)).isoformat()[:10]]
 
     return {
         "active_conditions": len(active_conditions),

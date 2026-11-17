@@ -10,14 +10,14 @@ Based on 2025 CDC/WHO travel health guidelines:
 """
 
 import time
-from typing import Dict, List, Optional, Any
+from typing import Any
 
 
 class TravelHealthService:
     """Travel health planning and monitoring."""
 
     def __init__(self):
-        self.trips: Dict[str, Dict] = {}
+        self.trips: dict[str, dict] = {}
         self._init_destination_data()
 
     def _init_destination_data(self):
@@ -95,7 +95,7 @@ class TravelHealthService:
             "meningococcal": {"validity": "5_years", "advance_time_weeks": 2, "side_effects": ["mild_pain"]},
         }
 
-    def plan_trip(self, user_id: str, trip_data: Dict[str, Any]) -> Dict[str, Any]:
+    def plan_trip(self, user_id: str, trip_data: dict[str, Any]) -> dict[str, Any]:
         """Plan health requirements for a trip."""
         trip_id = f"trip_{user_id}_{int(time.time())}"
         destination = trip_data.get("destination", "").lower()
@@ -128,7 +128,7 @@ class TravelHealthService:
         self.trips[trip_id] = trip
         return trip
 
-    def check_vaccinations(self, user_id: str, current_vaccinations: List[Dict]) -> Dict[str, Any]:
+    def check_vaccinations(self, user_id: str, current_vaccinations: list[dict]) -> dict[str, Any]:
         """Check vaccination status against travel requirements."""
         missing_required = []
         missing_recommended = []
@@ -167,7 +167,7 @@ class TravelHealthService:
             "timeline": self._get_vaccination_timeline(missing_required + missing_recommended),
         }
 
-    def get_jet_lag_plan(self, destination: str, departure_time: str) -> Dict[str, Any]:
+    def get_jet_lag_plan(self, destination: str, departure_time: str) -> dict[str, Any]:
         """Generate jet lag management plan."""
         timezone_offset = {"japan": 9, "india": 5.5, "brazil": -3, "kenya": 3, "thailand": 7, "europe": 1}.get(destination.lower(), 0)
         hours_diff = abs(timezone_offset)
@@ -199,19 +199,19 @@ class TravelHealthService:
         }
         return plan
 
-    def _get_generic_destination(self) -> Dict:
+    def _get_generic_destination(self) -> dict:
         return {
             "risks": [], "required_vaccines": [], "recommended_vaccines": ["hepatitis_a"],
             "malaria_prophylaxis": False, "altitude_risk": "low", "water_safety": "safe",
             "food_precautions": "standard", "travel_advisory": "low",
         }
 
-    def _get_vaccination_advice(self, required: List, recommended: List) -> str:
+    def _get_vaccination_advice(self, required: list, recommended: list) -> str:
         if required:
             return f"Get {len(required)} required vaccines at least 2-8 weeks before travel"
         return f"Consider {len(recommended)} recommended vaccines for extra protection"
 
-    def _generate_health_checklist(self, dest: Dict) -> List[Dict]:
+    def _generate_health_checklist(self, dest: dict) -> list[dict]:
         checklist = [
             {"item": "Travel insurance with medical coverage", "priority": "high"},
             {"item": "Prescription medications (enough for trip + extra)", "priority": "high"},
@@ -229,10 +229,10 @@ class TravelHealthService:
         ])
         return checklist
 
-    def _get_emergency_info(self, destination: str) -> Dict[str, str]:
+    def _get_emergency_info(self, destination: str) -> dict[str, str]:
         return {"emergency_number": "112", "embassy_contact": "Check your country's embassy", "hospital": "Find nearest hospital on arrival"}
 
-    def _get_travel_kit(self, dest: Dict) -> List[str]:
+    def _get_travel_kit(self, dest: dict) -> list[str]:
         kit = ["pain relievers", "antihistamines", "anti-diarrheal", "bandages", "antiseptic"]
         if dest.get("malaria_prophylaxis"):
             kit.append("mosquito net")
@@ -240,7 +240,7 @@ class TravelHealthService:
             kit.append("oral rehydration salts")
         return kit
 
-    def _get_vaccination_timeline(self, vaccines: List[Dict]) -> List[Dict]:
+    def _get_vaccination_timeline(self, vaccines: list[dict]) -> list[dict]:
         sorted_v = sorted(vaccines, key=lambda x: x.get("advance_notice_weeks", 4), reverse=True)
         return [{"vaccine": v["vaccine"], "when": f"{v['advance_notice_weeks']} weeks before travel"} for v in sorted_v]
 

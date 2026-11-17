@@ -1,18 +1,20 @@
 """Cardiac Rehabilitation API endpoints."""
+from typing import Any
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Dict, Any
+
 from app.services.cardiac_rehab import cardiac_rehab_service
 
 router = APIRouter(prefix="/cardiac-rehab", tags=["Cardiac Rehabilitation"])
 
 class ProgramRequest(BaseModel):
     user_id: str
-    data: Dict[str, Any]
+    data: dict[str, Any]
 
 class DailyLogRequest(BaseModel):
     user_id: str
-    data: Dict[str, Any]
+    data: dict[str, Any]
 
 @router.post("/setup")
 async def setup_program(req: ProgramRequest):

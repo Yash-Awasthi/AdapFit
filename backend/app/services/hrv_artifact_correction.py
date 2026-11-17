@@ -25,7 +25,7 @@ class CorrectionResult:
     """Result of artifact correction."""
     corrected_rr: list[float]  # corrected RR intervals
     artifacts: list[Artifact]
-    quality_score: float  # 0-1, higher = better quality
+    quality_score: float | None  # 0-1, higher = better; None when nothing was measured
     removed_beats: int
     added_beats: int
 
@@ -133,10 +133,11 @@ def correct_artifacts(rr_intervals: list[float]) -> CorrectionResult:
     4. Apply corrections: remove extra beats, interpolate missing beats
     """
     if len(rr_intervals) < 3:
+        # Too short to correct: nothing was measured, so there is no quality to report.
         return CorrectionResult(
             corrected_rr=rr_intervals[:],
             artifacts=[],
-            quality_score=1.0,
+            quality_score=None,
             removed_beats=0,
             added_beats=0,
         )

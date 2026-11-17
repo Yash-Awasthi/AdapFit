@@ -6,7 +6,7 @@
  * the whole reading history, so a locally appended row would show a value the
  * summary above it disagrees with.
  */
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput,
   ActivityIndicator, RefreshControl, Alert,
@@ -250,7 +250,7 @@ export default function DiabetesScreen() {
                 Nothing logged in the last 24 hours. Readings appear here as you add them.
               </Text>
             )}
-            {[...readings].reverse().map((r, i) => (
+            {[...readings].reverse().map((r, _i) => (
               <View key={r.timestamp} style={styles.readingCard}>
                 <View style={styles.readingLeft}>
                   <Text style={styles.readingTime}>{clockTime(r.timestamp)}</Text>
@@ -298,7 +298,7 @@ export default function DiabetesScreen() {
             {insulin.length === 0 && (
               <Text style={styles.emptyText}>No doses logged in the last seven days.</Text>
             )}
-            {[...insulin].reverse().map((entry, i) => (
+            {[...insulin].reverse().map((entry, _i) => (
               <View key={entry.timestamp} style={styles.insCard}>
                 <View style={styles.insLeft}>
                   <Text style={styles.insTime}>{clockTime(entry.timestamp)}</Text>
@@ -381,7 +381,7 @@ export default function DiabetesScreen() {
             )}
 
             <Text style={styles.sectionTitle}>Patterns</Text>
-            {patterns.map((p, i) => (
+            {patterns.map((p, _i) => (
               <View key={p.pattern} style={styles.trendCard}>
                 <Text style={styles.trendTitle}>
                   {p.pattern}{typeof p.value === 'number' ? ` — ${p.value} mg/dL` : ''}

@@ -5,7 +5,6 @@ Real-time HRV biofeedback training with guided breathing and coherence scoring
 
 import math
 import time
-from typing import List, Dict, Optional, Tuple
 from dataclasses import dataclass, field
 from enum import Enum
 
@@ -66,9 +65,9 @@ class BiofeedbackSession:
     session_id: str
     start_time: float
     pattern: BreathingPattern
-    samples: List[HRVSample] = field(default_factory=list)
-    coherence_scores: List[CoherenceResult] = field(default_factory=list)
-    end_time: Optional[float] = None
+    samples: list[HRVSample] = field(default_factory=list)
+    coherence_scores: list[CoherenceResult] = field(default_factory=list)
+    end_time: float | None = None
 
 
 class HRVBiofeedbackAnalyzer:
@@ -112,7 +111,7 @@ class HRVBiofeedbackAnalyzer:
     }
 
     @staticmethod
-    def calculate_rmssd(rr_intervals_ms: List[float]) -> float:
+    def calculate_rmssd(rr_intervals_ms: list[float]) -> float:
         if len(rr_intervals_ms) < 2:
             return 0.0
         squared_diffs = []
@@ -123,7 +122,7 @@ class HRVBiofeedbackAnalyzer:
         return math.sqrt(mean_squared)
 
     @staticmethod
-    def calculate_sdnn(rr_intervals_ms: List[float]) -> float:
+    def calculate_sdnn(rr_intervals_ms: list[float]) -> float:
         if len(rr_intervals_ms) < 2:
             return 0.0
         mean_rr = sum(rr_intervals_ms) / len(rr_intervals_ms)
@@ -131,7 +130,7 @@ class HRVBiofeedbackAnalyzer:
         return math.sqrt(sum(squared_diffs) / len(squared_diffs))
 
     @staticmethod
-    def calculate_lf_hf_ratio(rr_intervals_ms: List[float], sampling_rate: float = 4.0) -> Tuple[float, float, float]:
+    def calculate_lf_hf_ratio(rr_intervals_ms: list[float], sampling_rate: float = 4.0) -> tuple[float, float, float]:
         if len(rr_intervals_ms) < 8:
             return 0.0, 0.0, 0.0
         n = len(rr_intervals_ms)
@@ -155,7 +154,7 @@ class HRVBiofeedbackAnalyzer:
         return low_freq_power, high_freq_power, lf_hf
 
     @staticmethod
-    def estimate_breathing_rate(rr_intervals_ms: List[float], window_seconds: float = 60.0) -> float:
+    def estimate_breathing_rate(rr_intervals_ms: list[float], window_seconds: float = 60.0) -> float:
         if len(rr_intervals_ms) < 4:
             return 0.0
         total_time = sum(rr_intervals_ms) / 1000.0
@@ -196,8 +195,8 @@ class HRVBiofeedbackAnalyzer:
         )
 
     @classmethod
-    def analyze_breathing_session(cls, samples: List[HRVSample],
-                                  pattern: BreathingPattern) -> Dict:
+    def analyze_breathing_session(cls, samples: list[HRVSample],
+                                  pattern: BreathingPattern) -> dict:
         if not samples:
             return {"error": "No samples provided"}
         rr_intervals = [s.rr_interval_ms for s in samples]
@@ -212,7 +211,7 @@ class HRVBiofeedbackAnalyzer:
         min_hr = min(hr_values)
         max_hr = max(hr_values)
         coherence_scores = [c.score for c in [coherence]]
-        avg_coherence = sum(coherence_scores) / len(coherence_scores) if coherence_scores else 0.0
+        sum(coherence_scores) / len(coherence_scores) if coherence_scores else 0.0
         return {
             "duration_seconds": total_time,
             "sample_count": len(samples),
@@ -249,7 +248,7 @@ class HRVBiofeedbackAnalyzer:
             return cls.PATTERNS["energize"]
 
     @staticmethod
-    def calculate_coherence_trend(scores: List[float], window: int = 5) -> Dict:
+    def calculate_coherence_trend(scores: list[float], window: int = 5) -> dict:
         if len(scores) < 2:
             return {"trend": "insufficient_data", "slope": 0.0}
         if len(scores) < window:
@@ -279,7 +278,7 @@ class HRVBiofeedbackAnalyzer:
         }
 
     @staticmethod
-    def generate_session_summary(session: BiofeedbackSession) -> Dict:
+    def generate_session_summary(session: BiofeedbackSession) -> dict:
         if not session.samples:
             return {"error": "Empty session"}
         durations = []

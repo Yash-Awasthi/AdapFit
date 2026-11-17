@@ -1,8 +1,12 @@
 """Tests for injury_risk_engine.py — injury risk detection service."""
 
 import pytest
+
 from app.services.injury_risk_engine import (
-    InjuryRiskEngine, DailyMetrics, RiskLevel, ACWRZone,
+    ACWRZone,
+    DailyMetrics,
+    InjuryRiskEngine,
+    RiskLevel,
 )
 
 

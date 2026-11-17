@@ -1,9 +1,10 @@
 """Fitness challenges: pre-built challenges, daily progress, enhanced leaderboards."""
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
+
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
-from typing import List, Optional
+
 from app.core.durable import durable_dict
 
 router = APIRouter()
@@ -24,7 +25,7 @@ class ChallengeTemplate(BaseModel):
 
 class FitnessChallengeResponse(BaseModel):
     id: str
-    template_id: Optional[str] = None
+    template_id: str | None = None
     name: str
     description: str
     category: str
@@ -41,7 +42,7 @@ class FitnessChallengeResponse(BaseModel):
     is_active: bool = True
     is_builtin: bool = False
     joined: bool = False
-    my_progress_pct: Optional[float] = None
+    my_progress_pct: float | None = None
 
 
 class CreateChallengeRequest(BaseModel):
@@ -56,7 +57,7 @@ class CreateChallengeRequest(BaseModel):
 
 class DailyLogRequest(BaseModel):
     value: float = Field(ge=0, examples=[50])
-    note: Optional[str] = Field(None, max_length=200)
+    note: str | None = Field(None, max_length=200)
 
 
 class ParticipantProgress(BaseModel):
@@ -75,7 +76,7 @@ class LeaderboardResponse(BaseModel):
     challenge_name: str
     target: int
     unit: str
-    entries: List[ParticipantProgress]
+    entries: list[ParticipantProgress]
     total_participants: int
 
 
@@ -140,18 +141,18 @@ builtin_used: set = set()  # track which builtins have been instantiated
 
 
 def _now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
-@router.get("", response_model=List[FitnessChallengeResponse])
+@router.get("", response_model=list[FitnessChallengeResponse])
 async def list_challenges(
     user_id: str = Query("default"),
-    category: Optional[str] = Query(None),
+    category: str | None = Query(None),
     include_builtin: bool = Query(True),
     active_only: bool = Query(True),
 ):
     """List available fitness challenges."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     results = []
 
     def mine(cid: str, target: float) -> dict:
@@ -199,7 +200,7 @@ async def list_challenges(
 @router.post("", response_model=FitnessChallengeResponse, status_code=201)
 async def create_challenge(req: CreateChallengeRequest, user_id: str = Query("default")):
     """Create a custom challenge; the creator joins it."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     cid = uuid.uuid4().hex[:10]
     fitness_challenges[cid] = {
         "id": cid, "template_id": None, "name": req.name, "description": req.description,
@@ -232,7 +233,7 @@ async def list_categories():
     }
 
 
-@router.get("/builtin", response_model=List[ChallengeTemplate])
+@router.get("/builtin", response_model=list[ChallengeTemplate])
 async def get_builtin_challenges():
     """Get all pre-built challenge templates."""
     return BUILTIN_CHALLENGES
@@ -251,7 +252,7 @@ async def join_challenge(challenge_id: str, user_id: str = Query("default")):
     if user_id in participants:
         raise HTTPException(status_code=409, detail="Already joined this challenge")
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     if template and challenge_id not in fitness_challenges:
         # Instantiate the builtin
         fitness_challenges[challenge_id] = {
@@ -294,7 +295,7 @@ async def log_daily_progress(
     if user_id not in participants:
         raise HTTPException(status_code=404, detail="Not joined this challenge")
 
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    today = datetime.now(UTC).strftime("%Y-%m-%d")
     logs = fitness_daily_logs.setdefault(challenge_id, {}).setdefault(user_id, [])
 
     # Check for duplicate day

@@ -7,7 +7,6 @@ The ceiling is the user's measured resting heart rate plus 15 bpm, the Workwell
 Foundation's pacing guidance; without a measured resting rate there is no ceiling.
 """
 import time
-from typing import Optional
 
 CEILING_ABOVE_RESTING = 15
 
@@ -26,8 +25,8 @@ SEE_A_DOCTOR = (
 
 class ChronicFatigueService:
     def __init__(self):
-        self.resting_hr: Optional[int] = None
-        self.resting_hr_source: Optional[str] = None
+        self.resting_hr: int | None = None
+        self.resting_hr_source: str | None = None
         self.days: list[dict] = []
         self.crashes: list[dict] = []
 
@@ -36,11 +35,11 @@ class ChronicFatigueService:
         return self.plan()
 
     @property
-    def ceiling(self) -> Optional[int]:
+    def ceiling(self) -> int | None:
         return None if self.resting_hr is None else self.resting_hr + CEILING_ABOVE_RESTING
 
-    def log_day(self, date: str, energy: int, activity_minutes: int, peak_hr: Optional[int] = None,
-                symptoms: Optional[list[str]] = None, notes: str = "") -> dict:
+    def log_day(self, date: str, energy: int, activity_minutes: int, peak_hr: int | None = None,
+                symptoms: list[str] | None = None, notes: str = "") -> dict:
         over = None if peak_hr is None or self.ceiling is None else peak_hr > self.ceiling
         entry = {"date": date, "energy": energy, "activity_minutes": activity_minutes, "peak_hr": peak_hr,
                  "over_ceiling": over, "symptoms": symptoms or [], "notes": notes, "logged_at": time.time()}

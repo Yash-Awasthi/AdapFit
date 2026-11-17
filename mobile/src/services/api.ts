@@ -296,8 +296,10 @@ export const api = {
     request<{
       logged: boolean;
       record: any;
-      foods: { name: string; portion_grams: number; calories: number }[];
-      confidence: number;
+      foods: { name: string; portion_grams: number; calories: number; confidence: number | null }[];
+      /** null when the model reported no confidence; never a default. */
+      confidence: number | null;
+      confidence_source: 'model_estimate' | 'database' | 'none';
       suggestions: string[];
     }>(`/api/v1/diet/photo-log?user_id=${userId}`, {
       method: 'POST',

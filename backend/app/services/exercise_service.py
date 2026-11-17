@@ -1,7 +1,8 @@
 import json
 import os
 import random
-from typing import List, Optional, Dict, Any
+from typing import Any
+
 from app.models.schemas import ExerciseItem, PrescribedExercise, ReadinessState, WarmupCooldownItem
 
 # Body regions a balanced session rotates through, keyed by the catalog's primary muscle names.
@@ -29,10 +30,10 @@ def exercise_minutes(sets: int, rest_seconds: int) -> float:
     return sets * (45 + rest_seconds) / 60 + 1
 
 
-def fit_to_minutes(exercises: List[PrescribedExercise], minutes: int) -> List[PrescribedExercise]:
+def fit_to_minutes(exercises: list[PrescribedExercise], minutes: int) -> list[PrescribedExercise]:
     """Keep exercises in order while they fit the session; always keep the first."""
     budget = minutes - _OVERHEAD_MINUTES
-    kept: List[PrescribedExercise] = []
+    kept: list[PrescribedExercise] = []
     for ex in exercises:
         cost = exercise_minutes(ex.sets, ex.rest_seconds)
         if kept and cost > budget:
@@ -45,25 +46,25 @@ def fit_to_minutes(exercises: List[PrescribedExercise], minutes: int) -> List[Pr
 class ExerciseService:
     def __init__(self):
         data_path = os.path.join(os.path.dirname(__file__), "..", "data", "exercises.json")
-        with open(data_path, "r", encoding="utf-8") as f:
+        with open(data_path, encoding="utf-8") as f:
             raw_exercises = json.load(f)
-        self.exercises: List[ExerciseItem] = [ExerciseItem(**ex) for ex in raw_exercises]
-        self.exercise_map: Dict[str, ExerciseItem] = {ex.id: ex for ex in self.exercises}
+        self.exercises: list[ExerciseItem] = [ExerciseItem(**ex) for ex in raw_exercises]
+        self.exercise_map: dict[str, ExerciseItem] = {ex.id: ex for ex in self.exercises}
 
-    def get_all(self) -> List[ExerciseItem]:
+    def get_all(self) -> list[ExerciseItem]:
         return self.exercises
 
-    def get_by_id(self, exercise_id: str) -> Optional[ExerciseItem]:
+    def get_by_id(self, exercise_id: str) -> ExerciseItem | None:
         return self.exercise_map.get(exercise_id)
 
     def filter_exercises(
         self,
-        equipment_list: Optional[List[str]] = None,
-        target_muscles: Optional[List[str]] = None,
-        exclude_muscles: Optional[List[str]] = None,
+        equipment_list: list[str] | None = None,
+        target_muscles: list[str] | None = None,
+        exclude_muscles: list[str] | None = None,
         max_axial_load: int = 5,
-        category: Optional[str] = None
-    ) -> List[ExerciseItem]:
+        category: str | None = None
+    ) -> list[ExerciseItem]:
         """
         Filters exercises based on user equipment, focus muscles, sore exclusions, and axial fatigue limit.
         """
@@ -104,11 +105,11 @@ class ExerciseService:
     def get_fallback_routine(
         self,
         readiness_state: ReadinessState,
-        sore_muscles: Optional[List[str]] = None,
-        equipment: Optional[List[str]] = None,
+        sore_muscles: list[str] | None = None,
+        equipment: list[str] | None = None,
         target_duration: int = 45,
-        seed: Optional[str] = None,
-    ) -> Dict[str, Any]:
+        seed: str | None = None,
+    ) -> dict[str, Any]:
         """
         Rule-based workout used when no LLM is available.
 
@@ -228,7 +229,7 @@ class ExerciseService:
         wanted = max(2, min(8, int((duration - _OVERHEAD_MINUTES) // exercise_minutes(sets_count, rest))))
         picks = self._balanced_pick(candidates, wanted, seed)
 
-        selected_exercises: List[PrescribedExercise] = [
+        selected_exercises: list[PrescribedExercise] = [
             PrescribedExercise(
                 exercise_id=cand.id,
                 name=cand.name,
@@ -270,11 +271,11 @@ class ExerciseService:
         }
 
     @staticmethod
-    def _balanced_pick(candidates: List[ExerciseItem], wanted: int, seed: Optional[str]) -> List[ExerciseItem]:
+    def _balanced_pick(candidates: list[ExerciseItem], wanted: int, seed: str | None) -> list[ExerciseItem]:
         """Rotate legs, push, pull and core, one exercise per primary muscle."""
         pool = [c for c in candidates if c.primary_muscles]
         random.Random(seed).shuffle(pool)
-        picked: List[ExerciseItem] = []
+        picked: list[ExerciseItem] = []
         used = set()
         while len(picked) < wanted:
             before = len(picked)

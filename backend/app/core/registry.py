@@ -9,6 +9,7 @@ import importlib
 import logging
 import pkgutil
 from pathlib import Path
+
 from fastapi import FastAPI
 from starlette.routing import compile_path
 
@@ -18,6 +19,14 @@ logger = logging.getLogger("adapfit.registry")
 # Module name → (prefix, tags) mapping
 # Modules not in this map get auto-generated prefix/tags from filename
 ROUTE_MAP = {
+    # These four used to fall through to the auto-generated prefix ("/auth",
+    # "/client-errors", "/modules-health"). They are listed so a filename rename
+    # cannot silently move a shipped URL. `openapi_schemas` exports no router and
+    # is therefore never registered, but it is listed for the same reason.
+    "auth_api": ("/auth", ["Auth"]),
+    "client_errors": ("/client-errors", ["Client Errors"]),
+    "modules_health_api": ("/modules-health", ["Modules Health"]),
+    "openapi_schemas": ("/openapi-schemas", ["OpenAPI Schemas"]),
     "decision": ("/decision", ["Daily Decision"]),
     "users": ("/users", ["Users"]),
     "recovery": ("/recovery-logs", ["Recovery Logs"]),
@@ -183,6 +192,76 @@ def _strip_baked_prefix(router, baked_prefix: str) -> None:
         route.path_regex, route.path_format, route.param_convertors = compile_path(route.path)
 
 
+
+class RouteCollision(RuntimeError):
+    """Two endpoint modules claim the same METHOD + path.
+
+    Which handler answers would depend on the order the filesystem lists
+    modules, so the process refuses to start instead. Registered prefixes may be
+    shared (a REST module and a WebSocket module can both live under `/chat`),
+    but the final METHOD + path must be unique.
+    """
+
+
+def _route_key(route) -> tuple[str, tuple[str, ...]]:
+    methods = getattr(route, "methods", None) or ("WS",)
+    return route.path, tuple(sorted(methods))
+
+
+def _claim_routes(claims: dict, module_name: str, router, full_prefix: str) -> None:
+    """Record every route this module will serve, raising if another module has it.
+
+    `full_prefix` is the prefix FastAPI will be given, so a route declared at "/"
+    or "" lands on the prefix itself, not on a trailing slash.
+    """
+    base = full_prefix.rstrip("/") or "/"
+    for route in router.routes:
+        path = getattr(route, "path", None)
+        if path is None:
+            continue
+        if path == "/":
+            final = base + "/"  # FastAPI keeps the slash a route asks for
+        elif path == "":
+            final = base
+        else:
+            final = base + "/" + path.lstrip("/")
+        for method in (getattr(route, "methods", None) or ("WS",)):
+            key = (final, method)
+            owner = claims.get(key)
+            if owner is not None and owner != module_name:
+                raise RouteCollision(
+                    f"{method} {final} is claimed by both {owner} and {module_name}; "
+                    "give them different paths or prefixes in ROUTE_MAP"
+                )
+            claims[key] = module_name
+
+
+def route_claims(app: FastAPI) -> dict[tuple[str, str], str]:
+    """Every (path, method) the app serves, read from the live route table.
+
+    FastAPI stores included routers lazily (`_IncludedRouter`), so the app's
+    routes are walked instead of the raw list: a test can hold this against the
+    registry's own claims.
+    """
+    from fastapi.routing import APIRoute, APIWebSocketRoute
+
+    found: dict[tuple[str, str], str] = {}
+
+    def walk(routes, prefix: str = "") -> None:
+        for route in routes:
+            if type(route).__name__ == "_IncludedRouter":
+                context = getattr(route, "include_context", None)
+                walk(route.original_router.routes, prefix + (getattr(context, "prefix", "") or ""))
+            elif isinstance(route, (APIRoute, APIWebSocketRoute)):
+                path = prefix + route.path
+                for method in (getattr(route, "methods", None) or ("WS",)):
+                    found[(path, method)] = getattr(route.endpoint, "__module__", "?")
+            elif getattr(route, "routes", None):
+                walk(route.routes, prefix + (getattr(route, "path", "") or ""))
+
+    walk(app.router.routes)
+    return found
+
 def register_endpoints(app: FastAPI, package_path: str = "app.api.v1.endpoints"):
     """Auto-discover and register all endpoint routers."""
     try:
@@ -195,6 +274,7 @@ def register_endpoints(app: FastAPI, package_path: str = "app.api.v1.endpoints")
     skipped = 0
     errors = 0
     failures: list[tuple[str, str]] = []
+    claims: dict[tuple[str, str], str] = {}
 
     for _, module_name, is_pkg in pkgutil.iter_modules([str(package_dir)]):
         if is_pkg or module_name.startswith("_"):
@@ -239,8 +319,13 @@ def register_endpoints(app: FastAPI, package_path: str = "app.api.v1.endpoints")
             else:
                 full_prefix = settings.API_V1_STR if router_prefix else f"{settings.API_V1_STR}{prefix}"
 
+            _claim_routes(claims, module_name, router, full_prefix)
             app.include_router(router, prefix=full_prefix, tags=tags)
             registered += 1
+        except RouteCollision:
+            # Not a broken import: two modules own the same route. Swallowing this
+            # would start a server whose answers depend on filesystem order.
+            raise
         except Exception as e:
             # A module that cannot import used to disappear without a trace,
             # taking its endpoints with it and leaving the API looking healthy.
@@ -248,7 +333,8 @@ def register_endpoints(app: FastAPI, package_path: str = "app.api.v1.endpoints")
             failures.append((module_name, f"{type(e).__name__}: {e}"))
             logger.error("Endpoint module %s failed to register: %s", module_name, e, exc_info=True)
 
-    return {"registered": registered, "skipped": skipped, "errors": errors, "failures": failures}
+    return {"registered": registered, "skipped": skipped, "errors": errors, "failures": failures,
+            "claims": claims}
 
 
 # Lazy import for settings

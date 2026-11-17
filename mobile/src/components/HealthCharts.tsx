@@ -3,12 +3,11 @@
  * Line charts, bar charts, radar charts, heatmaps, sparklines,
  * progress rings, trend indicators, and metric cards.
  */
-import React, { useRef, useEffect } from 'react';
-import { View, Text, Animated, Dimensions, StyleSheet, TouchableOpacity } from 'react-native';
+import { useRef, useEffect } from 'react';
+import { View, Text, Animated, StyleSheet, } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing, radius, typography } from '../theme';
+import { colors, typography } from '../theme';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 // ─── Mini Line Chart ──────────────────────────────────────────
 export function MiniLineChart({ data, color, height = 60, width = 200 }: {
@@ -52,7 +51,7 @@ export function MiniLineChart({ data, color, height = 60, width = 200 }: {
 }
 
 // ─── Bar Chart ────────────────────────────────────────────────
-export function BarChart({ data, labels, colors: barColors, height = 120, showValues = true }: {
+export function BarChart({ data, labels: _labels, colors: _barColors, height = 120, showValues = true }: {
   data: { value: number; label: string; color?: string }[];
   labels?: string[];
   colors?: string[];
@@ -68,7 +67,7 @@ export function BarChart({ data, labels, colors: barColors, height = 120, showVa
   return (
     <View>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', height, gap: 4 }}>
-        {data.map((item, i) => {
+        {data.map((item, _i) => {
           const barHeight = (item.value / max) * (height - 24);                const barColor = item.color || '#6366F1';
           return (
             <View key={item.label} style={{ flex: 1, alignItems: 'center' }}>
@@ -236,7 +235,7 @@ export function ProgressRing({ progress, size = 80, strokeWidth = 6, color, labe
 }
 
 // ─── Trend Indicator ──────────────────────────────────────────
-export function TrendIndicator({ value, direction, color }: {
+export function TrendIndicator({ value, direction, color: _color }: {
   value: string; direction: 'up' | 'down' | 'flat'; color: string;
 }) {
   const icon = direction === 'up' ? 'trending-up' : direction === 'down' ? 'trending-down' : 'remove';

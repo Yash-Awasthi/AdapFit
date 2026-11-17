@@ -11,11 +11,10 @@ Patterns extracted:
 - Workload trend calculation
 """
 
-import math
-from typing import List, Dict, Optional, Tuple
-from app.core.workout_metrics import acwr_ratio, session_load
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
+
+from app.core.workout_metrics import acwr_ratio, session_load
 
 
 class RiskLevel(Enum):
@@ -57,14 +56,14 @@ class RiskFactor:
 class InjuryRiskResult:
     risk_score: float
     risk_level: RiskLevel
-    risk_factors: List[RiskFactor]
+    risk_factors: list[RiskFactor]
     acwr: float
     acwr_zone: ACWRZone
     acute_load: float
     chronic_load: float
     load_trend: float
     hr_delta: float
-    recommendations: List[str]
+    recommendations: list[str]
 
 
 # ── Domain Constants (from athlete-injury-risk-detection config) ────────────
@@ -111,7 +110,7 @@ class InjuryRiskEngine:
     # ── ACWR Calculation ──────────────────────────────────────────────────
 
     @staticmethod
-    def calculate_acwr(loads: List[float]) -> Tuple[float, float, float, ACWRZone]:
+    def calculate_acwr(loads: list[float]) -> tuple[float, float, float, ACWRZone]:
         """Calculate Acute:Chronic Workload Ratio.
         
         Returns: (acute_load, chronic_load, acwr, zone)
@@ -129,10 +128,7 @@ class InjuryRiskEngine:
         chronic = sum(chronic_window) / len(chronic_window)
 
         # ACWR ratio
-        if chronic == 0:
-            acwr = 1.0
-        else:
-            acwr = acute / chronic
+        acwr = 1.0 if chronic == 0 else acute / chronic
 
         # Zone classification
         if acwr >= ACWR_DANGER:
@@ -159,14 +155,14 @@ class InjuryRiskEngine:
     # ── Rolling Features ──────────────────────────────────────────────────
 
     @staticmethod
-    def calculate_rolling_mean(values: List[float], window: int) -> float:
+    def calculate_rolling_mean(values: list[float], window: int) -> float:
         if not values:
             return 0.0
         recent = values[-window:] if len(values) >= window else values
         return sum(recent) / len(recent)
 
     @staticmethod
-    def calculate_rolling_features(values: List[float]) -> Dict[str, float]:
+    def calculate_rolling_features(values: list[float]) -> dict[str, float]:
         """Calculate 7/14/28-day rolling means."""
         return {
             "7d": InjuryRiskEngine.calculate_rolling_mean(values, 7),
@@ -175,7 +171,7 @@ class InjuryRiskEngine:
         }
 
     @staticmethod
-    def calculate_load_trend(loads: List[float], window: int = LOAD_TREND_WINDOW) -> float:
+    def calculate_load_trend(loads: list[float], window: int = LOAD_TREND_WINDOW) -> float:
         """Calculate workload trend (slope) over window."""
         if len(loads) < 2:
             return 0.0
@@ -259,7 +255,7 @@ class InjuryRiskEngine:
         )
 
     @staticmethod
-    def _injury_history_factor(previous_injuries: int, days_since_injury: float) -> List[RiskFactor]:
+    def _injury_history_factor(previous_injuries: int, days_since_injury: float) -> list[RiskFactor]:
         factors = []
         # Previous injuries
         history_c = max(0.0, min(1.0, previous_injuries / PREVIOUS_INJURIES_RANGE)) * W_PREVIOUS_INJURIES
@@ -284,7 +280,7 @@ class InjuryRiskEngine:
         return factors
 
     @staticmethod
-    def _injury_prone_factor(injury_prone: bool) -> Optional[RiskFactor]:
+    def _injury_prone_factor(injury_prone: bool) -> RiskFactor | None:
         if injury_prone:
             return RiskFactor(
                 "injury_prone",
@@ -298,7 +294,7 @@ class InjuryRiskEngine:
     # ── Composite Risk Score ──────────────────────────────────────────────
 
     @classmethod
-    def calculate_risk_factors(cls, metrics: DailyMetrics, acwr: float) -> List[RiskFactor]:
+    def calculate_risk_factors(cls, metrics: DailyMetrics, acwr: float) -> list[RiskFactor]:
         """Calculate all risk factors for a given day's metrics."""
         factors = [cls._acwr_factor(acwr)]
         factors.append(cls._soreness_factor(metrics.soreness))
@@ -311,7 +307,7 @@ class InjuryRiskEngine:
         return factors
 
     @staticmethod
-    def composite_risk_score(factors: List[RiskFactor]) -> float:
+    def composite_risk_score(factors: list[RiskFactor]) -> float:
         """Sum of factor contributions (0-1 scale)."""
         return round(sum(f.contribution for f in factors), 3)
 
@@ -326,7 +322,7 @@ class InjuryRiskEngine:
     # ── Recommendations ───────────────────────────────────────────────────
 
     @staticmethod
-    def generate_recommendations(factors: List[RiskFactor], risk_level: RiskLevel) -> List[str]:
+    def generate_recommendations(factors: list[RiskFactor], risk_level: RiskLevel) -> list[str]:
         recs = []
         active = [f for f in factors if f.contribution > 0]
         if risk_level == RiskLevel.HIGH:
@@ -353,7 +349,7 @@ class InjuryRiskEngine:
     # ── Main Analysis ─────────────────────────────────────────────────────
 
     @classmethod
-    def analyze(cls, metrics: DailyMetrics, historical_loads: Optional[List[float]] = None) -> InjuryRiskResult:
+    def analyze(cls, metrics: DailyMetrics, historical_loads: list[float] | None = None) -> InjuryRiskResult:
         """Full injury risk analysis for a single day."""
         loads = historical_loads or [metrics.training_load]
         acute, chronic, acwr, zone = cls.calculate_acwr(loads)
@@ -377,7 +373,7 @@ class InjuryRiskEngine:
         )
 
     @classmethod
-    def analyze_series(cls, metrics_list: List[DailyMetrics]) -> List[InjuryRiskResult]:
+    def analyze_series(cls, metrics_list: list[DailyMetrics]) -> list[InjuryRiskResult]:
         """Analyze a time series of daily metrics, building up historical context."""
         results = []
         historical_loads = []
@@ -388,7 +384,7 @@ class InjuryRiskEngine:
         return results
 
     @staticmethod
-    def get_acwr_zone_info() -> Dict:
+    def get_acwr_zone_info() -> dict:
         return {
             "zones": {
                 "under": {"range": "0.0 – 0.8", "meaning": "Under-training / detraining"},
@@ -405,7 +401,7 @@ class InjuryRiskEngine:
 # Session RPE above `high_risk_rpe` on a session that loads the region is the
 # signal the region endpoint reports on.
 
-MUSCLE_VULNERABILITY: Dict[str, Dict] = {
+MUSCLE_VULNERABILITY: dict[str, dict] = {
     "lower_back": {
         "high_risk_rpe": 8.0,
         "common_in": ["deadlift", "barbell row", "back squat", "good morning"],
@@ -449,7 +445,7 @@ MUSCLE_VULNERABILITY: Dict[str, Dict] = {
 }
 
 # Which region an exercise name exercises, checked in order.
-REGION_EXERCISE_HINTS: List[tuple] = [
+REGION_EXERCISE_HINTS: list[tuple] = [
     ("lower_back", ("deadlift", "good morning", "back extension", "barbell row")),
     ("knee", ("squat", "lunge", "leg press", "leg extension", "box jump")),
     ("shoulder", ("overhead press", "ohp", "lateral raise", "pull-up", "chin-up", "bench press")),
@@ -461,7 +457,7 @@ REGION_EXERCISE_HINTS: List[tuple] = [
 ]
 
 
-def _region_for_exercise(name: str) -> Optional[str]:
+def _region_for_exercise(name: str) -> str | None:
     lowered = name.lower()
     for region, hints in REGION_EXERCISE_HINTS:
         if any(hint in lowered for hint in hints):
@@ -474,14 +470,14 @@ def _region_for_exercise(name: str) -> Optional[str]:
 # facade joins the two log streams by calendar day and exposes the analysis as
 # JSON-ready dicts, which is the shape the injury-risk endpoints return.
 
-def _log_day(log: Dict) -> Optional[str]:
+def _log_day(log: dict) -> str | None:
     raw = log.get("log_date") or log.get("completed_at") or log.get("created_at") or log.get("date")
     if not raw:
         return None
     return str(raw)[:10]
 
 
-def _as_float(value) -> Optional[float]:
+def _as_float(value) -> float | None:
     try:
         if value is None:
             return None
@@ -490,11 +486,11 @@ def _as_float(value) -> Optional[float]:
         return None
 
 
-def _daily_metrics_from(workout_logs: List[Dict], recovery_logs: List[Dict]) -> List[DailyMetrics]:
+def _daily_metrics_from(workout_logs: list[dict], recovery_logs: list[dict]) -> list[DailyMetrics]:
     """Join workout and recovery logs into one DailyMetrics per calendar day."""
     recovery_by_day = {_log_day(r): r for r in recovery_logs if _log_day(r)}
-    loads_by_day: Dict[str, float] = {}
-    rpe_by_day: Dict[str, float] = {}
+    loads_by_day: dict[str, float] = {}
+    rpe_by_day: dict[str, float] = {}
 
     for log in workout_logs:
         day = _log_day(log)
@@ -516,7 +512,7 @@ def _daily_metrics_from(workout_logs: List[Dict], recovery_logs: List[Dict]) -> 
         baseline_hr = round(sum(recorded_hrs) / len(recorded_hrs), 1)
 
     days = sorted(set(loads_by_day) | set(recovery_by_day))
-    metrics: List[DailyMetrics] = []
+    metrics: list[DailyMetrics] = []
     for index, day in enumerate(days):
         recovery = recovery_by_day.get(day, {})
         metrics.append(
@@ -532,7 +528,7 @@ def _daily_metrics_from(workout_logs: List[Dict], recovery_logs: List[Dict]) -> 
     return metrics
 
 
-def _serialize(result: InjuryRiskResult) -> Dict:
+def _serialize(result: InjuryRiskResult) -> dict:
     return {
         "risk_score": result.risk_score,
         "risk_level": result.risk_level.value,
@@ -561,10 +557,10 @@ class _InjuryRiskFacade:
 
     def analyze(
         self,
-        workout_logs: List[Dict],
-        recovery_logs: List[Dict],
-        injury_history: Optional[List[Dict]] = None,
-    ) -> Dict:
+        workout_logs: list[dict],
+        recovery_logs: list[dict],
+        injury_history: list[dict] | None = None,
+    ) -> dict:
         metrics = _daily_metrics_from(workout_logs, recovery_logs)
         # The estimate leans on the load ratio; without four weeks of measured sessions it would be a guess.
         if not metrics or acwr_ratio(workout_logs) is None:
@@ -593,7 +589,7 @@ class _InjuryRiskFacade:
         payload["previous_injuries"] = len(history)
         return payload
 
-    def predict_region_risk(self, workout_logs: List[Dict], region: str) -> Dict:
+    def predict_region_risk(self, workout_logs: list[dict], region: str) -> dict:
         key = region.strip().lower().replace("-", "_").replace(" ", "_")
         profile = MUSCLE_VULNERABILITY.get(key)
         if profile is None:
@@ -651,10 +647,10 @@ class _InjuryRiskFacade:
 
     def get_weekly_risk_trend(
         self,
-        workout_logs: List[Dict],
-        recovery_logs: List[Dict],
+        workout_logs: list[dict],
+        recovery_logs: list[dict],
         weeks: int = 4,
-    ) -> Dict:
+    ) -> dict:
         metrics = _daily_metrics_from(workout_logs, recovery_logs)
         results = InjuryRiskEngine.analyze_series(metrics) if metrics else []
 
@@ -690,7 +686,7 @@ class _InjuryRiskFacade:
             "change": round(delta, 3),
         }
 
-    def get_status(self) -> Dict:
+    def get_status(self) -> dict:
         return {
             "available": True,
             "engine": "InjuryRiskEngine",

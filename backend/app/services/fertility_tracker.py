@@ -11,18 +11,16 @@ Based on 2025 research on ovulation prediction:
 """
 
 import time
-import math
-import random
-from typing import Dict, List, Optional, Any
 from datetime import datetime, timedelta
+from typing import Any
 
 
 class FertilityTrackerService:
     """Comprehensive fertility and reproductive health tracking."""
 
     def __init__(self):
-        self.users: Dict[str, Dict] = {}
-        self.daily_logs: Dict[str, List] = {}
+        self.users: dict[str, dict] = {}
+        self.daily_logs: dict[str, list] = {}
         self._init_cycle_phases()
 
     def _init_cycle_phases(self):
@@ -33,7 +31,7 @@ class FertilityTrackerService:
             "luteal": {"days": "17-28", "hormones": "high progesterone", "fertility": "declining"},
         }
 
-    def setup_profile(self, user_id: str, profile_data: Dict[str, Any]) -> Dict[str, Any]:
+    def setup_profile(self, user_id: str, profile_data: dict[str, Any]) -> dict[str, Any]:
         """Set up fertility tracking profile."""
         cycle_length = profile_data.get("average_cycle_length", 28)
         period_length = profile_data.get("average_period_length", 5)
@@ -55,7 +53,7 @@ class FertilityTrackerService:
 
         return self.users[user_id]
 
-    def log_daily(self, user_id: str, date: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    def log_daily(self, user_id: str, date: str, data: dict[str, Any]) -> dict[str, Any]:
         """Log daily fertility data."""
         if user_id not in self.daily_logs:
             self.daily_logs[user_id] = []
@@ -65,8 +63,8 @@ class FertilityTrackerService:
             "date": date,
             "bbt": data.get("bbt"),  # basal body temperature in Celsius
             "cervical_mucus": data.get("cervical_mucus", "dry"),  # dry, sticky, creamy, watery, egg_white
-            "lh_strip": data.get("lh_strip", None),  # positive, negative, null
-            "cervix_position": data.get("cervix_position", None),  # low/firm/closed, high/soft/open
+            "lh_strip": data.get("lh_strip"),  # positive, negative, null
+            "cervix_position": data.get("cervix_position"),  # low/firm/closed, high/soft/open
             "intercourse": data.get("intercourse", False),
             "spotting": data.get("spotting", False),
             "mood": data.get("mood"),
@@ -87,7 +85,7 @@ class FertilityTrackerService:
 
         return entry
 
-    def predict_next_period(self, user_id: str) -> Dict[str, Any]:
+    def predict_next_period(self, user_id: str) -> dict[str, Any]:
         """Predict next period and fertile window."""
         profile = self.users.get(user_id)
         if not profile:
@@ -138,7 +136,7 @@ class FertilityTrackerService:
             "cycle_length": cycle_length,
         }
 
-    def get_cycle_insights(self, user_id: str) -> Dict[str, Any]:
+    def get_cycle_insights(self, user_id: str) -> dict[str, Any]:
         """Get insights from tracked cycle data."""
         logs = self.daily_logs.get(user_id, [])
         if len(logs) < 7:
@@ -184,7 +182,7 @@ class FertilityTrackerService:
             "fertility_score": self._calculate_daily_fertility_score(logs[-1] if logs else {}),
         }
 
-    def _analyze_day(self, user_id: str, entry: Dict) -> Dict[str, Any]:
+    def _analyze_day(self, user_id: str, entry: dict) -> dict[str, Any]:
         """Analyze a single day's fertility indicators."""
         score = 0
         signals = []
@@ -224,7 +222,7 @@ class FertilityTrackerService:
             "recommended_action": self._get_fertility_action(fertility_level, entry.get("intercourse", False)),
         }
 
-    def _detect_bbt_shift(self, readings: List[float]) -> Dict[str, Any]:
+    def _detect_bbt_shift(self, readings: list[float]) -> dict[str, Any]:
         if len(readings) < 10:
             return {"detected": False, "interpretation": "Not enough data"}
 
@@ -240,7 +238,7 @@ class FertilityTrackerService:
         else:
             return {"detected": False, "interpretation": "No clear BBT shift yet"}
 
-    def _interpret_cm_pattern(self, cm_types: List[str]) -> str:
+    def _interpret_cm_pattern(self, cm_types: list[str]) -> str:
         if not cm_types:
             return "insufficient_data"
         if cm_types[-1] in ("egg_white", "watery"):
@@ -249,11 +247,11 @@ class FertilityTrackerService:
             return "infertile_pattern"
         return "transitioning"
 
-    def _assess_regularity(self, user_id: str) -> Dict[str, Any]:
+    def _assess_regularity(self, user_id: str) -> dict[str, Any]:
         """Cycle-length variation from logged period starts. Needs two full cycles to say anything."""
         logs = sorted(self.daily_logs.get(user_id, []), key=lambda l: l["date"])
-        period_starts: List[datetime] = []
-        prev_date: Optional[datetime] = None
+        period_starts: list[datetime] = []
+        prev_date: datetime | None = None
         for log in logs:
             if not log.get("spotting"):
                 continue
@@ -277,7 +275,7 @@ class FertilityTrackerService:
             "assessment": "Your cycles appear regular" if regular else "Your cycles show more variation than typical",
         }
 
-    def _calculate_daily_fertility_score(self, log: Dict) -> int:
+    def _calculate_daily_fertility_score(self, log: dict) -> int:
         if not log:
             return 0
         score = 0
@@ -292,7 +290,7 @@ class FertilityTrackerService:
             score += 15
         return min(100, score)
 
-    def _get_current_phase(self, day: int, profile: Dict) -> str:
+    def _get_current_phase(self, day: int, profile: dict) -> str:
         period_len = profile["average_period_length"]
         ov_day = profile["estimated_ovulation_day"]
         if day <= period_len:
@@ -305,14 +303,11 @@ class FertilityTrackerService:
             return "luteal"
 
     def _get_fertility_action(self, level: str, had_intercourse: bool) -> str:
-        if level == "peak":
-            return "Peak fertility! If trying to conceive, time intercourse for today."
-        elif level == "high":
-            return "High fertility. Great time to conceive if trying."
-        elif level == "moderate":
-            return "Moderate fertility. Fertile window approaching."
-        else:
-            return "Low fertility. Focus on overall health and wellness."
+        return {
+            "peak": "Peak fertility! If trying to conceive, time intercourse for today.",
+            "high": "High fertility. Great time to conceive if trying.",
+            "moderate": "Moderate fertility. Fertile window approaching.",
+        }.get(level, "Low fertility. Focus on overall health and wellness.")
 
 
 from app.core.durable import shared  # noqa: E402

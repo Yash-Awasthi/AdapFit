@@ -1,18 +1,19 @@
 """
 Camera Vitals API — Heart Rate & Fatigue Detection Endpoints
 """
-from fastapi import APIRouter, HTTPException
+
+from fastapi import APIRouter
 from pydantic import BaseModel, Field
-from typing import Optional
+
 from app.services.camera_vitals import camera_vitals_service
 
 router = APIRouter()
 
 
 class FrameData(BaseModel):
-    rgb_values: Optional[list[float]] = None
+    rgb_values: list[float] | None = None
     face_detection_confidence: float = 0.0
-    timestamp: Optional[float] = None
+    timestamp: float | None = None
 
 
 class FacialLandmarks(BaseModel):

@@ -2,9 +2,8 @@
 Hospital at Home — Acute care monitoring, nurse escalation, discharge planning
 Enables hospital-level care in the patient's home with remote monitoring.
 """
-from datetime import datetime, timedelta
-from typing import Dict, List, Optional
 import uuid
+from datetime import datetime, timedelta
 
 
 class HospitalAtHomeService:
@@ -35,11 +34,11 @@ class HospitalAtHomeService:
     }
 
     def __init__(self):
-        self.patients: Dict[str, dict] = {}
-        self.monitoring_sessions: Dict[str, List[dict]] = {}
-        self.escalation_events: Dict[str, List[dict]] = {}
-        self.care_plans: Dict[str, dict] = {}
-        self.discharge_plans: Dict[str, dict] = {}
+        self.patients: dict[str, dict] = {}
+        self.monitoring_sessions: dict[str, list[dict]] = {}
+        self.escalation_events: dict[str, list[dict]] = {}
+        self.care_plans: dict[str, dict] = {}
+        self.discharge_plans: dict[str, dict] = {}
 
     def admit_patient(self, user_id: str, condition: str, physician: str, admission_date: str = None) -> dict:
         config = self.ACUTE_CONDITIONS.get(condition)
@@ -70,7 +69,7 @@ class HospitalAtHomeService:
 
     def _create_care_plan(self, user_id: str):
         patient = self.patients.get(user_id, {})
-        config = self.ACUTE_CONDITIONS.get(patient.get("condition"), {})
+        self.ACUTE_CONDITIONS.get(patient.get("condition"), {})
         
         self.care_plans[user_id] = {
             "condition": patient.get("condition"),
@@ -98,13 +97,7 @@ class HospitalAtHomeService:
         threshold = patient["escalation_thresholds"].get(vital_type)
         escalation_needed = False
         
-        if vital_type == "spo2" and value < threshold:
-            escalation_needed = True
-        elif vital_type == "temperature" and value > threshold:
-            escalation_needed = True
-        elif vital_type == "respiratory_rate" and value > threshold:
-            escalation_needed = True
-        elif vital_type == "heart_rate" and (value > 120 or value < 50):
+        if vital_type == "spo2" and value < threshold or vital_type == "temperature" and value > threshold or vital_type == "respiratory_rate" and value > threshold or vital_type == "heart_rate" and (value > 120 or value < 50):
             escalation_needed = True
         
         if escalation_needed:
@@ -203,10 +196,10 @@ class HospitalAtHomeService:
         patient["status"] = "discharged"
         return plan
 
-    def get_escalation_history(self, user_id: str, limit: int = 20) -> List[dict]:
+    def get_escalation_history(self, user_id: str, limit: int = 20) -> list[dict]:
         return self.escalation_events.get(user_id, [])[-limit:]
 
-    def get_conditions(self) -> List[dict]:
+    def get_conditions(self) -> list[dict]:
         return [{"key": k, **v} for k, v in self.ACUTE_CONDITIONS.items()]
 
 

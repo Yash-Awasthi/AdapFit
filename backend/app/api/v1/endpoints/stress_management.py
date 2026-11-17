@@ -1,27 +1,28 @@
 """
 Stress Management API — Assessment, Breathing, PMR & Interventions
 """
+
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
-from typing import Optional
+
 from app.services.stress_engine import stress_engine
 
 router = APIRouter()
 
 
 class StressAssessRequest(BaseModel):
-    hrv_rmssd: Optional[float] = None
-    resting_hr: Optional[float] = None
-    sleep_quality: Optional[float] = None
-    sleep_hours: Optional[float] = None
-    activity_minutes_today: Optional[int] = None
-    mood_score: Optional[float] = None
-    energy_level: Optional[float] = None
-    self_reported_stress: Optional[float] = None
-    screen_time_hours: Optional[float] = None
-    meeting_hours: Optional[float] = None
-    camera_fatigue_score: Optional[float] = None
-    last_break_minutes_ago: Optional[int] = None
+    hrv_rmssd: float | None = None
+    resting_hr: float | None = None
+    sleep_quality: float | None = None
+    sleep_hours: float | None = None
+    activity_minutes_today: int | None = None
+    mood_score: float | None = None
+    energy_level: float | None = None
+    self_reported_stress: float | None = None
+    screen_time_hours: float | None = None
+    meeting_hours: float | None = None
+    camera_fatigue_score: float | None = None
+    last_break_minutes_ago: int | None = None
 
 
 class StressLogRequest(BaseModel):
@@ -37,7 +38,7 @@ async def create_stress_evaluation(request: StressAssessRequest):
         result = stress_engine.assess_stress(request.model_dump(exclude_none=True))
     except ValueError:
         raise HTTPException(status_code=422, detail="Give HRV, sleep, activity, mood and energy, screen time, "
-                                                    "or your own stress rating to assess stress.")
+                                                    "or your own stress rating to assess stress.") from None
     return {
         "overall_score": result.overall_score,
         "category_scores": result.category_scores,

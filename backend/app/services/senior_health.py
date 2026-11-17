@@ -4,7 +4,6 @@ balance exercises. The check is 12 yes/no questions; 4 points or more means a
 doctor should review fall risk. It does not assess anything it was not told.
 """
 import time
-from typing import List
 
 STEADI = [
     ("fallen_past_year", "I have fallen in the past year.", 2),
@@ -44,7 +43,7 @@ HOME_SAFETY = [
 
 class SeniorHealthService:
     def __init__(self):
-        self.checks: List[dict] = []
+        self.checks: list[dict] = []
 
     def fall_check(self, answers: dict) -> dict:
         yes = [q for q in STEADI if answers.get(q[0]) is True]

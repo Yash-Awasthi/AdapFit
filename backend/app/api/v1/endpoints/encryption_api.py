@@ -6,7 +6,6 @@ and can share one with another account for a limited time and number of reads.
 Admins generate keys for the at-rest keyring and re-encrypt stored data after a rotation.
 """
 import time
-from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
@@ -21,13 +20,13 @@ router = APIRouter(prefix="/encryption", tags=["Encryption"])
 class EncryptDataRequest(BaseModel):
     data: dict
     label: str = Field("", max_length=120)
-    passphrase: Optional[str] = Field(None, max_length=256)
+    passphrase: str | None = Field(None, max_length=256)
 
 
 class DecryptDataRequest(BaseModel):
     encrypted_id: str
-    passphrase: Optional[str] = Field(None, max_length=256)
-    share_id: Optional[str] = None
+    passphrase: str | None = Field(None, max_length=256)
+    share_id: str | None = None
 
 
 class SecureShareRequest(BaseModel):
@@ -46,7 +45,7 @@ async def encrypt_data(req: EncryptDataRequest, user: dict = Depends(require_use
     try:
         return encryption.encrypt(user["id"], req.data, req.label, req.passphrase)
     except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.post("/decrypt")
@@ -54,9 +53,9 @@ async def decrypt_data(req: DecryptDataRequest, request: Request, user: dict = D
     try:
         result = encryption.decrypt(user["id"], req.encrypted_id, req.passphrase, req.share_id)
     except LookupError:
-        raise HTTPException(status_code=404, detail="Record not found")
+        raise HTTPException(status_code=404, detail="Record not found") from None
     except PermissionError as exc:
-        raise HTTPException(status_code=403, detail=str(exc))
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
     if result["via_share"]:
         await audit.record("vault_share_read", user_id=result["owner_id"], actor_id=user["id"],
                            ip=request.client.host if request.client else "", share_id=result["via_share"])
@@ -84,9 +83,9 @@ async def create_secure_share(req: SecureShareRequest, user: dict = Depends(requ
     try:
         result = encryption.share(user["id"], req.encrypted_id, req.recipient_id, req.expiry_hours, req.max_accesses)
     except LookupError:
-        raise HTTPException(status_code=404, detail="Record not found")
+        raise HTTPException(status_code=404, detail="Record not found") from None
     except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     await audit.record("vault_shared", user_id=user["id"], recipient_id=req.recipient_id, share_id=result["id"])
     return result
 

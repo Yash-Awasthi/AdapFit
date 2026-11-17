@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { View, Text, ScrollView, TextInput, TouchableOpacity, StyleSheet, Switch, Alert, Modal, FlatList } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../src/services/theme';
-import { useDevSettings, LlmProvider } from '../../src/services/devSettings';
+import { useDevSettings, type LlmProvider } from '../../src/services/devSettings';
 import { api } from '../../src/services/api';
 import { ScreenHeader } from '../../src/components';
 

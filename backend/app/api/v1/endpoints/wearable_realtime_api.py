@@ -1,6 +1,7 @@
 """Wearable Realtime API"""
 from fastapi import APIRouter
 from pydantic import BaseModel
+
 from app.services.wearable_realtime import wearable_realtime_service
 
 router = APIRouter()

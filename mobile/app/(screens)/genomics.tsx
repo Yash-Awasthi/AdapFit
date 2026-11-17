@@ -3,8 +3,8 @@
  * Associations show the published odds ratio and its source, never a personal
  * risk; the APOE result stays hidden until the user asks for it.
  */
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Alert, ActivityIndicator, TextInput } from 'react-native';
+import { useState } from 'react';
+import { Text, TouchableOpacity, StyleSheet, Alert, ActivityIndicator, TextInput } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { colors, spacing, radius } from '../../src/theme';
 import { ScreenWrapper } from '../../src/components/ScreenWrapper';
@@ -42,7 +42,7 @@ export default function GenomicsScreen() {
     setBusy(true);
     const result = await postForm<Report>('/genomics/upload', form);
     setBusy(false);
-    if (!result || result.status !== 'ok') {
+    if (result?.status !== 'ok') {
       Alert.alert('Not read', result?.message ?? 'The file could not be uploaded.');
       return;
     }

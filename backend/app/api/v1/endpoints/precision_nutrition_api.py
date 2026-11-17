@@ -1,9 +1,9 @@
 """
 Precision Nutrition API
 """
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import List, Optional
 
 router = APIRouter(prefix="/precision-nutrition", tags=["Precision Nutrition"])
 
@@ -12,14 +12,14 @@ class CreateProfileRequest(BaseModel):
     user_id: str
     microbiome_type: str
     metabolic_type: str
-    allergies: List[str] = []
+    allergies: list[str] = []
     preferences: dict = {}
 
 
 class LogFoodRequest(BaseModel):
     user_id: str
     meal: str
-    items: List[str]
+    items: list[str]
     calories: int
     notes: str = ""
 
@@ -43,7 +43,7 @@ async def get_meal_plan(user_id: str, days: int = 7):
 
 
 @router.get("/food-recommendations/{user_id}")
-async def get_food_recommendations(user_id: str, category: Optional[str] = None):
+async def get_food_recommendations(user_id: str, category: str | None = None):
     from app.services.precision_nutrition import precision_nutrition
     return precision_nutrition.get_food_recommendations(user_id, category)
 

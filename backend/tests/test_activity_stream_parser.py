@@ -1,12 +1,21 @@
 """Tests for Activity Stream Parser Service."""
-import pytest
-from datetime import datetime, timedelta
+from datetime import datetime
+
 from app.services.activity_stream_parser import (
-    GPSPoint, ActivityType, ACTIVITY_NAME_MAP,
-    haversine_distance, calculate_total_distance, calculate_elevation_stats,
-    calculate_speed_from_gps, classify_activity_type, calculate_calories,
-    calculate_vo2max, calculate_pace, format_pace, calculate_splits,
-    build_activity_from_points, create_stream_from_points,
+    ActivityType,
+    GPSPoint,
+    build_activity_from_points,
+    calculate_calories,
+    calculate_elevation_stats,
+    calculate_pace,
+    calculate_speed_from_gps,
+    calculate_splits,
+    calculate_total_distance,
+    calculate_vo2max,
+    classify_activity_type,
+    create_stream_from_points,
+    format_pace,
+    haversine_distance,
 )
 
 
@@ -128,7 +137,6 @@ class TestSplits:
 
 class TestBuildActivity:
     def test_empty_points(self):
-        from app.services.activity_stream_parser import Activity
         activity = build_activity_from_points([], ActivityType.RUN)
         assert activity.distance == 0.0
 

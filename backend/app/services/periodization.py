@@ -1,6 +1,6 @@
 """Periodization engine: generates 4-6 week mesocycle plans based on ACWR and recovery."""
-from datetime import datetime, timedelta, timezone
-from typing import List, Optional
+from datetime import UTC, datetime, timedelta
+
 from pydantic import BaseModel, Field
 
 
@@ -22,9 +22,9 @@ class MesocyclePlan(BaseModel):
     start_date: str
     end_date: str
     current_week: int
-    weeks: List[WeekPlan]
+    weeks: list[WeekPlan]
     rationale: str
-    acwr_target_range: List[float] = Field(default=[0.8, 1.3])
+    acwr_target_range: list[float] = Field(default=[0.8, 1.3])
 
 
 # Phase definitions for different mesocycle types
@@ -63,7 +63,7 @@ MESOCYCLES = {
 
 def generate_mesocycle(
     goal: str = "strength",
-    start_date: Optional[str] = None,
+    start_date: str | None = None,
     current_acwr: float = 1.0,
     current_readiness: str = "MODERATE",
 ) -> MesocyclePlan:
@@ -71,7 +71,7 @@ def generate_mesocycle(
     template = MESOCYCLES.get(goal, MESOCYCLES["strength"])
     weeks_data = template["weeks"]
 
-    start = datetime.fromisoformat(start_date) if start_date else datetime.now(timezone.utc)
+    start = datetime.fromisoformat(start_date) if start_date else datetime.now(UTC)
     end = start + timedelta(weeks=len(weeks_data))
 
     # Adjust week plan based on current readiness
@@ -102,7 +102,7 @@ def generate_mesocycle(
     rationale = f"Generated {template['name']} ({len(weeks_data)} weeks) for {goal}. "
     if current_readiness != "OPTIMAL":
         rationale += f"Adjusted volume by {(readiness_modifier - 1) * 100:.0f}% due to {current_readiness.lower()} readiness. "
-    rationale += f"ACWR target range: 0.80 - 1.30."
+    rationale += "ACWR target range: 0.80 - 1.30."
 
     return MesocyclePlan(
         plan_id=f"mp_{int(start.timestamp())}",

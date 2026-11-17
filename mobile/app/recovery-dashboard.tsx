@@ -13,21 +13,20 @@
  * - Loading states: animated skeleton with pulse effect
  * - Empty states: clear messaging when data unavailable
  */
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, StyleSheet,
-  Animated, RefreshControl, ActivityIndicator, Dimensions,
+  View, Text, ScrollView, StyleSheet,
+  Animated, RefreshControl, 
   Pressable,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { colors, typography, spacing, radius, shadows, glass, getScoreColor, getScoreLabel, accessibility } from '../src/theme';
+import { colors, typography, spacing, radius, getScoreColor, getScoreLabel, accessibility } from '../src/theme';
 import { useUserStore } from '../src/stores/userStore';
 import { api } from '../src/services/api';
 import { SCREEN_HEADER_TOP } from '../src/theme/layout';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 // ─── Domain config ───────────────────────────────────────────
 const DOMAIN_META: Record<string, { icon: string; color: string; label: string }> = {
@@ -404,7 +403,7 @@ export default function RecoveryDashboardScreen() {
                 </View>
               </View>
               <View style={styles.insightsContainer} accessibilityRole="list">
-                {data.cross_domain_insights.map((insight, i) => (
+                {data.cross_domain_insights.map((insight, _i) => (
                   <InsightRow key={insight} text={insight} />
                 ))}
               </View>
@@ -422,7 +421,7 @@ export default function RecoveryDashboardScreen() {
                   <Text style={[typography.heading.h3, { color: colors.text.primary }]}>Recommendations</Text>
                 </View>
               </View>
-              {data.recommendations.map((rec, i) => (
+              {data.recommendations.map((rec, _i) => (
                 <RecommendationCard
                   key={`${rec.category}-${rec.message}`}
                   priority={rec.priority}

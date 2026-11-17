@@ -5,7 +5,7 @@
  * submitted; the dashboard used to hand back a fixed 122/78 and "Dr. Smith"
  * appointment regardless of whether any device had reported anything.
  */
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput,
   StatusBar, ActivityIndicator, RefreshControl, Alert,
@@ -68,7 +68,7 @@ export default function RemoteMonitoringScreen() {
     const readings: Record<string, number> = {};
     for (const m of DEVICE_METRICS[readingDevice] ?? []) {
       const v = values[m];
-      if (v && v.trim()) readings[m] = Number(v);
+      if (v?.trim()) readings[m] = Number(v);
     }
     if (Object.keys(readings).length === 0) {
       Alert.alert('No values entered', 'Enter at least one reading.');
@@ -180,7 +180,7 @@ export default function RemoteMonitoringScreen() {
             {dashboard && dashboard.recent_alerts.length > 0 && (
               <View style={styles.section}>
                 <SectionHeaderPremium title="Recent Alerts" icon="warning" iconColor={colors.health.warning} />
-                {dashboard.recent_alerts.map((a, i) => (
+                {dashboard.recent_alerts.map((a, _i) => (
                   <Text key={a.message} style={[typography.body.sm, { color: colors.health.warning, marginBottom: 6 }]}>{a.message}</Text>
                 ))}
               </View>

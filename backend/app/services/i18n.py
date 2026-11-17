@@ -4,8 +4,6 @@ Internationalization (i18n) Service
 Translation keys for all UI strings, RTL support detection,
 locale-aware date/number formatting.
 """
-from dataclasses import dataclass, field
-from typing import Optional
 
 
 # RTL languages
@@ -160,10 +158,7 @@ def format_number(value: float, locale: str = "en", decimals: int = 1) -> str:
     thou_sep = fmt["thousands"]
 
     # Format with Python then replace separators
-    if decimals > 0:
-        parts = f"{value:,.{decimals}f}".split(".")
-    else:
-        parts = [f"{value:,.0f}"]
+    parts = f"{value:,.{decimals}f}".split(".") if decimals > 0 else [f"{value:,.0f}"]
 
     integer_part = parts[0].replace(",", thou_sep)
     if len(parts) > 1:

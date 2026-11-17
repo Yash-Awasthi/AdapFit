@@ -1,9 +1,10 @@
 """TRACK 3: Auto-scaling endpoints for in-workout dynamic fatigue management."""
 
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Optional
-from app.services.auto_scaler import auto_scaler, SetRecord
+
+from app.services.auto_scaler import SetRecord, auto_scaler
 
 router = APIRouter()
 

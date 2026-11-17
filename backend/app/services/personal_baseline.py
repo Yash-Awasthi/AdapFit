@@ -11,7 +11,7 @@ Established here and refreshed on every recovery log, which is what
 "establish an initial baseline and continuously refine it" requires.
 """
 import math
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from app.core.config import settings
 
@@ -32,7 +32,7 @@ MIN_HRV_STD = 3.0
 # Adults need at least 7h; a habitual short sleeper's own mean would hide the deficit.
 MIN_SLEEP_TARGET_HOURS = 7.0
 
-DEFAULTS: Dict[str, float] = {
+DEFAULTS: dict[str, float] = {
     "hrv_mean_rmssd": settings.DEFAULT_BASELINE_HRV_RMSSD,
     "hrv_std_rmssd": settings.DEFAULT_BASELINE_HRV_STD,
     "rhr_baseline": 65.0,
@@ -41,7 +41,7 @@ DEFAULTS: Dict[str, float] = {
 }
 
 
-def _values(logs: List[Dict[str, Any]], key: str) -> List[float]:
+def _values(logs: list[dict[str, Any]], key: str) -> list[float]:
     out = []
     for log in logs[-WINDOW_DAYS:]:
         value = log.get(key)
@@ -54,11 +54,11 @@ def _values(logs: List[Dict[str, Any]], key: str) -> List[float]:
     return out
 
 
-def _mean(values: List[float]) -> Optional[float]:
+def _mean(values: list[float]) -> float | None:
     return sum(values) / len(values) if values else None
 
 
-def _std(values: List[float]) -> Optional[float]:
+def _std(values: list[float]) -> float | None:
     if len(values) < 2:
         return None
     mean = sum(values) / len(values)
@@ -67,7 +67,7 @@ def _std(values: List[float]) -> Optional[float]:
     return math.sqrt(sum((v - mean) ** 2 for v in values) / (len(values) - 1))
 
 
-def _blend(default: float, measured: Optional[float], samples: int) -> float:
+def _blend(default: float, measured: float | None, samples: int) -> float:
     """Move from the population default toward the measured value with evidence."""
     if measured is None or samples <= 0:
         return default
@@ -75,7 +75,7 @@ def _blend(default: float, measured: Optional[float], samples: int) -> float:
     return default * (1 - weight) + measured * weight
 
 
-def compute(recovery_logs: List[Dict[str, Any]], workload_history: List[Dict[str, Any]] = None) -> Dict[str, Any]:
+def compute(recovery_logs: list[dict[str, Any]], workload_history: list[dict[str, Any]] = None) -> dict[str, Any]:
     """The user's baseline from their history. Defaults where there is no history."""
     logs = recovery_logs or []
     hrvs = _values(logs, "hrv_rmssd")
@@ -96,7 +96,7 @@ def compute(recovery_logs: List[Dict[str, Any]], workload_history: List[Dict[str
     return baseline
 
 
-def _chronic_load(workload_history: List[Dict[str, Any]]) -> float:
+def _chronic_load(workload_history: list[dict[str, Any]]) -> float:
     loads = _values(workload_history, "chronic_load")
     if loads:
         return loads[-1]
@@ -107,7 +107,7 @@ def _chronic_load(workload_history: List[Dict[str, Any]]) -> float:
     return DEFAULTS["chronic_load_28d"]
 
 
-async def refresh(user_id: str) -> Dict[str, Any]:
+async def refresh(user_id: str) -> dict[str, Any]:
     """Recompute and store the baseline from everything on record for this user."""
     from app.core.storage import storage
 

@@ -1,7 +1,7 @@
 """Warmup/cooldown routine generator: dynamic stretching based on target muscles."""
-from fastapi import APIRouter, Query, HTTPException, Request
-from pydantic import BaseModel, Field
-from typing import List, Optional
+
+from fastapi import APIRouter, HTTPException, Query, Request
+from pydantic import BaseModel
 
 
 def _muscles_from_request(request: Request) -> list[str]:
@@ -27,9 +27,9 @@ class StretchExercise(BaseModel):
 class WarmupCooldownRoutine(BaseModel):
     name: str
     routine_type: str  # "warmup", "cooldown"
-    target_muscles: List[str]
+    target_muscles: list[str]
     total_duration_seconds: int
-    exercises: List[StretchExercise]
+    exercises: list[StretchExercise]
     phase: str  # "general", "specific", "activation"
     notes: str
 
@@ -124,7 +124,7 @@ GENERAL_WARMUP = [
 ]
 
 
-def generate_warmup(target_muscles: List[str], duration_minutes: int = 10) -> WarmupCooldownRoutine:
+def generate_warmup(target_muscles: list[str], duration_minutes: int = 10) -> WarmupCooldownRoutine:
     """Generate a dynamic warmup routine based on target muscles."""
     exercises = []
 
@@ -161,7 +161,7 @@ def generate_warmup(target_muscles: List[str], duration_minutes: int = 10) -> Wa
     )
 
 
-def generate_cooldown(target_muscles: List[str], duration_minutes: int = 8) -> WarmupCooldownRoutine:
+def generate_cooldown(target_muscles: list[str], duration_minutes: int = 8) -> WarmupCooldownRoutine:
     """Generate a static cooldown routine based on target muscles."""
     exercises = []
 
@@ -227,6 +227,6 @@ async def available_muscles():
     return {
         "muscles": [
             {"id": m, "name": m.replace("_", " ").title()}
-            for m in WARMUP_STRETCHES.keys()
+            for m in WARMUP_STRETCHES
         ]
     }

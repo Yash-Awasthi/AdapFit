@@ -10,7 +10,6 @@ import Animated, {
   useAnimatedStyle,
   withSpring,
   withTiming,
-  FadeInDown,
 } from 'react-native-reanimated';
 import {
   GestureDetector, useCompetingGestures, useLongPressGesture, usePanGesture, useTapGesture,
@@ -105,7 +104,7 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({ children, onRefres
   const [refreshing, setRefreshing] = useState(false);
   const rotation = useSharedValue(0);
 
-  const handleRefresh = async () => {
+  const _handleRefresh = async () => {
     setRefreshing(true);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     rotation.value = withTiming(360, { duration: 1000 });
@@ -196,7 +195,7 @@ interface HapticButtonProps {
 }
 
 export const HapticButton: React.FC<HapticButtonProps> = ({
-  children, onPress, haptic = 'medium', style, disabled,
+  children, onPress, haptic = 'medium', style, disabled: _disabled,
 }) => {
   const scale = useSharedValue(1);
 

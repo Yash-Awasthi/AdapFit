@@ -4,10 +4,10 @@ Speech-to-text → NL parser → structured workout data.
 Supports real-time transcription with incremental parsing.
 """
 import re
-from typing import Dict, List, Any, Optional
-from app.services.nl_workout_logger import nl_workout_logger
-from app.services.intent_classifier import entity_extractor
+from typing import Any
 
+from app.services.intent_classifier import entity_extractor
+from app.services.nl_workout_logger import nl_workout_logger
 
 # Common speech-to-text corrections for fitness context
 SPEECH_CORRECTIONS = {
@@ -150,7 +150,7 @@ class VoiceWorkoutLogger:
 
     def parse_voice_input(
         self, transcript: str, confidence: float = 0.0
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         Process a voice transcript into structured workout data.
         Returns parsed data with voice-specific metadata.
@@ -185,7 +185,7 @@ class VoiceWorkoutLogger:
             "needs_confirmation": parsed["parse_confidence"] < 0.7 or accuracy_estimate < 0.6,
         }
 
-    def process_incremental(self, partial_transcript: str) -> Dict[str, Any]:
+    def process_incremental(self, partial_transcript: str) -> dict[str, Any]:
         """
         Process a partial/incremental transcript during live recording.
         Returns current parse state and what's still ambiguous.
@@ -227,7 +227,7 @@ class VoiceWorkoutLogger:
             "completeness": len(known) / 4,  # 4 core fields
         }
 
-    def generate_voice_prompts(self, partial_parse: Dict) -> List[str]:
+    def generate_voice_prompts(self, partial_parse: dict) -> list[str]:
         """
         Generate follow-up voice prompts to fill in missing data.
         E.g., "How many sets?" or "What weight?"
@@ -248,7 +248,7 @@ class VoiceWorkoutLogger:
 
         return prompts[:3]
 
-    def format_confirmation(self, parsed_data: Dict) -> str:
+    def format_confirmation(self, parsed_data: dict) -> str:
         """Format parsed data as a spoken confirmation message."""
         exercises = parsed_data.get("exercises", [])
         if not exercises:
@@ -283,8 +283,8 @@ class VoiceWorkoutLogger:
         return confirmation
 
     def _check_quality(
-        self, raw: str, normalized: str, parsed: Dict
-    ) -> List[str]:
+        self, raw: str, normalized: str, parsed: dict
+    ) -> list[str]:
         """Check transcript quality and flag issues."""
         issues = []
 
@@ -311,7 +311,7 @@ class VoiceWorkoutLogger:
         return issues
 
     def _estimate_accuracy(
-        self, raw: str, normalized: str, parsed: Dict
+        self, raw: str, normalized: str, parsed: dict
     ) -> float:
         """Estimate transcription accuracy based on heuristics."""
         score = 0.5  # base
@@ -331,7 +331,7 @@ class VoiceWorkoutLogger:
 
         return min(1.0, round(score, 2))
 
-    def get_status(self) -> Dict[str, Any]:
+    def get_status(self) -> dict[str, Any]:
         return {
             "correction_rules": len(self._corrections),
             "number_words": len(self._number_words),

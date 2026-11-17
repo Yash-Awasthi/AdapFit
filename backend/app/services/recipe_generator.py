@@ -10,11 +10,7 @@ Features:
 - Recipe database with 100+ recipes
 - Calorie-adjusted portions
 """
-import time
 import random
-from typing import Optional
-from dataclasses import dataclass, field
-
 
 RECIPE_DATABASE = [
     {"id": "r001", "name": "Grilled Chicken Salad", "cuisine": "American", "diet": ["high-protein", "low-carb"], "calories": 350, "protein": 40, "carbs": 12, "fat": 15, "fiber": 6, "prep_time": 15, "cook_time": 15, "servings": 2, "ingredients": ["chicken breast", "mixed greens", "cherry tomatoes", "cucumber", "olive oil", "lemon juice", "salt", "pepper"], "instructions": ["Season chicken with salt and pepper", "Grill chicken 6-7 min per side", "Chop vegetables", "Toss salad with olive oil and lemon", "Slice chicken and top salad"], "tags": ["quick", "healthy", "protein-rich"]},
@@ -51,7 +47,7 @@ class RecipeGeneratorService:
             recipes = [r for r in recipes if (r["prep_time"] + r["cook_time"]) <= max_time]
         return recipes[:limit]
 
-    def get_recipe(self, recipe_id: str) -> Optional[dict]:
+    def get_recipe(self, recipe_id: str) -> dict | None:
         return self._recipes.get(recipe_id)
 
     def generate_meal_plan(self, target_calories: int = 2000, target_protein: int = 150, diet: str = "", days: int = 7) -> dict:

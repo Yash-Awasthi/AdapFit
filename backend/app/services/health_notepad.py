@@ -1,9 +1,8 @@
 """
 Health Notepad — Quick notes, observations, and health journal
 """
-from datetime import datetime
-from typing import Dict, List, Optional
 import uuid
+from datetime import datetime
 
 
 class HealthNotepad:
@@ -11,9 +10,9 @@ class HealthNotepad:
     MOOD_EMOJIS = {"1": "😢", "2": "😟", "3": "😐", "4": "🙂", "5": "😊", "6": "😄", "7": "😁", "8": "🤩", "9": "🥳", "10": "🌟"}
 
     def __init__(self):
-        self.notes: Dict[str, List[dict]] = {}
+        self.notes: dict[str, list[dict]] = {}
 
-    def add_note(self, user_id: str, title: str, content: str, category: str = "general", tags: List[str] = None, mood: Optional[int] = None) -> dict:
+    def add_note(self, user_id: str, title: str, content: str, category: str = "general", tags: list[str] = None, mood: int | None = None) -> dict:
         note = {
             "id": str(uuid.uuid4()),
             "title": title,
@@ -29,7 +28,7 @@ class HealthNotepad:
         self.notes.setdefault(user_id, []).append(note)
         return note
 
-    def get_notes(self, user_id: str, category: Optional[str] = None, search: Optional[str] = None, limit: int = 50) -> List[dict]:
+    def get_notes(self, user_id: str, category: str | None = None, search: str | None = None, limit: int = 50) -> list[dict]:
         notes = self.notes.get(user_id, [])
         if category:
             notes = [n for n in notes if n["category"] == category]

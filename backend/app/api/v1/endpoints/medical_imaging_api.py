@@ -1,8 +1,8 @@
 """
 Medical Imaging AI API Endpoints
 """
+
 from fastapi import APIRouter, File, Form, UploadFile
-from typing import Dict, List, Optional
 from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/medical-imaging", tags=["Medical Imaging AI"])
@@ -18,14 +18,14 @@ class SkinLesionRequest(BaseModel):
     asymmetry_score: float = Field(ge=0, le=1)
     border_irregularity: float = Field(ge=0, le=1)
     color_variation: float = Field(ge=0, le=1)
-    diameter_mm: Optional[float] = Field(None, gt=0, le=100)
-    evolution_detected: Optional[bool] = None
+    diameter_mm: float | None = Field(None, gt=0, le=100)
+    evolution_detected: bool | None = None
 
 
 class RashRequest(BaseModel):
     pattern: str = "maculopapular"
     distribution: str = "localized"
-    symptoms: List[str] = []
+    symptoms: list[str] = []
 
 
 @router.post("/analyze-lesion")
@@ -41,8 +41,8 @@ async def detect_rash(request: RashRequest):
 
 
 @router.post("/measure-photo")
-async def measure_photo(file: UploadFile = File(...), reference_mm: Optional[float] = Form(None, gt=5, le=40),
-                        evolution_detected: Optional[bool] = Form(None)):
+async def measure_photo(file: UploadFile = File(...), reference_mm: float | None = Form(None, gt=5, le=40),
+                        evolution_detected: bool | None = Form(None)):
     """Measure a spot in a photo, then screen the measured features. The photo is not kept."""
     from app.services import lesion_measure
     from app.services.medical_imaging import medical_imaging_service

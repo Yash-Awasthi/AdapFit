@@ -5,8 +5,8 @@ Validates JWT tokens on all /api/v1/* routes.
 Public endpoints are explicitly allowlisted.
 Injects authenticated user into request.state.user.
 """
-import time
-from typing import Optional
+from collections.abc import Awaitable, Callable
+
 from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 
@@ -81,10 +81,7 @@ def is_public_endpoint(path: str) -> bool:
     if path in PUBLIC_ENDPOINTS:
         return True
     # Prefix match
-    for prefix in PUBLIC_PREFIXES:
-        if path.startswith(prefix):
-            return True
-    return False
+    return any(path.startswith(prefix) for prefix in PUBLIC_PREFIXES)
 
 
 class AuthMiddleware(BaseHTTPMiddleware):
@@ -98,7 +95,7 @@ class AuthMiddleware(BaseHTTPMiddleware):
     - Skips public endpoints (login, register, docs, etc.)
     """
     
-    async def dispatch(self, request: Request, call_next):
+    async def dispatch(self, request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
         path = request.url.path
         
         # Only apply to API routes

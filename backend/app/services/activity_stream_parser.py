@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime
 from enum import Enum
 from typing import Any
 
@@ -217,7 +217,7 @@ def calculate_vo2max(distance_meters: float, duration_seconds: float) -> float:
     if duration_seconds <= 0 or distance_meters <= 0:
         return 0.0
     distance_km = distance_meters / 1000
-    duration_min = duration_seconds / 60
+    duration_seconds / 60
     vo2max = (distance_km - 5.0469) / 0.18225 + 3.5
     return max(0, min(vo2max, 85.0))
 

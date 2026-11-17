@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useEffectEvent } from "react";
+import { useState, useEffect, useRef, useEffectEvent } from "react";
 import {
   View, Text, StyleSheet, TouchableOpacity, Animated, Easing,
 } from "react-native";
@@ -171,7 +171,7 @@ export default function MeditationPlayer({ session, onComplete, onClose }: Props
 
       {/* Benefits */}
       <View style={styles.benefitsRow}>
-        {session.benefits.slice(0, 3).map((b, i) => (
+        {session.benefits.slice(0, 3).map((b, _i) => (
           <Text key={b} style={[styles.benefitTag, { backgroundColor: theme.surface, color: theme.textSecondary }]}>{b}</Text>
         ))}
       </View>

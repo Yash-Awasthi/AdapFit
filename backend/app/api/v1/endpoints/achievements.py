@@ -6,7 +6,6 @@ workout, recovery, sleep and mood records, so points and the leaderboard can
 only move when the underlying activity does.
 """
 from datetime import datetime
-from typing import Optional
 
 from fastapi import APIRouter, Query
 
@@ -129,7 +128,7 @@ async def get_leaderboard(limit: int = Query(20, ge=1, le=100)):
         rows.append({"user_id": uid, "points": _summary(metrics, _badges(metrics))["points"]})
     rows.sort(key=lambda r: -r["points"])
     board: list[dict] = []
-    mine: Optional[dict] = None
+    mine: dict | None = None
     for rank, row in enumerate(rows, start=1):
         entry = {"rank": rank, "points": row["points"], "is_you": row["user_id"] == me,
                  "name": "You" if row["user_id"] == me else f"Athlete {rank}"}

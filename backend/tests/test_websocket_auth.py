@@ -14,9 +14,9 @@ from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
 from app.core.auth import create_access_token
-from tests.conftest import register_user
 from app.core.config import settings
 from app.main import app
+from tests.conftest import register_user
 
 c = TestClient(app)
 

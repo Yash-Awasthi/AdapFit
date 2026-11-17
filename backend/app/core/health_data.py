@@ -3,7 +3,6 @@ Health Data Model — Normalized health records with source attribution.
 """
 import time
 import uuid
-from typing import Optional
 from dataclasses import dataclass, field
 from enum import Enum
 
@@ -69,8 +68,8 @@ class HealthDataStore:
 
     def add_record(self, user_id: str, measurement_type: str, value: float,
                    source: str = "manual", device: str = "", confidence: str = "medium",
-                   timestamp: Optional[float] = None, privacy_level: str = "private",
-                   metadata: Optional[dict] = None) -> dict:
+                   timestamp: float | None = None, privacy_level: str = "private",
+                   metadata: dict | None = None) -> dict:
         if measurement_type not in MEASUREMENT_TYPES:
             return {"error": f"Unknown type: {measurement_type}"}
         mt = MEASUREMENT_TYPES[measurement_type]
@@ -85,7 +84,7 @@ class HealthDataStore:
         self._records.setdefault(user_id, []).append(record)
         return {"recorded": True, "record_id": record.id, "type": measurement_type, "value": value}
 
-    def get_records(self, user_id: str, measurement_type: Optional[str] = None,
+    def get_records(self, user_id: str, measurement_type: str | None = None,
                     days: int = 30, limit: int = 100) -> list[dict]:
         records = self._records.get(user_id, [])
         cutoff = time.time() - days * 86400
@@ -94,7 +93,7 @@ class HealthDataStore:
         filtered.sort(key=lambda r: r.recorded_at, reverse=True)
         return [self._to_dict(r) for r in filtered[:limit]]
 
-    def get_latest(self, user_id: str, measurement_type: str) -> Optional[dict]:
+    def get_latest(self, user_id: str, measurement_type: str) -> dict | None:
         matching = [r for r in self._records.get(user_id, []) if r.measurement_type == measurement_type]
         if not matching:
             return None
@@ -112,7 +111,7 @@ class HealthDataStore:
             summary["measurements"][mt]["count"] += 1
             summary["measurements"][mt]["values"].append(r.value)
             summary["measurements"][mt]["sources"].add(r.source.value)
-        for mt, data in summary["measurements"].items():
+        for _mt, data in summary["measurements"].items():
             v = data["values"]
             data["avg"] = round(sum(v) / len(v), 2) if v else 0
             data["min"] = min(v) if v else 0

@@ -3,6 +3,7 @@
 import hmac
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Response
+
 from app.core.config import settings
 from app.core.metrics import metrics
 

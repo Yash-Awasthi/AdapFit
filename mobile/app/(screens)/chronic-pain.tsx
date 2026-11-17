@@ -6,7 +6,7 @@
  * the honest state: a trigger list nobody's own pain produced is worse than
  * none, because it invites someone to change their life around it.
  */
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput,
   ActivityIndicator, RefreshControl, Alert,
@@ -231,7 +231,7 @@ export default function ChronicPainScreen() {
                 built from.
               </Text>
             )}
-            {[...entries].reverse().map((entry, i) => (
+            {[...entries].reverse().map((entry, _i) => (
               <View key={`${entry.date}-${entry.time}-${entry.location}`} style={styles.diaryCard}>
                 <View style={styles.diaryLeft}>
                   <Text style={styles.diaryDate}>{relativeDay(entry.date)} · {entry.time}</Text>
@@ -263,7 +263,7 @@ export default function ChronicPainScreen() {
               </Text>
             ) : (
               <>
-                {topTriggers.map((t, i) => (
+                {topTriggers.map((t, _i) => (
                   <View key={t.trigger} style={styles.triggerCard}>
                     <Text style={styles.triggerName}>{t.trigger}</Text>
                     <View style={styles.triggerBar}>
@@ -290,7 +290,7 @@ export default function ChronicPainScreen() {
                 {treatmentAnalysis.message ?? 'Record what you tried and how much it helped, and the comparison appears here.'}
               </Text>
             ) : (
-              treatments.map((t, i) => (
+              treatments.map((t, _i) => (
                 <View key={t.treatment} style={styles.treatCard}>
                   <Text style={styles.treatName}>{t.treatment}</Text>
                   <View style={styles.treatBar}>
@@ -308,7 +308,7 @@ export default function ChronicPainScreen() {
         {activeTab === 'cbt' && (
           <>
             <Text style={styles.sectionTitle}>CBT Pain Management Techniques</Text>
-            {cbt.map((technique, i) => (
+            {cbt.map((technique, _i) => (
               <View key={technique.name} style={styles.cbtCard}>
                 <View style={styles.cbtHeader}>
                   <Text style={styles.cbtName}>{technique.name}</Text>

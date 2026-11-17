@@ -88,7 +88,7 @@ def main():
     print(f"Source exercises: {len(raw)}")
 
     old = json.loads(OLD.read_text(encoding="utf-8"))
-    old_map = {e["id"]: e for e in old}
+    {e["id"]: e for e in old}
     print(f"Existing exercises: {len(old)}")
 
     converted = []

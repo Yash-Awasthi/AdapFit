@@ -1,7 +1,9 @@
 """Wound Care Assessment API endpoints."""
+from typing import Any
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Dict, Any
+
 from app.services.wound_care import wound_care_service
 
 router = APIRouter(prefix="/wound-care", tags=["AI Wound Care"])
@@ -9,12 +11,12 @@ router = APIRouter(prefix="/wound-care", tags=["AI Wound Care"])
 
 class WoundRegistrationRequest(BaseModel):
     user_id: str
-    wound_data: Dict[str, Any]
+    wound_data: dict[str, Any]
 
 
 class WoundAssessmentRequest(BaseModel):
     wound_id: str
-    assessment_data: Dict[str, Any]
+    assessment_data: dict[str, Any]
 
 
 @router.post("/register")

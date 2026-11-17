@@ -2,7 +2,8 @@
  * Toast Notification System — Slide-in Alerts, Quick Feedback
  * Success, error, warning, info toasts with auto-dismiss
  */
-import React, { useState, useEffect, useRef, createContext, useContext, useCallback, useEffectEvent } from 'react';
+import type React from 'react';
+import { useState, useEffect, useRef, createContext, useContext, useCallback, useEffectEvent } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, Animated,
   Dimensions, Platform, StatusBar,

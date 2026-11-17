@@ -1,10 +1,9 @@
 """
 Health Chat Moderation — Content safety and moderation for health discussions
 """
-from datetime import datetime
-from typing import Dict, List, Optional
-import uuid
 import re
+import uuid
+from datetime import datetime
 
 
 class ChatModeration:
@@ -28,8 +27,8 @@ class ChatModeration:
     }
 
     def __init__(self):
-        self.flagged_content: Dict[str, List[dict]] = {}
-        self.user_reports: Dict[str, List[dict]] = {}
+        self.flagged_content: dict[str, list[dict]] = {}
+        self.user_reports: dict[str, list[dict]] = {}
 
     def moderate_content(self, content: str, user_id: str) -> dict:
         content_lower = content.lower()
@@ -57,7 +56,7 @@ class ChatModeration:
         self.user_reports.setdefault(reporter_id, []).append(report)
         return report
 
-    def get_flagged_content(self, limit: int = 50) -> List[dict]:
+    def get_flagged_content(self, limit: int = 50) -> list[dict]:
         flags = sorted((f for user_flags in self.flagged_content.values() for f in user_flags),
                        key=lambda f: f["timestamp"])
         return flags[-limit:]

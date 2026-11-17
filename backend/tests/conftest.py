@@ -12,6 +12,8 @@ import asyncio
 import os
 import tempfile
 
+import pytest
+
 # Must be set BEFORE any app module is imported — storage.py reads these
 # at module level to decide postgres vs in-memory and where to write.
 os.environ["DATABASE_URL"] = ""
@@ -50,3 +52,46 @@ def iter_api_routes(app):
                     yield from walk(ctx.included_router.routes, base + (ctx.prefix or ""))
 
     yield from walk(app.routes)
+
+
+@pytest.fixture()
+def other_worker():
+    """Run API calls in a second Python process that shares this run's data directory.
+
+    Production serves one store from several processes; a test that only ever
+    touches one process cannot see the difference. Usage:
+        other_worker([("POST", "/api/v1/x", {"a": 1}), ("GET", "/api/v1/y", None)])
+    and it returns the list of [status_code, json] for each call.
+    """
+    import json
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    script = """
+import json, sys
+from fastapi.testclient import TestClient
+from app.main import app
+
+client = TestClient(app)
+out = []
+for method, path, body in json.loads(sys.argv[1]):
+    response = client.post(path, json=body) if method == "POST" else client.get(path)
+    out.append([response.status_code, response.json()])
+print(json.dumps(out))
+"""
+    backend = Path(__file__).resolve().parents[1]
+
+    def run(calls):
+        completed = subprocess.run(
+            [sys.executable, "-c", script, json.dumps(calls)],
+            cwd=str(backend),
+            env=os.environ.copy(),
+            capture_output=True,
+            text=True,
+            timeout=300,
+        )
+        assert completed.returncode == 0, completed.stderr
+        return json.loads(completed.stdout.strip().splitlines()[-1])
+
+    return run

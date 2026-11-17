@@ -8,7 +8,6 @@ YouTube search link so a card is never a dead end.
 Extending: add an entry to YOUTUBE_IDS keyed by a lowercase substring of the
 content title. Anything without an entry falls back to search.
 """
-from typing import Optional
 from urllib.parse import quote_plus
 
 # Verified video ids, keyed by a lowercase substring of the content title.
@@ -27,7 +26,7 @@ EMBED_TEMPLATE = "https://www.youtube-nocookie.com/embed/{video_id}?rel=0&playsi
 SEARCH_TEMPLATE = "https://www.youtube.com/results?search_query={query}"
 
 
-def youtube_id_for(title: str) -> Optional[str]:
+def youtube_id_for(title: str) -> str | None:
     """Curated video id for a content title, or None when nothing matches."""
     lowered = title.lower()
     for keyword, video_id in YOUTUBE_IDS.items():

@@ -2,9 +2,8 @@
 Substance Use Disorder & MAT (Medication-Assisted Treatment) Tracking
 Tracks recovery, cravings, support network, and relapse prevention.
 """
-from datetime import datetime, timedelta
-from typing import Dict, List, Optional
 import uuid
+from datetime import datetime, timedelta
 
 
 class SubstanceUseService:
@@ -52,14 +51,14 @@ class SubstanceUseService:
     ]
 
     def __init__(self):
-        self.profiles: Dict[str, dict] = {}
-        self.craving_logs: Dict[str, List[dict]] = {}
-        self.journal_entries: Dict[str, List[dict]] = {}
-        self.mat_logs: Dict[str, List[dict]] = {}
-        self.sobriety_dates: Dict[str, dict] = {}
-        self.support_contacts: Dict[str, List[dict]] = {}
+        self.profiles: dict[str, dict] = {}
+        self.craving_logs: dict[str, list[dict]] = {}
+        self.journal_entries: dict[str, list[dict]] = {}
+        self.mat_logs: dict[str, list[dict]] = {}
+        self.sobriety_dates: dict[str, dict] = {}
+        self.support_contacts: dict[str, list[dict]] = {}
 
-    def create_recovery_profile(self, user_id: str, substance: str, start_date: str, mat_medication: Optional[str] = None) -> dict:
+    def create_recovery_profile(self, user_id: str, substance: str, start_date: str, mat_medication: str | None = None) -> dict:
         profile_id = str(uuid.uuid4())
         sub_info = self.SUBSTANCE_TYPES.get(substance, {})
         profile = {
@@ -83,7 +82,7 @@ class SubstanceUseService:
         self.support_contacts[user_id] = []
         return profile
 
-    def log_craving(self, user_id: str, intensity: int, trigger: str, location: str, duration_min: int, used_coping: Optional[str] = None) -> dict:
+    def log_craving(self, user_id: str, intensity: int, trigger: str, location: str, duration_min: int, used_coping: str | None = None) -> dict:
         entry = {
             "id": str(uuid.uuid4()),
             "user_id": user_id,
@@ -98,7 +97,7 @@ class SubstanceUseService:
         self.craving_logs.setdefault(user_id, []).append(entry)
         return entry
 
-    def get_coping_strategies(self, intensity: int) -> List[dict]:
+    def get_coping_strategies(self, intensity: int) -> list[dict]:
         if intensity >= 8:
             return [s for s in self.COPING_STRATEGIES if s["id"] in ("call_support", "grounding", "physical_activity")]
         elif intensity >= 5:
@@ -106,7 +105,7 @@ class SubstanceUseService:
         else:
             return [s for s in self.COPING_STRATEGIES if s["id"] in ("distract", "play_the_tape", "journal")]
 
-    def log_mat_dose(self, user_id: str, medication: str, dosage_mg: float, taken_at: str, side_effects: List[str] = None) -> dict:
+    def log_mat_dose(self, user_id: str, medication: str, dosage_mg: float, taken_at: str, side_effects: list[str] = None) -> dict:
         entry = {
             "id": str(uuid.uuid4()),
             "user_id": user_id,
@@ -118,7 +117,7 @@ class SubstanceUseService:
         self.mat_logs.setdefault(user_id, []).append(entry)
         return entry
 
-    def add_journal_entry(self, user_id: str, mood: int, content: str, gratitude: List[str] = None) -> dict:
+    def add_journal_entry(self, user_id: str, mood: int, content: str, gratitude: list[str] = None) -> dict:
         entry = {
             "id": str(uuid.uuid4()),
             "user_id": user_id,
@@ -131,7 +130,7 @@ class SubstanceUseService:
         return entry
 
     def get_sobriety_status(self, user_id: str) -> dict:
-        profile = self.profiles.get(user_id, {})
+        self.profiles.get(user_id, {})
         sobriety = self.sobriety_dates.get(user_id, {})
         if not sobriety:
             return {"status": "no_profile", "message": "No recovery profile set up"}
@@ -163,7 +162,7 @@ class SubstanceUseService:
         self.support_contacts.setdefault(user_id, []).append(contact)
         return contact
 
-    def get_support_contacts(self, user_id: str) -> List[dict]:
+    def get_support_contacts(self, user_id: str) -> list[dict]:
         return self.support_contacts.get(user_id, [])
 
     def get_craving_analytics(self, user_id: str) -> dict:

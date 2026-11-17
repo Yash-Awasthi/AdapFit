@@ -3,9 +3,8 @@ AdapFit RAG Knowledge System
 Retrieval-Augmented Generation for exercise knowledge, fitness science, and coaching context.
 Provides contextual knowledge to the LLM chat for evidence-based coaching responses.
 """
-from typing import Dict, List, Any, Optional
 import re
-
+from typing import Any
 
 # Fitness science knowledge base (curated, evidence-based)
 FITNESS_KNOWLEDGE = {
@@ -511,15 +510,15 @@ class RAGKnowledgeRetriever:
             for entry in data.get("entries", []):
                 if entry.get("topic") not in existing:
                     self.knowledge_base.setdefault(category, {"entries": []})["entries"].append(entry)
-        self._flat_entries: List[Dict[str, Any]] = []
+        self._flat_entries: list[dict[str, Any]] = []
         for category, data in self.knowledge_base.items():
             for entry in data.get("entries", []):
                 entry["category"] = category
                 self._flat_entries.append(entry)
 
     def retrieve(
-        self, query: str, top_k: int = 3, category_filter: Optional[str] = None
-    ) -> List[Dict[str, Any]]:
+        self, query: str, top_k: int = 3, category_filter: str | None = None
+    ) -> list[dict[str, Any]]:
         """
         Retrieve most relevant knowledge entries for a query.
         Uses TF-IDF-like keyword scoring.
@@ -577,12 +576,12 @@ class RAGKnowledgeRetriever:
 
         return "\n".join(context_parts)
 
-    def get_related_topics(self, topic: str, limit: int = 3) -> List[str]:
+    def get_related_topics(self, topic: str, limit: int = 3) -> list[str]:
         """Suggest related topics based on category overlap."""
         found = []
         topic_lower = topic.lower()
 
-        for category, data in self.knowledge_base.items():
+        for data in self.knowledge_base.values():
             for entry in data.get("entries", []):
                 if entry.get("topic", "").lower() != topic_lower:
                     keywords = entry.get("relevance_keywords", [])
@@ -592,7 +591,7 @@ class RAGKnowledgeRetriever:
                             return found
         return found
 
-    def get_status(self) -> Dict[str, Any]:
+    def get_status(self) -> dict[str, Any]:
         total = len(self._flat_entries)
         categories = len(self.knowledge_base)
         return {

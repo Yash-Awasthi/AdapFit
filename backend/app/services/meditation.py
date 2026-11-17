@@ -13,10 +13,6 @@ Features:
 - Sleep stories
 """
 import time
-import random
-from typing import Optional
-from dataclasses import dataclass, field
-
 
 MEDITATION_SESSIONS = [
     {"id": "ms_001", "name": "Morning Mindfulness", "category": "mindfulness", "duration_minutes": 10, "difficulty": "beginner", "description": "Start your day with clarity and intention", "guide": "Sit comfortably. Close your eyes. Take three deep breaths. Notice the sensations in your body. Set an intention for today.", "tags": ["morning", "focus", "intention"]},
@@ -71,7 +67,7 @@ class MeditationService:
             sessions = [s for s in sessions if s["duration_minutes"] <= duration_max]
         return sessions
 
-    def get_session(self, session_id: str) -> Optional[dict]:
+    def get_session(self, session_id: str) -> dict | None:
         return next((s for s in MEDITATION_SESSIONS if s["id"] == session_id), None)
 
     def get_categories(self) -> list[dict]:

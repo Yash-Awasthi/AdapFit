@@ -1,9 +1,10 @@
 """Workout sharing community: share workouts, like, comment, browse feed."""
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
-from typing import List, Optional
+
 from app.core.durable import durable_dict
 
 router = APIRouter()
@@ -12,7 +13,7 @@ router = APIRouter()
 class WorkoutShareRequest(BaseModel):
     # Omitted for a plain discussion post, which shares the same feed,
     # like, and comment machinery as a shared workout.
-    workout_id: Optional[str] = None
+    workout_id: str | None = None
     title: str = Field(min_length=1, max_length=200)
     caption: str = Field(max_length=1000, default="")
     category: str = Field(max_length=40, default="general")
@@ -27,7 +28,7 @@ class ShareResponse(BaseModel):
     id: str
     user_id: str
     user_name: str
-    workout_id: Optional[str] = None
+    workout_id: str | None = None
     category: str = "general"
     title: str
     caption: str
@@ -61,11 +62,11 @@ HIDE_AFTER_REPORTS = 3
 
 class ReportRequest(BaseModel):
     reason: str = Field(pattern="^(spam|abuse|harmful_health_advice|sexual|other)$")
-    comment_id: Optional[str] = None
+    comment_id: str | None = None
     detail: str = Field("", max_length=500)
 
 
-def _visible_to(user_id: str, author_id: str, share_id: Optional[str] = None) -> bool:
+def _visible_to(user_id: str, author_id: str, share_id: str | None = None) -> bool:
     if author_id in (community_blocks.get(user_id) or []):
         return False
     if share_id is None:
@@ -81,7 +82,7 @@ async def report_share(share_id: str, request: ReportRequest, user_id: str = Que
         raise HTTPException(status_code=404, detail="Shared workout not found")
     reports = dict(community_reports.get(share_id) or {})
     reports[user_id] = {"reason": request.reason, "comment_id": request.comment_id, "detail": request.detail,
-                        "at": datetime.now(timezone.utc).isoformat()}
+                        "at": datetime.now(UTC).isoformat()}
     community_reports[share_id] = reports
     from app.core import audit
     await audit.record("community_report", user_id=shared_workouts[share_id]["user_id"], actor_id=user_id,
@@ -107,7 +108,7 @@ async def unblock_user(blocked_id: str, user_id: str = Query("default")):
     return {"blocked": community_blocks[user_id]}
 
 
-@router.get("/feed", response_model=List[ShareResponse])
+@router.get("/feed", response_model=list[ShareResponse])
 async def get_community_feed(
     user_id: str = Query("default"),
     limit: int = Query(20, ge=1, le=100),
@@ -178,7 +179,7 @@ async def share_workout(request: WorkoutShareRequest, user_id: str = Query("defa
         "duration_minutes": (workout or {}).get("target_duration_minutes", 0),
         "readiness_state": (workout or {}).get("readiness_state", "unknown"),
         "is_public": request.is_public,
-        "shared_at": datetime.now(timezone.utc).isoformat(),
+        "shared_at": datetime.now(UTC).isoformat(),
     }
     shared_workouts[sid] = share
     community_likes[sid] = set()
@@ -211,7 +212,7 @@ async def like_workout(share_id: str, user_id: str = Query("default")):
         return {"liked": True, "total_likes": len(likes)}
 
 
-@router.get("/{share_id}/comments", response_model=List[CommentResponse])
+@router.get("/{share_id}/comments", response_model=list[CommentResponse])
 async def get_comments(share_id: str, limit: int = Query(20, ge=1, le=100), user_id: str = Query("default")):
     """Get comments on a shared workout."""
     if share_id not in shared_workouts:
@@ -238,7 +239,7 @@ async def add_comment(share_id: str, request: CommentRequest, user_id: str = Que
         "user_id": user_id,
         "user_name": user_id,
         "text": request.text,
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        "created_at": datetime.now(UTC).isoformat(),
     }
     community_comments.setdefault(share_id, []).append(comment)
 
@@ -260,7 +261,7 @@ async def delete_share(share_id: str, user_id: str = Query("default")):
     return {"deleted": True}
 
 
-@router.get("/my-shares", response_model=List[ShareResponse])
+@router.get("/my-shares", response_model=list[ShareResponse])
 async def my_shares(user_id: str = Query("default"), limit: int = Query(20, ge=1, le=50)):
     """Get user's own shared workouts."""
     my = [s for s in shared_workouts.values() if s["user_id"] == user_id]

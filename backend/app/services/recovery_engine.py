@@ -1,15 +1,16 @@
-from typing import Optional, Tuple
+
+from app.core.config import settings
 from app.models.schemas import (
-    WearableBiometrics,
+    ACWRStatus,
+    ReadinessState,
+    RecoveryCalculationResponse,
+    RecoveryMetricsBreakdown,
     SubjectiveCheckin,
     UserBaseline,
-    ReadinessState,
-    ACWRStatus,
-    RecoveryMetricsBreakdown,
-    RecoveryCalculationResponse
+    WearableBiometrics,
 )
-from app.core.config import settings
 from app.services.daily_decision import BANDS, Decision
+
 
 class RecoveryEngine:
     """
@@ -20,10 +21,10 @@ class RecoveryEngine:
 
     @staticmethod
     def calculate_hrv_z_score(
-        today_hrv: Optional[float],
+        today_hrv: float | None,
         baseline_mean: float = settings.DEFAULT_BASELINE_HRV_RMSSD,
         baseline_std: float = settings.DEFAULT_BASELINE_HRV_STD
-    ) -> Tuple[Optional[float], float]:
+    ) -> tuple[float | None, float]:
         """
         Computes the Z-Score of RMSSD HRV relative to personal 28-day baseline.
         Returns: (z_score, normalized_hrv_score_0_to_100)
@@ -54,8 +55,8 @@ class RecoveryEngine:
 
     @staticmethod
     def calculate_sleep_score(
-        sleep_hours: Optional[float],
-        sleep_efficiency: Optional[float] = None,
+        sleep_hours: float | None,
+        sleep_efficiency: float | None = None,
         target_hours: float = settings.DEFAULT_BASELINE_SLEEP_HOURS
     ) -> float:
         """
@@ -77,7 +78,7 @@ class RecoveryEngine:
         return round(max(0.0, min(100.0, sleep_score)), 1)
 
     @staticmethod
-    def calculate_subjective_score(checkin: Optional[SubjectiveCheckin]) -> float:
+    def calculate_subjective_score(checkin: SubjectiveCheckin | None) -> float:
         """
         Computes subjective recovery rating from 1-10 Hooper-Mackinnon questionnaire.
         Formula: (Soreness + Energy + (11-Stress) + sore-area points) / 40 * 100, where no sore areas is 10.
@@ -96,9 +97,9 @@ class RecoveryEngine:
 
     @staticmethod
     def evaluate_acwr(
-        acute_load: Optional[float],
-        chronic_load: Optional[float]
-    ) -> Tuple[Optional[float], ACWRStatus, float]:
+        acute_load: float | None,
+        chronic_load: float | None
+    ) -> tuple[float | None, ACWRStatus, float]:
         """
         Evaluates Acute:Chronic Workload Ratio.
         Returns: (acwr_value, acwr_status, penalty_modifier)
@@ -121,11 +122,11 @@ class RecoveryEngine:
     @classmethod
     def compute_daily_recovery(
         cls,
-        wearable_data: Optional[WearableBiometrics],
-        subjective_checkin: Optional[SubjectiveCheckin],
-        baseline: Optional[UserBaseline] = None,
-        acute_load: Optional[float] = None,
-        chronic_load: Optional[float] = None
+        wearable_data: WearableBiometrics | None,
+        subjective_checkin: SubjectiveCheckin | None,
+        baseline: UserBaseline | None = None,
+        acute_load: float | None = None,
+        chronic_load: float | None = None
     ) -> RecoveryCalculationResponse:
         """
         Full recovery score calculation pipeline.

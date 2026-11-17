@@ -3,10 +3,7 @@ AdapFit AI Meal Planner
 Generates personalized meal suggestions based on goals, preferences,
 macro targets, training load, and recovery state.
 """
-from typing import Dict, List, Any, Optional
-from datetime import datetime, timezone
-import math
-
+from typing import Any
 
 # Comprehensive food database with macros per 100g
 FOOD_DATABASE = {
@@ -116,9 +113,9 @@ class MealPlanner:
         self,
         weight_kg: float,
         goal: str = "general_fitness",
-        body_fat_pct: Optional[float] = None,
+        body_fat_pct: float | None = None,
         activity_level: str = "moderate",
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Calculate daily macro and calorie targets."""
         template = self.templates.get(goal, self.templates["general_fitness"])
 
@@ -166,13 +163,13 @@ class MealPlanner:
         self,
         weight_kg: float,
         goal: str = "general_fitness",
-        body_fat_pct: Optional[float] = None,
+        body_fat_pct: float | None = None,
         activity_level: str = "moderate",
-        preferences: Optional[Dict[str, Any]] = None,
-        dietary_restrictions: Optional[List[str]] = None,
+        preferences: dict[str, Any] | None = None,
+        dietary_restrictions: list[str] | None = None,
         training_day: bool = True,
-        recovery_score: Optional[float] = None,
-    ) -> Dict[str, Any]:
+        recovery_score: float | None = None,
+    ) -> dict[str, Any]:
         """Generate a full day meal plan."""
         targets = self.calculate_targets(weight_kg, goal, body_fat_pct, activity_level)
         restrictions = dietary_restrictions or []
@@ -246,7 +243,7 @@ class MealPlanner:
         workout_duration_min: int,
         weight_kg: float,
         goal: str = "general_fitness",
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Suggest optimal post-workout nutrition."""
         # Protein: 0.3-0.5g per kg bodyweight
         if goal == "hypertrophy":
@@ -301,8 +298,8 @@ class MealPlanner:
         }
 
     def analyze_meal(
-        self, foods: List[Dict[str, Any]], weight_kg: float = 75
-    ) -> Dict[str, Any]:
+        self, foods: list[dict[str, Any]], weight_kg: float = 75
+    ) -> dict[str, Any]:
         """Analyze a meal's nutritional content."""
         total = {"calories": 0, "protein": 0, "carbs": 0, "fat": 0, "fiber": 0}
         items = []
@@ -343,9 +340,9 @@ class MealPlanner:
         }
 
     def swap_food(
-        self, current_food_id: str, preferences: Optional[List[str]] = None,
-        restrictions: Optional[List[str]] = None
-    ) -> List[Dict[str, Any]]:
+        self, current_food_id: str, preferences: list[str] | None = None,
+        restrictions: list[str] | None = None
+    ) -> list[dict[str, Any]]:
         """Suggest food swaps for a given food."""
         current = self.food_db.get(current_food_id)
         if not current:
@@ -380,7 +377,7 @@ class MealPlanner:
         swaps.sort(key=lambda x: -x["similarity"])
         return swaps[:5]
 
-    def get_food_database(self, category: Optional[str] = None) -> List[Dict[str, Any]]:
+    def get_food_database(self, category: str | None = None) -> list[dict[str, Any]]:
         """Get available foods, optionally filtered by category."""
         foods = []
         for fid, food in self.food_db.items():
@@ -401,8 +398,8 @@ class MealPlanner:
     def _select_meal(
         self, slot: str, target_cal: float, remaining_protein: float,
         remaining_carbs: float, remaining_fat: float,
-        restrictions: List[str], prefs: Dict, training_day: bool
-    ) -> Dict[str, Any]:
+        restrictions: list[str], prefs: dict, training_day: bool
+    ) -> dict[str, Any]:
         """Select foods for a meal slot."""
         # Build meal based on slot type
         if slot == "breakfast":
@@ -449,30 +446,30 @@ class MealPlanner:
             "total_fat": round(totals["fat"]),
         }
 
-    def _build_breakfast(self, target_cal: float, restrictions: List, prefs: Dict) -> List:
+    def _build_breakfast(self, target_cal: float, restrictions: list, prefs: dict) -> list:
         if "dairy" in restrictions:
             return [("eggs", 200), ("bread_whole", 80), ("avocado", 50)]
         return [("oats", 300), ("greek_yogurt", 150), ("banana", 120)]
 
-    def _build_lunch(self, target_cal: float, restrictions: List, prefs: Dict) -> List:
+    def _build_lunch(self, target_cal: float, restrictions: list, prefs: dict) -> list:
         if "meat" in restrictions:
             return [("tofu", 150), ("rice_brown", 200), ("broccoli", 150), ("olive_oil", 10)]
         return [("chicken_breast", 200), ("rice_white", 200), ("mixed_salad", 100), ("olive_oil", 10)]
 
-    def _build_dinner(self, target_cal: float, restrictions: List, prefs: Dict) -> List:
+    def _build_dinner(self, target_cal: float, restrictions: list, prefs: dict) -> list:
         if "fish" in restrictions:
             return [("beef_lean", 150), ("sweet_potato", 200), ("spinach", 100)]
         return [("salmon", 150), ("sweet_potato", 200), ("broccoli", 150)]
 
-    def _build_post_workout(self, target_cal: float, restrictions: List) -> List:
+    def _build_post_workout(self, target_cal: float, restrictions: list) -> list:
         return [("whey_protein", 40), ("banana", 120)]
 
-    def _build_snack(self, target_cal: float, restrictions: List, intensity: str) -> List:
+    def _build_snack(self, target_cal: float, restrictions: list, intensity: str) -> list:
         if intensity == "light":
             return [("almonds", 40), ("greek_yogurt", 100)]
         return [("peanut_butter", 30), ("banana", 120)]
 
-    def get_status(self) -> Dict[str, Any]:
+    def get_status(self) -> dict[str, Any]:
         return {
             "foods_in_database": len(self.food_db),
             "meal_templates": len(self.templates),

@@ -1,8 +1,8 @@
 """Probe every endpoint the mobile frontend actually calls (exact paths/payloads)."""
 import json
 import sys
-import urllib.request
 import urllib.error
+import urllib.request
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 

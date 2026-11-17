@@ -1,11 +1,12 @@
 """Tests for protein recommender service."""
 
 import pytest
+
 from app.services.protein_recommender import (
-    calculate_protein_needs,
-    calculate_protein_from_lbs,
-    distribute_protein_timing,
     adjust_for_goal,
+    calculate_protein_from_lbs,
+    calculate_protein_needs,
+    distribute_protein_timing,
     validate_activity_level,
     validate_body_weight,
 )

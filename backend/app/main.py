@@ -8,6 +8,7 @@ import asyncio
 import os
 import sys
 from pathlib import Path as _Path
+
 # Ensure the ZFIT project root is on sys.path so that `src.*` modules
 # (achievements, anomaly, biometrics, etc.) are importable from services.
 _zfit_root = str(_Path(__file__).resolve().parent.parent.parent)
@@ -15,19 +16,20 @@ if _zfit_root not in sys.path:
     sys.path.insert(0, _zfit_root)
 
 import uuid
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect, Request
-from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from pathlib import Path
 
+from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.core.compression import CompressionMiddleware
 from app.core.config import settings
-from app.core.logging_config import setup_logging, get_logger
 from app.core.error_handlers import ErrorHandlingMiddleware
+from app.core.logging_config import get_logger, setup_logging
 from app.core.metrics import MetricsMiddleware
 from app.core.validation import ValidationMiddleware
-from app.core.compression import CompressionMiddleware
-from app.middleware.security import SecurityHeadersMiddleware, InputSanitizationMiddleware, RequestLoggingMiddleware
 from app.middleware.auth import AuthMiddleware
+from app.middleware.security import InputSanitizationMiddleware, RequestLoggingMiddleware, SecurityHeadersMiddleware
 
 setup_logging()
 logger = get_logger("adapfit.main")
@@ -89,8 +91,7 @@ async def lifespan(app: FastAPI):
 
 async def _erase_due_accounts():
     """Accounts whose deletion grace period has passed are erased within a minute."""
-    from app.core import durable, privacy
-    from app.core import audit
+    from app.core import audit, durable, privacy
     while True:
         try:
             if await privacy.run_due_deletions():
@@ -102,6 +103,7 @@ async def _erase_due_accounts():
 
 
 import os as _os
+
 _is_prod = _os.getenv("ENVIRONMENT", "development") == "production"
 
 # Production publishes no API map: docs, schema and the static admin pages are development tools.
@@ -156,6 +158,7 @@ async def add_request_id(request: Request, call_next):
 
 # Prometheus metrics at root level
 from app.api.v1.endpoints.metrics import router as metrics_router
+
 app.include_router(metrics_router, prefix="/metrics", tags=["Observability"])
 
 
@@ -173,6 +176,7 @@ if web_dir.exists() and not _is_prod:
 
 # ─── Auto-discover and register all endpoint routers ───
 from app.core.registry import register_endpoints
+
 _registration = register_endpoints(app)
 logger.info(
     "Registered %d endpoint modules (%d skipped, %d failed)",
@@ -189,6 +193,7 @@ if _registration["errors"]:
 # Added after registration so the middleware can read the finished route table
 # and learn which paths carry a {user_id} segment.
 from app.middleware.identity import IdentityMiddleware
+
 app.add_middleware(IdentityMiddleware, fastapi_app=app)
 if settings.RATE_LIMITING_ENABLED:
     from app.core.rate_limiter import RateLimitMiddleware
@@ -260,9 +265,10 @@ async def dashboard():
 
 @app.websocket("/ws/bpm/{user_id}")
 async def bpm_websocket(websocket: WebSocket, user_id: str):
-    from app.services.camera_vitals import camera_vitals_service
-    from app.core.dependencies import authenticate_websocket
     import json
+
+    from app.core.dependencies import authenticate_websocket
+    from app.services.camera_vitals import camera_vitals_service
     user = await authenticate_websocket(websocket, expected_user_id=user_id)
     if user is None:
         return
@@ -287,14 +293,14 @@ async def bpm_websocket(websocket: WebSocket, user_id: str):
 
 @app.websocket("/ws/{user_id}")
 async def websocket_endpoint(websocket: WebSocket, user_id: str):
-    from app.services.websocket_manager import ws_manager
     from app.core.dependencies import authenticate_websocket
+    from app.services.websocket_manager import ws_manager
     user = await authenticate_websocket(websocket, expected_user_id=user_id)
     if user is None:
         return
     await ws_manager.connect(websocket, user_id)
     try:
         while True:
-            data = await websocket.receive_text()
+            await websocket.receive_text()
     except WebSocketDisconnect:
         ws_manager.disconnect(websocket, user_id)

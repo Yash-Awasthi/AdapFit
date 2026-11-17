@@ -17,7 +17,6 @@ Checks:
 from __future__ import annotations
 
 import sys
-from typing import Any
 
 from app.core.config import settings
 from app.core.logging_config import get_logger
@@ -105,6 +104,7 @@ def validate_startup() -> list[str]:
     # ── 6. Encryption at rest needs a real key in production ───────────────
     if is_prod:
         import os
+
         from app.core import crypto
         try:
             if not os.getenv("DATA_ENCRYPTION_KEYS"):

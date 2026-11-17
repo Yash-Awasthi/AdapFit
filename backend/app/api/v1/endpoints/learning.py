@@ -1,9 +1,11 @@
 """
 Continuous Learning Feedback Loop API endpoints.
 """
+from typing import Any
+
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
-from typing import Optional, List, Dict, Any
+
 from app.services.learning_loop import learning_loop
 from app.services.ml_engine import ml_engine
 
@@ -14,7 +16,7 @@ class PredictionRequest(BaseModel):
     user_id: str
     prediction_type: str
     predicted_value: Any
-    context_features: Dict[str, Any] = {}
+    context_features: dict[str, Any] = {}
 
 
 class FeedbackRequest(BaseModel):
@@ -26,7 +28,7 @@ class FeedbackRequest(BaseModel):
 class RecFeedbackRequest(BaseModel):
     rec_id: str
     user_action: str = Field(pattern="^(followed|modified|ignored)$")
-    outcome_rating: Optional[int] = Field(default=None, ge=1, le=5)
+    outcome_rating: int | None = Field(default=None, ge=1, le=5)
 
 
 @router.post("/prediction")
@@ -51,7 +53,7 @@ async def record_rec_feedback(req: RecFeedbackRequest):
 
 
 @router.get("/accuracy")
-async def get_accuracy(prediction_type: Optional[str] = None):
+async def get_accuracy(prediction_type: str | None = None):
     return learning_loop.get_accuracy_report(prediction_type)
 
 

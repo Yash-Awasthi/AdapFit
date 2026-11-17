@@ -1,0 +1,21 @@
+{
+  "_comment": "Files that pass `mypy --strict`. Add a file when it reaches zero errors; never remove one. Checked by scripts/typecheck.py, which fails if a path here no longer exists.",
+  "files": [
+    "app/core/__init__.py",
+    "app/core/compression.py",
+    "app/core/config.py",
+    "app/core/crypto.py",
+    "app/core/db.py",
+    "app/core/error_handlers.py",
+    "app/core/export.py",
+    "app/core/gemini.py",
+    "app/core/health_validation.py",
+    "app/core/mailer.py",
+    "app/core/per_user.py",
+    "app/core/startup_checks.py",
+    "app/core/user_ids.py",
+    "app/core/validation.py",
+    "app/core/workout_metrics.py",
+    "app/middleware/auth.py"
+  ]
+}

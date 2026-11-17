@@ -7,17 +7,18 @@ Supports: quick-add, text description, barcode-style lookup, and photo-based log
 """
 
 from __future__ import annotations
+
 import asyncio
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
-from typing import Optional
 
 from app.core.config import settings
-from app.services.food_vision import analyze_food_from_gemini_vision
 from app.core.durable import durable_dict
 from app.core.llm_quota import ai_call_allowed
+from app.services.food_vision import analyze_food_from_gemini_vision
 
 router = APIRouter()
 
@@ -34,10 +35,10 @@ class MealLogRequest(BaseModel):
     meal_type: str = Field(default="snack", description="breakfast, lunch, dinner, snack, pre_workout, post_workout")
     quantity: float = Field(ge=0, default=1)
     unit: str = Field(default="serving")
-    barcode: Optional[str] = None
-    photo_url: Optional[str] = None
+    barcode: str | None = None
+    photo_url: str | None = None
     notes: str = Field(max_length=200, default="")
-    date: Optional[str] = None
+    date: str | None = None
 
 
 class PhotoLogRequest(BaseModel):
@@ -79,12 +80,12 @@ QUICK_FOODS = [
 
 @router.post("/log")
 async def log_meal(req: MealLogRequest, user_id: str = Query("default")):
-    today = req.date or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    today = req.date or datetime.now(UTC).strftime("%Y-%m-%d")
     record = {
         **req.model_dump(),
         "id": str(uuid.uuid4())[:10],
         "date": today,
-        "logged_at": datetime.now(timezone.utc).isoformat(),
+        "logged_at": datetime.now(UTC).isoformat(),
     }
     _meals.setdefault(user_id, []).append(record)
     return {"logged": True, "record": record, "daily_totals": _get_daily_totals(user_id, today)}
@@ -102,7 +103,7 @@ async def photo_log_meal(req: PhotoLogRequest, user_id: str = Query("default")):
     analysis = await asyncio.to_thread(analyze_food_from_gemini_vision, req.image_base64, settings.GEMINI_API_KEY)
     if not analysis.foods:
         raise HTTPException(status_code=502, detail="Could not read the meal in this photo; try again or log it by hand")
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    today = datetime.now(UTC).strftime("%Y-%m-%d")
     record = {
         "name": ", ".join(f.name for f in analysis.foods) or "Photo meal",
         "calories": analysis.total_calories,
@@ -116,7 +117,7 @@ async def photo_log_meal(req: PhotoLogRequest, user_id: str = Query("default")):
         "notes": "",
         "id": str(uuid.uuid4())[:10],
         "date": today,
-        "logged_at": datetime.now(timezone.utc).isoformat(),
+        "logged_at": datetime.now(UTC).isoformat(),
     }
     _meals.setdefault(user_id, []).append(record)
     return {
@@ -124,14 +125,15 @@ async def photo_log_meal(req: PhotoLogRequest, user_id: str = Query("default")):
         "record": record,
         "foods": [f.__dict__ for f in analysis.foods],
         "confidence": analysis.confidence,
+        "confidence_source": analysis.source,
         "suggestions": analysis.suggestions,
         "daily_totals": _get_daily_totals(user_id, today),
     }
 
 
 @router.get("/daily")
-async def get_daily_log(user_id: str = Query("default"), date: Optional[str] = None):
-    today = date or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+async def get_daily_log(user_id: str = Query("default"), date: str | None = None):
+    today = date or datetime.now(UTC).strftime("%Y-%m-%d")
     meals = [m for m in _meals.get(user_id, []) if m.get("date") == today]
     totals = _get_daily_totals(user_id, today)
     return {"date": today, "meals": meals, "totals": totals, "meal_count": len(meals)}
@@ -141,7 +143,7 @@ async def get_daily_log(user_id: str = Query("default"), date: Optional[str] = N
 async def get_daily_chart(user_id: str = Query("default"), days: int = Query(7, ge=1, le=30)):
     chart_data = []
     for i in range(days):
-        d = (datetime.now(timezone.utc) - __import__("datetime").timedelta(days=i)).strftime("%Y-%m-%d")
+        d = (datetime.now(UTC) - __import__("datetime").timedelta(days=i)).strftime("%Y-%m-%d")
         totals = _get_daily_totals(user_id, d)
         chart_data.append({"date": d, **totals})
     chart_data.reverse()
@@ -168,8 +170,8 @@ async def quick_add_food(food_name: str, user_id: str = Query("default"), quanti
         "fat_g": round(food["fat"] * quantity, 1),
         "quantity": quantity,
         "meal_type": "snack",
-        "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-        "logged_at": datetime.now(timezone.utc).isoformat(),
+        "date": datetime.now(UTC).strftime("%Y-%m-%d"),
+        "logged_at": datetime.now(UTC).isoformat(),
     }
     _meals.setdefault(user_id, []).append(record)
     today = record["date"]
@@ -196,7 +198,7 @@ async def get_default_targets():
 
 @router.get("/suggestions")
 async def get_meal_suggestions(user_id: str = Query("default")):
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    today = datetime.now(UTC).strftime("%Y-%m-%d")
     totals = _get_daily_totals(user_id, today)
     remaining_cal = max(0, 2500 - totals["calories"])
     remaining_protein = max(0, 150 - totals["protein_g"])

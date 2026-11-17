@@ -5,8 +5,8 @@ remaining volume, intensity, and exercises.
 """
 
 from __future__ import annotations
+
 from dataclasses import dataclass, field
-from typing import Optional
 
 
 @dataclass
@@ -22,8 +22,8 @@ class SetRecord:
 class ScalingDecision:
     adjustment_type: str  # weight_reduction, rest_extension, swap_exercise, drop_set
     description: str
-    magnitude: Optional[str] = None
-    original: Optional[str] = None
+    magnitude: str | None = None
+    original: str | None = None
     reason: str = ""
 
 
@@ -39,7 +39,7 @@ class AutoScaleResult:
 # Axial loading ratings (1-5) for exercise substitution logic
 HIGH_AXIAL_EXERCISES = {
     "barbell-back-squat", "conventional-deadlift", "sumo-deadlift",
-    "barbell-back-squat", "overhead-press", "barbell-row",
+    "overhead-press", "barbell-row",
 }
 
 EQUIVALENT_EXERCISES: dict[str, list[str]] = {
@@ -120,7 +120,7 @@ class AutoScalerEngine:
                 if is_high_axial:
                     decisions.append(ScalingDecision(
                         adjustment_type="swap_exercise",
-                        description=f"Swap to a lower-axial-load alternative",
+                        description="Swap to a lower-axial-load alternative",
                         original=latest.exercise_id,
                         reason=f"Average RPE {avg_rpe:.1f} on high-axial-load movement — risk of form breakdown",
                     ))

@@ -3,10 +3,8 @@ Sleep Quality Analyzer — analyzes sleep patterns, calculates sleep scores,
 and provides personalized recommendations for improving sleep quality.
 """
 
-from datetime import datetime, timedelta
-from typing import Optional
 import math
-
+from datetime import datetime
 
 
 class SleepStage:
@@ -32,12 +30,12 @@ class SleepAnalyzer:
     def calculate_sleep_score(
         self,
         duration_hours: float,
-        deep_minutes: Optional[float] = None,
-        rem_minutes: Optional[float] = None,
-        awake_minutes: Optional[float] = None,
-        interruptions: Optional[int] = None,
-        bedtime_consistency_std: Optional[float] = None,
-        efficiency_pct: Optional[float] = None,
+        deep_minutes: float | None = None,
+        rem_minutes: float | None = None,
+        awake_minutes: float | None = None,
+        interruptions: int | None = None,
+        bedtime_consistency_std: float | None = None,
+        efficiency_pct: float | None = None,
     ) -> dict:
         """Score 0-100 from whatever was measured.
 

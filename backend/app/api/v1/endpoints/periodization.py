@@ -1,15 +1,16 @@
 """Periodization planning: multi-week mesocycle generation."""
+
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
-from typing import Optional
-from app.services.periodization import generate_mesocycle, MesocyclePlan
+
+from app.services.periodization import MesocyclePlan, generate_mesocycle
 
 router = APIRouter()
 
 
 class PlanGenerateRequest(BaseModel):
     goal: str = Field(default="strength", examples=["strength", "hypertrophy", "endurance"])
-    start_date: Optional[str] = Field(None, examples=["2026-09-01"])
+    start_date: str | None = Field(None, examples=["2026-09-01"])
     current_acwr: float = Field(default=1.0, ge=0.3, le=2.0)
     current_readiness: str = Field(default="MODERATE", examples=["OPTIMAL", "MODERATE", "REDUCED", "DEPLETED"])
 

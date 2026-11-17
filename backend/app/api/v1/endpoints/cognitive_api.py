@@ -1,7 +1,9 @@
 """Cognitive Training API endpoints."""
+from typing import Any
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Dict, Any
+
 from app.services.cognitive_training import cognitive_training_service
 
 router = APIRouter(prefix="/cognitive", tags=["Cognitive Training & Brain Health"])
@@ -9,7 +11,7 @@ router = APIRouter(prefix="/cognitive", tags=["Cognitive Training & Brain Health
 
 class ProfileRequest(BaseModel):
     user_id: str
-    data: Dict[str, Any]
+    data: dict[str, Any]
 
 
 class ExerciseStartRequest(BaseModel):
@@ -20,7 +22,7 @@ class ExerciseStartRequest(BaseModel):
 class ExerciseCompleteRequest(BaseModel):
     user_id: str
     session_id: str
-    results: Dict[str, Any]
+    results: dict[str, Any]
 
 
 @router.post("/profile")

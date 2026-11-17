@@ -14,8 +14,7 @@ Features:
 Inspired by: Android Digital Wellbeing, Apple Screen Time, Samsung Digital Wellbeing
 """
 import time
-from typing import Optional
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 
 
@@ -221,12 +220,12 @@ class DigitalWellbeingService:
                 "sleep_quality": {
                     "direction": "negative",
                     "strength": "moderate",
-                    "insight": f"Each additional hour of screen time is associated with ~12min less deep sleep",
+                    "insight": "Each additional hour of screen time is associated with ~12min less deep sleep",
                 },
                 "stress_level": {
                     "direction": "positive",
                     "strength": "moderate",
-                    "insight": f"High screen time days (>4h) show 23% higher stress scores",
+                    "insight": "High screen time days (>4h) show 23% higher stress scores",
                 },
                 "physical_activity": {
                     "direction": "negative",
@@ -251,7 +250,6 @@ class DigitalWellbeingService:
         action_rate = (total_actioned / max(1, total_received)) * 100
         
         # Categorize notification impact
-        high_impact_hours = []
         
         return {
             "total_notifications": total_received,

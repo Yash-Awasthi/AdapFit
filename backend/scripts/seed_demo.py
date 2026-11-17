@@ -7,10 +7,9 @@ Run from backend/:  python scripts/seed_demo.py
 """
 import json
 import random
-import sys
-import urllib.request
 import urllib.error
-from datetime import datetime, timedelta, timezone
+import urllib.request
+from datetime import UTC, datetime, timedelta
 
 BASE = "http://127.0.0.1:8000"
 USER_ID = "default"
@@ -72,7 +71,7 @@ def main():
             state = "OPTIMAL" if score >= 75 else "MODERATE" if score >= 55 else "REDUCED" if score >= 35 else "DEPLETED"
             post("/api/v1/recovery-logs", {
                 "user_id": USER_ID,
-                "log_date": (datetime.now(timezone.utc) - timedelta(days=i)).strftime("%Y-%m-%d"),
+                "log_date": (datetime.now(UTC) - timedelta(days=i)).strftime("%Y-%m-%d"),
                 "wearable_data": {
                     "sleep_duration_hours": sleep,
                     "sleep_efficiency_pct": round(random.uniform(80, 95), 1),
@@ -123,7 +122,7 @@ def main():
             chosen = random.sample(exercises, k=5)
             post("/api/v1/workouts", {
                 "user_id": USER_ID,
-                "target_date": (datetime.now(timezone.utc) - timedelta(days=i)).strftime("%Y-%m-%d"),
+                "target_date": (datetime.now(UTC) - timedelta(days=i)).strftime("%Y-%m-%d"),
                 "target_duration_minutes": 45,
                 "override_focus_muscle": None,
             })
@@ -146,7 +145,7 @@ def main():
             ("dumbbell-shoulder-press", "Shoulder Press"),
             ("barbell-row", "Barbell Row"),
         ]
-        for i in range(6, -1, -1):
+        for _i in range(6, -1, -1):
             workout_id = items[-1]["workout_id"] if items else f"seed-{i}"
             chosen = random.sample(exercise_pool, k=4)
             logged = [
@@ -181,7 +180,7 @@ def main():
     # 4. Cycle data (female only)
     status, cycle = get(f"/api/v1/cycle/current?user_id={USER_ID}")
     if status == 200 and not cycle.get("has_cycle_data"):
-        last_start = datetime.now(timezone.utc) - timedelta(days=18)
+        last_start = datetime.now(UTC) - timedelta(days=18)
         post(f"/api/v1/cycle/log?user_id={USER_ID}", {
             "start_date": last_start.strftime("%Y-%m-%d"),
             "length_days": 28,
@@ -198,7 +197,7 @@ def main():
     # 5. Mood logs (last 7 days)
     status, mood = get(f"/api/v1/mental-health?user_id={USER_ID}&days=7")
     if status == 200 and not mood.get("entries"):
-        for i in range(6, -1, -1):
+        for _i in range(6, -1, -1):
             post("/api/v1/mental-health", {
                 "user_id": USER_ID,
                 "mood": random.randint(5, 9),
@@ -216,7 +215,7 @@ def main():
         for i in range(3, -1, -1):
             post("/api/v1/body/measurements", {
                 "user_id": USER_ID,
-                "date": (datetime.now(timezone.utc) - timedelta(days=i * 7)).strftime("%Y-%m-%d"),
+                "date": (datetime.now(UTC) - timedelta(days=i * 7)).strftime("%Y-%m-%d"),
                 "weight_kg": round(68.5 + i * 0.4, 1),
                 "body_fat_pct": round(22.0 - i * 0.3, 1),
                 "waist_cm": round(76 - i * 0.5, 1),
@@ -240,7 +239,7 @@ def main():
         for i in range(6, -1, -1):
             post("/api/v1/sleep/logs", {
                 "user_id": USER_ID,
-                "date": (datetime.now(timezone.utc) - timedelta(days=i)).strftime("%Y-%m-%d"),
+                "date": (datetime.now(UTC) - timedelta(days=i)).strftime("%Y-%m-%d"),
                 "bedtime": "22:30",
                 "wake_time": "06:30",
                 "duration_hours": round(random.uniform(6.5, 8.5), 1),

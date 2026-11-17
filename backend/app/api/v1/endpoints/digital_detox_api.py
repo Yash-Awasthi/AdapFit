@@ -1,7 +1,9 @@
 """Digital Detox API endpoints."""
+from typing import Any
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Dict, Any
+
 from app.services.digital_detox import digital_detox_service
 
 router = APIRouter(prefix="/digital-detox", tags=["Digital Wellness & Detox"])
@@ -9,12 +11,12 @@ router = APIRouter(prefix="/digital-detox", tags=["Digital Wellness & Detox"])
 
 class ProfileRequest(BaseModel):
     user_id: str
-    data: Dict[str, Any]
+    data: dict[str, Any]
 
 
 class UsageLogRequest(BaseModel):
     user_id: str
-    data: Dict[str, Any]
+    data: dict[str, Any]
 
 
 @router.post("/profile")

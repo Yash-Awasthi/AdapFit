@@ -1,13 +1,14 @@
 from fastapi import APIRouter, Request
-from app.services.recovery_engine import RecoveryEngine
+
+from app.core import workout_metrics
+from app.core.background import task_manager
+from app.core.storage import storage
+from app.models.schemas import GoalParsingRequest, NLPFeedbackRequest, SentimentRequest
+from app.services.agent.evolution_engine import evolution_engine
 from app.services.ml_engine import ml_engine
 from app.services.nlp_pipeline import nlp_pipeline
-from app.services.agent.evolution_engine import evolution_engine
+from app.services.recovery_engine import RecoveryEngine
 from app.services.vector_store import vector_store
-from app.models.schemas import SentimentRequest, GoalParsingRequest, NLPFeedbackRequest
-from app.core import workout_metrics
-from app.core.storage import storage
-from app.core.background import task_manager
 
 router = APIRouter()
 

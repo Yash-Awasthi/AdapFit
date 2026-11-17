@@ -10,8 +10,6 @@ import json
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
-from typing import Any
-
 
 OPENFDA_BASE = "https://api.fda.gov"
 

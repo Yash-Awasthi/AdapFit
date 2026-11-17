@@ -1,16 +1,18 @@
 """Tests for Biosignal Analysis."""
 import math
+
 import pytest
+
 from app.services.biosignal_analysis import (
-    detect_r_peaks_simple,
-    compute_rr_intervals,
+    bandpower,
+    calculate_sample_entropy,
+    calculate_shannon_entropy,
     compute_ecg_morphology,
+    compute_rr_intervals,
+    detect_r_peaks_simple,
     eda_decompose,
     eda_features,
-    calculate_shannon_entropy,
-    calculate_sample_entropy,
     hjorth_parameters,
-    bandpower,
     signal_quality_index,
 )
 

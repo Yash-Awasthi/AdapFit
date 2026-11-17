@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import IntEnum
 
+
 class AlertLevel(IntEnum):
     NONE = 0
     LOW = 1

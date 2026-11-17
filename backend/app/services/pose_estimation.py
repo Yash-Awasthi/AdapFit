@@ -10,13 +10,13 @@ References:
 """
 
 from __future__ import annotations
-from dataclasses import dataclass, field
-from enum import Enum
-from typing import Optional
+
 import math
+from dataclasses import dataclass
+from enum import StrEnum
 
 
-class FormGrade(str, Enum):
+class FormGrade(StrEnum):
     A = "A"  # Perfect form
     B = "B"  # Minor deviation
     C = "C"  # Noticeable issues
@@ -272,19 +272,19 @@ def score_form(exercise_id: str, joint_angles: dict[str, float]) -> FormAssessme
 def classify_exercise_from_landmarks(landmarks: dict[str, Landmark]) -> str:
     """Classify which exercise is being performed from landmark positions."""
     # Simplified classifier based on key body positions
-    nose = landmarks.get("nose")
+    landmarks.get("nose")
     left_shoulder = landmarks.get("left_shoulder")
     right_shoulder = landmarks.get("right_shoulder")
-    left_elbow = landmarks.get("left_elbow")
-    right_elbow = landmarks.get("right_elbow")
+    landmarks.get("left_elbow")
+    landmarks.get("right_elbow")
     left_wrist = landmarks.get("left_wrist")
     right_wrist = landmarks.get("right_wrist")
     left_hip = landmarks.get("left_hip")
     right_hip = landmarks.get("right_hip")
     left_knee = landmarks.get("left_knee")
     right_knee = landmarks.get("right_knee")
-    left_ankle = landmarks.get("left_ankle")
-    right_ankle = landmarks.get("right_ankle")
+    landmarks.get("left_ankle")
+    landmarks.get("right_ankle")
 
     if not all([left_shoulder, right_shoulder, left_hip, right_hip]):
         return "unknown"

@@ -8,7 +8,6 @@ depend on sex, and are labelled as such.
 import time
 import uuid
 from datetime import date
-from typing import Optional
 
 # name: (label, unit, typical_low, typical_high); None where the range depends on sex or the lab.
 CATALOG = {
@@ -32,8 +31,8 @@ class LabResults:
     def __init__(self):
         self.readings: list[dict] = []
 
-    def add(self, test: str, value: float, taken_on: str, ref_low: Optional[float] = None,
-            ref_high: Optional[float] = None, lab: str = "", unit: Optional[str] = None) -> dict:
+    def add(self, test: str, value: float, taken_on: str, ref_low: float | None = None,
+            ref_high: float | None = None, lab: str = "", unit: str | None = None) -> dict:
         date.fromisoformat(taken_on)
         label, default_unit, typ_low, typ_high = CATALOG.get(test, (test, unit or "", None, None))
         range_source = "your report" if ref_low is not None or ref_high is not None else "typical adult range"

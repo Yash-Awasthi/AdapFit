@@ -2,13 +2,15 @@
 Natural Language Workout Logging
 Parse free-text workout descriptions into structured data.
 """
-from fastapi import APIRouter, HTTPException
+from typing import Any
+
+from fastapi import APIRouter
 from pydantic import BaseModel, Field
-from typing import Optional, List, Dict, Any
-from app.services.nl_workout_logger import nl_workout_logger
-from app.services.intent_classifier import intent_classifier, entity_extractor
-from app.services.rag_knowledge import rag_retriever
+
 from app.core.storage import storage
+from app.services.intent_classifier import entity_extractor, intent_classifier
+from app.services.nl_workout_logger import nl_workout_logger
+from app.services.rag_knowledge import rag_retriever
 
 router = APIRouter()
 
@@ -25,24 +27,24 @@ class ParsedExercise(BaseModel):
     sets: int
     reps: int
     weight_kg: float = 0.0
-    rpe: Optional[float] = None
+    rpe: float | None = None
     volume_kg: float = 0.0
 
 
 class NLWorkoutResponse(BaseModel):
     raw_text: str
-    parsed_exercises: List[Dict[str, Any]]
-    cardio: List[Dict[str, Any]]
-    duration_minutes: Optional[int]
-    global_rpe: Optional[float]
+    parsed_exercises: list[dict[str, Any]]
+    cardio: list[dict[str, Any]]
+    duration_minutes: int | None
+    global_rpe: float | None
     total_sets: int
     total_reps: int
     total_volume_kg: float
     parse_confidence: float
     logged: bool
-    intent: Dict[str, Any]
-    entities: Dict[str, Any]
-    coaching_tip: Optional[str] = None
+    intent: dict[str, Any]
+    entities: dict[str, Any]
+    coaching_tip: str | None = None
 
 
 @router.post("", response_model=NLWorkoutResponse)
@@ -105,7 +107,7 @@ async def parse_workout_text(req: NLWorkoutRequest):
 
 
 @router.post("/batch")
-async def batch_parse_workouts(user_id: str, texts: List[str]):
+async def batch_parse_workouts(user_id: str, texts: list[str]):
     """Parse multiple workout entries at once."""
     results = []
     for text in texts[:10]:  # Max 10 per batch

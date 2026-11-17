@@ -1,9 +1,11 @@
 """Emergency SOS API — Contacts, Medical Info, One-Tap Alert, Safety Check Timer"""
-from fastapi import APIRouter, Depends, HTTPException
+
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
-from typing import Optional
+
+from app.core import audit
+from app.core.dependencies import require_user
 from app.services.emergency_sos import emergency_sos_service
-from app.core.dependencies import require_user, get_user_id
 
 router = APIRouter()
 
@@ -21,8 +23,8 @@ class MedicalInfoReq(BaseModel):
     emergency_note: str = Field(default="", max_length=1000)
 
 class SOSActivateRequest(BaseModel):
-    latitude: Optional[float] = Field(None, ge=-90, le=90)
-    longitude: Optional[float] = Field(None, ge=-180, le=180)
+    latitude: float | None = Field(None, ge=-90, le=90)
+    longitude: float | None = Field(None, ge=-180, le=180)
 
 class SafetyCheckRequest(BaseModel):
     """Safety check timer — user sets a check-in deadline."""
@@ -66,15 +68,32 @@ async def get_medical_info(user: dict = Depends(require_user)):
 @router.post("/activate")
 async def activate_sos(request: SOSActivateRequest = SOSActivateRequest(), user: dict = Depends(require_user)):
     location = {"latitude": request.latitude, "longitude": request.longitude} if request.latitude else None
-    return emergency_sos_service.activate_sos(user["id"], location)
+    result = emergency_sos_service.activate_sos(user["id"], location)
+    # An SOS is the one action where "who asked for help, when" must be provable afterwards.
+    await audit.record(
+        "sos_activated" if result.get("activated") else "sos_activation_refused",
+        user_id=user["id"],
+        alert_id=result.get("alert_id"),
+        contacts=[o["name"] for o in result.get("contact_outcomes", [])],
+        channels=sorted({o["status"] for o in result.get("contact_outcomes", [])}),
+        location_shared=result.get("location_shared"),
+        error=result.get("error"),
+    )
+    return result
 
 @router.post("/confirm/{alert_id}")
 async def confirm_sos(alert_id: str, user: dict = Depends(require_user)):
-    return emergency_sos_service.confirm_sos(alert_id, user["id"])
+    result = emergency_sos_service.confirm_sos(alert_id, user["id"])
+    await audit.record("sos_confirmed" if result.get("confirmed") else "sos_confirm_refused",
+                       user_id=user["id"], alert_id=alert_id, error=result.get("error"))
+    return result
 
 @router.post("/cancel/{alert_id}")
 async def cancel_sos(alert_id: str, user: dict = Depends(require_user)):
-    return emergency_sos_service.cancel_sos(alert_id, user["id"])
+    result = emergency_sos_service.cancel_sos(alert_id, user["id"])
+    await audit.record("sos_cancelled" if result.get("cancelled") else "sos_cancel_refused",
+                       user_id=user["id"], alert_id=alert_id, error=result.get("error"))
+    return result
 
 @router.post("/fall-detection")
 async def check_fall(data: dict, user: dict = Depends(require_user)):

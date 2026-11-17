@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import type React from 'react';
+import { useState, useEffect } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -7,7 +8,7 @@ import * as Haptics from 'expo-haptics';
 import { API_BASE_URL } from '../src/services/config';
 import { useUserStore } from '../src/stores';
 import { useTheme } from '../src/services/theme';
-import { fetchHealthData, HealthBiometrics } from '../src/services/healthBridge';
+import { fetchHealthData, type HealthBiometrics } from '../src/services/healthBridge';
 import { authedFetch } from '../src/services/authToken';
 import { localDay } from '../src/utils/date';
 

@@ -1,8 +1,11 @@
 """Workout statistics dashboard — volume, PRs, muscle distribution, monthly comparison."""
 
 from __future__ import annotations
-from datetime import datetime, timedelta, timezone
+
+from datetime import datetime
+
 from fastapi import APIRouter, Query
+
 from app.core.storage import storage
 
 router = APIRouter()
@@ -194,7 +197,7 @@ async def get_personal_records(user_id: str):
         logs = []
     prs: dict[str, dict] = {}
 
-    for eid, muscle, weight, reps, sets, date_str in _iter_performance_exercises(workouts, logs):
+    for eid, _muscle, weight, reps, _sets, date_str in _iter_performance_exercises(workouts, logs):
         if weight > 0:
             current = prs.get(eid, {"weight": 0})
             if weight > current["weight"]:

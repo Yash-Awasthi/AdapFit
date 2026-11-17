@@ -1,10 +1,9 @@
 """Wearable data simulator: generates realistic HRV, sleep, steps for testing."""
-import uuid
 import random
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
-from typing import List, Optional
 
 from app.core.config import settings
 
@@ -74,10 +73,10 @@ def _simulate_day(
     )
 
 
-@router.post("", response_model=List[SimulatedDay])
+@router.post("", response_model=list[SimulatedDay])
 async def simulate_data(request: SimulateRequest, user_id: str = Query("default")):
     """Generate simulated wearable data for testing."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     days = []
     for i in range(request.days):
         date = now - timedelta(days=request.days - 1 - i)
@@ -91,4 +90,4 @@ async def simulate_data(request: SimulateRequest, user_id: str = Query("default"
 @router.get("/quick", response_model=SimulatedDay)
 async def quick_simulate(user_id: str = Query("default")):
     """Quick single-day simulation with random parameters."""
-    return _simulate_day(datetime.now(timezone.utc), 45.0, 7.5, "stable", 0, 1)
+    return _simulate_day(datetime.now(UTC), 45.0, 7.5, "stable", 0, 1)

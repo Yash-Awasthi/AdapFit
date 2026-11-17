@@ -3,15 +3,15 @@
  * The root layout sends a user here while the server holds the account back
  * (no current consent, guardian not yet agreed, or deletion scheduled).
  */
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { View, Text, ScrollView, Switch, TouchableOpacity, TextInput, StyleSheet, Alert, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, radius, presets } from '../src/theme';
 import { useUserStore } from '../src/stores';
 import {
-  ConsentState, PurposeId, DOCUMENTS, isBlocked, getConsent, setConsent, resendGuardianEmail,
-  requestDeletion, cancelDeletion, getSecurityActivity, SECURITY_EVENT_LABELS, SecurityEvent,
+  type ConsentState, type PurposeId, DOCUMENTS, isBlocked, getConsent, setConsent, resendGuardianEmail,
+  requestDeletion, cancelDeletion, getSecurityActivity, SECURITY_EVENT_LABELS, type SecurityEvent,
 } from '../src/services/privacy';
 
 export default function PrivacyScreen() {
@@ -181,7 +181,7 @@ export default function PrivacyScreen() {
         <>
           <Text style={ns.section}>Recent security activity</Text>
           <View style={ns.notice}>
-            {activity.slice(0, 10).map((e, i) => (
+            {activity.slice(0, 10).map((e, _i) => (
               <Text key={`${e.at}-${e.event}`} style={ns.muted}>
                 {new Date(e.at * 1000).toLocaleString()} · {SECURITY_EVENT_LABELS[e.event] ?? e.event.replace(/_/g, ' ')}
               </Text>

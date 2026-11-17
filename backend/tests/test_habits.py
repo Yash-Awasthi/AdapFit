@@ -26,6 +26,6 @@ def test_a_missed_day_breaks_the_current_streak():
 
 def test_no_invented_statistics_in_nudges():
     uid = "habit-nudge"
-    hid = c.post("/api/v1/habits/custom", json={"user_id": uid, "name": "Walk"}).json()["habit_id"]
+    c.post("/api/v1/habits/custom", json={"user_id": uid, "name": "Walk"}).json()["habit_id"]
     for _ in range(20):
         assert "%" not in c.get(f"/api/v1/habits/nudge/{uid}").json()["message"]

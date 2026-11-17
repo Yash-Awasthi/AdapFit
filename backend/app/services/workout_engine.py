@@ -10,7 +10,6 @@ Features:
 - Progressive overload suggestions
 """
 import time
-from typing import Optional
 from dataclasses import dataclass, field
 from enum import Enum
 
@@ -49,7 +48,7 @@ class WorkoutPlan:
 
 @dataclass
 class WorkoutSession:
-    id: str; plan_id: str; start_time: float; end_time: Optional[float] = None
+    id: str; plan_id: str; start_time: float; end_time: float | None = None
     exercises: list[dict] = field(default_factory=list); total_volume: float = 0
     total_calories: int = 0; duration_minutes: int = 0
 
@@ -63,8 +62,8 @@ class WorkoutEngineService:
         self._sessions: list[WorkoutSession] = []
         self._prs: dict[str, dict] = {}
 
-    def get_exercises(self, muscle_group: Optional[str] = None, difficulty: Optional[str] = None,
-                      equipment: Optional[str] = None, page: int = 1, page_size: int = 20) -> dict:
+    def get_exercises(self, muscle_group: str | None = None, difficulty: str | None = None,
+                      equipment: str | None = None, page: int = 1, page_size: int = 20) -> dict:
         filtered = self._exercises
         if muscle_group: filtered = [e for e in filtered if muscle_group.lower() in e.muscle_groups]
         if difficulty: filtered = [e for e in filtered if e.difficulty == difficulty]
@@ -72,7 +71,7 @@ class WorkoutEngineService:
         start = (page - 1) * page_size
         return {"exercises": [{"id": e.id, "name": e.name, "muscle_groups": e.muscle_groups, "difficulty": e.difficulty, "equipment": e.equipment, "type": e.exercise_type, "instructions": e.instructions, "tips": e.tips, "calories_per_min": e.calories_per_min} for e in filtered[start:start + page_size]], "total": len(filtered), "page": page}
 
-    def get_exercise(self, exercise_id: str) -> Optional[dict]:
+    def get_exercise(self, exercise_id: str) -> dict | None:
         e = next((ex for ex in self._exercises if ex.id == exercise_id), None)
         if not e: return None
         return {"id": e.id, "name": e.name, "muscle_groups": e.muscle_groups, "difficulty": e.difficulty, "equipment": e.equipment, "type": e.exercise_type, "instructions": e.instructions, "tips": e.tips, "calories_per_min": e.calories_per_min, "video_url": e.video_url, "gif_url": e.gif_url}

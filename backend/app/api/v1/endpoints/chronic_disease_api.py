@@ -1,9 +1,9 @@
 """
 Chronic Disease Management API
 """
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import List, Optional
 
 router = APIRouter(prefix="/chronic-disease", tags=["Chronic Disease Management"])
 
@@ -19,7 +19,7 @@ class RegisterConditionRequest(BaseModel):
 class LogSymptomsRequest(BaseModel):
     user_id: str
     condition_key: str
-    symptoms: List[str]
+    symptoms: list[str]
     severity: int
     notes: str = ""
 
@@ -35,7 +35,7 @@ class LogMedicationRequest(BaseModel):
     medication: str
     dosage: str
     taken: bool
-    side_effects: List[str] = []
+    side_effects: list[str] = []
 
 
 @router.post("/register")

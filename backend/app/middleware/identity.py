@@ -13,7 +13,6 @@ and pass through untouched; each of those carries its own check.
 """
 import json
 import re
-from typing import Optional
 from urllib.parse import parse_qsl, urlencode
 
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
@@ -52,13 +51,13 @@ def _template_to_regex(template: str) -> re.Pattern:
     for match in _PARAM.finditer(template):
         out.append(re.escape(template[last:match.start()]))
         name = match.group(1)
-        out.append(f"(?P<user_id>[^/]+)" if name == "user_id" else "[^/]+")
+        out.append("(?P<user_id>[^/]+)" if name == "user_id" else "[^/]+")
         last = match.end()
     out.append(re.escape(template[last:]))
     return re.compile("^" + "".join(out) + "$")
 
 
-async def _caller(scope: Scope) -> Optional[tuple[str, str]]:
+async def _caller(scope: Scope) -> tuple[str, str] | None:
     """(user_id, role) for the request, or None when it is unauthenticated."""
     token = None
     for key, value in scope.get("headers", []):
@@ -82,7 +81,7 @@ class IdentityMiddleware:
     def __init__(self, app: ASGIApp, fastapi_app=None):
         self.app = app
         self._fastapi_app = fastapi_app
-        self._matchers: Optional[list[re.Pattern]] = None
+        self._matchers: list[re.Pattern] | None = None
         self._static: set[tuple[str, str]] = set()
 
     def _path_matchers(self) -> list[re.Pattern]:
@@ -148,7 +147,7 @@ class IdentityMiddleware:
 
         await self.app(scope, receive, send)
 
-    def _named_user(self, scope: Scope, path: str) -> Optional[str]:
+    def _named_user(self, scope: Scope, path: str) -> str | None:
         """The user id a request addresses in its path or query, if any."""
         for matcher in self._path_matchers():
             found = matcher.match(path)
@@ -242,7 +241,7 @@ class IdentityMiddleware:
         return wrapped
 
 
-def _gate(scope: Scope, path: str, user_id: str) -> Optional[str]:
+def _gate(scope: Scope, path: str, user_id: str) -> str | None:
     from app.core import privacy
 
     if not path.startswith(API_PREFIX) or path.startswith(UNGATED_PREFIXES):

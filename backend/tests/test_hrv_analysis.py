@@ -1,10 +1,11 @@
 """Tests for hrv_analysis.py — comprehensive HRV analysis service."""
 
 import math
+
 import pytest
+
 from app.services.hrv_analysis import (
-    HRVAnalyzer, TimeDomainFeatures, FrequencyDomainFeatures,
-    NonlinearFeatures, HRVReport,
+    HRVAnalyzer,
 )
 
 
@@ -39,7 +40,7 @@ class TestRRIProcessing:
     def test_detect_outliers(self):
         rr = [800, 810, 1500, 820, 800]  # 1500 is outlier
         outliers = HRVAnalyzer.detect_outliers(rr, threshold=200)
-        assert outliers[2] == True
+        assert outliers[2]
 
     def test_interpolate_outliers(self):
         rr = [800, 810, 1500, 820, 800]

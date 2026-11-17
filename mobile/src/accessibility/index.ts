@@ -66,7 +66,7 @@ export const MIN_TOUCH_TARGET = 44; // pixels
 export function getContrastRatio(hex1: string, hex2: string): number {
   const luminance = (hex: string) => {
     const rgb = hex.replace('#', '').match(/.{2}/g)!.map(h => parseInt(h, 16) / 255);
-    const [r, g, b] = rgb.map(c => c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+    const [r, g, b] = rgb.map(c => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
   const l1 = luminance(hex1);

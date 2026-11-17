@@ -7,13 +7,15 @@ Consumers register handlers; producers fire events. No coupling.
 """
 
 from __future__ import annotations
+
 import asyncio
 import logging
-from collections import defaultdict
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from typing import Any, Callable, Coroutine
 import uuid
+from collections import defaultdict
+from collections.abc import Callable, Coroutine
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from typing import Any
 
 logger = logging.getLogger("adapfit.events")
 
@@ -24,7 +26,7 @@ class Event:
     payload: dict[str, Any]
     user_id: str = ""
     event_id: str = field(default_factory=lambda: str(uuid.uuid4())[:12])
-    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
     source: str = "system"
 
 
@@ -100,7 +102,7 @@ class EventBus:
     async def _safe_call(handler: EventHandler, event: Event):
         try:
             await handler(event)
-        except Exception as e:
+        except Exception:
             logger.exception(f"Handler {handler.__name__} failed for {event.event_type}")
 
     def get_history(self, event_type: str = "", limit: int = 50) -> list[dict]:

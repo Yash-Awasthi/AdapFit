@@ -1,9 +1,11 @@
 """Tests for Garmin data import service."""
-import pytest
 from app.services.garmin_import import (
-    map_daily_summary, map_workout, map_sleep,
-    import_daily_summaries, import_workouts, import_sleep_records,
-    GARMIN_ACTIVITY_MAP,
+    import_daily_summaries,
+    import_sleep_records,
+    import_workouts,
+    map_daily_summary,
+    map_sleep,
+    map_workout,
 )
 
 

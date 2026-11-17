@@ -1,0 +1,38 @@
+name: Release
+
+# A client that pins `openapi.json` from a release can tell when the API moved.
+# The file is generated from the tagged commit itself, never committed, so it
+# cannot disagree with the code that was released.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  api-schema:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.3.0
+        with:
+          python-version: '3.14'
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --frozen
+      - run: curl -fsSL -o app/data/pose_landmarker_full.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task
+      # A tag that disagrees with app.json would publish a version nobody built.
+      - run: uv run python -m scripts.render_docs --expect-version "$GITHUB_REF_NAME"
+      # Same renderer the docs use, so the schema and docs/API.md cannot disagree.
+      - run: uv run python -m scripts.render_docs --openapi "$RUNNER_TEMP/openapi.json" --release-notes "$RUNNER_TEMP/notes.md"
+      - run: cp "$RUNNER_TEMP/openapi.json" .
+      - name: Attach to the release
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
+          gh release upload "$GITHUB_REF_NAME" openapi.json --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}

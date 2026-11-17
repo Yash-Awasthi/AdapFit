@@ -7,7 +7,6 @@ recorded them, so the app shows 108/112 alongside every list.
 """
 import math
 import time
-from typing import Optional
 
 import httpx
 

@@ -5,18 +5,21 @@ exercise-relevant joint angle, and scores form using the existing rule-based
 scorer in app.services.pose_estimation.
 """
 from __future__ import annotations
+
 import base64
 import io
 from pathlib import Path
-from typing import Optional
 
 import numpy as np
-from PIL import Image
 from fastapi import APIRouter, HTTPException
+from PIL import Image
 from pydantic import BaseModel, Field
 
 from app.services.pose_estimation import (
-    Landmark, LANDMARKS, EXERCISE_ANGLES, score_form,
+    EXERCISE_ANGLES,
+    LANDMARKS,
+    Landmark,
+    score_form,
 )
 
 router = APIRouter()
@@ -40,12 +43,12 @@ class FormCheckRequest(BaseModel):
 class FormCheckResponse(BaseModel):
     detected: bool
     exercise_id: str
-    angle: Optional[float] = None
-    grade: Optional[str] = None
+    angle: float | None = None
+    grade: str | None = None
     penalties: list[str] = []
     suggestions: list[str] = []
-    rep_quality_pct: Optional[float] = None
-    message: Optional[str] = None
+    rep_quality_pct: float | None = None
+    message: str | None = None
 
 
 class RepStateMachine:
@@ -62,11 +65,11 @@ class RepStateMachine:
         self.hysteresis = hysteresis
         self.state = "START"  # START -> DESCENDING -> BOTTOM -> ASCENDING -> TOP
         self.rep_count = 0
-        self.last_grade: Optional[str] = None
-        self.bottom_grade: Optional[str] = None
+        self.last_grade: str | None = None
+        self.bottom_grade: str | None = None
         self.grades: list[str] = []
 
-    def process(self, angle: float, grade: Optional[str] = None) -> dict:
+    def process(self, angle: float, grade: str | None = None) -> dict:
         rep_completed = False
         if grade:
             self.last_grade = grade
@@ -107,24 +110,24 @@ class BatchFormCheckRequest(BaseModel):
 class BatchFrameResult(BaseModel):
     frame_index: int
     detected: bool
-    angle: Optional[float] = None
-    grade: Optional[str] = None
+    angle: float | None = None
+    grade: str | None = None
     rep_count: int = 0
     rep_completed: bool = False
     rep_state: str = "START"
-    message: Optional[str] = None
+    message: str | None = None
 
 
 class BatchFormCheckResponse(BaseModel):
     exercise_id: str
     total_reps: int
     frames: list[BatchFrameResult]
-    average_grade: Optional[str] = None
+    average_grade: str | None = None
     grade_distribution: dict[str, int] = {}
     suggestions: list[str] = []
 
 
-def _decode_landmarks(image_bytes: bytes) -> Optional[dict[str, Landmark]]:
+def _decode_landmarks(image_bytes: bytes) -> dict[str, Landmark] | None:
     if _pose_model is None:
         return None
     img = Image.open(io.BytesIO(image_bytes)).convert("RGB")

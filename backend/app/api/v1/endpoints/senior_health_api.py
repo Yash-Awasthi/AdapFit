@@ -1,5 +1,4 @@
 """Fall prevention: STEADI check, home safety and balance exercises."""
-from typing import Dict
 
 from fastapi import APIRouter
 
@@ -14,7 +13,7 @@ async def fall_check_questions():
 
 
 @router.post("/fall-check")
-async def fall_check(answers: Dict[str, bool]):
+async def fall_check(answers: dict[str, bool]):
     return senior_health_service.fall_check(answers)
 
 

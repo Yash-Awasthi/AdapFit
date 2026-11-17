@@ -5,7 +5,7 @@ public-health bodies; with no model available the answer is "unverified".
 """
 import json
 import re
-from typing import Literal, Optional
+from typing import Literal
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
@@ -39,10 +39,10 @@ class Verdict(BaseModel):
     explanation: str
     what_to_do: str
     sources: list[str]
-    safety: Optional[dict] = None
+    safety: dict | None = None
 
 
-def _parse(reply: str) -> Optional[dict]:
+def _parse(reply: str) -> dict | None:
     m = re.search(r"\{.*\}", reply or "", re.S)
     if not m:
         return None

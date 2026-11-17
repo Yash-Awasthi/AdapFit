@@ -1,7 +1,9 @@
 """Fertility Tracker API endpoints."""
+from typing import Any
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Dict, Any
+
 from app.services.fertility_tracker import fertility_tracker_service
 
 router = APIRouter(prefix="/fertility", tags=["Fertility Tracking"])
@@ -9,13 +11,13 @@ router = APIRouter(prefix="/fertility", tags=["Fertility Tracking"])
 
 class ProfileSetupRequest(BaseModel):
     user_id: str
-    profile_data: Dict[str, Any]
+    profile_data: dict[str, Any]
 
 
 class DailyLogRequest(BaseModel):
     user_id: str
     date: str
-    data: Dict[str, Any]
+    data: dict[str, Any]
 
 
 @router.post("/profile")

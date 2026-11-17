@@ -1,8 +1,9 @@
 """Smart workout playlist endpoints — generates phase-based playlists."""
 
-from fastapi import APIRouter, Query
+
+from fastapi import APIRouter
 from pydantic import BaseModel, Field
-from typing import Optional
+
 from app.services.music_engine import generate_workout_playlist, get_phase_for_set
 
 router = APIRouter()
@@ -11,7 +12,7 @@ router = APIRouter()
 class PlaylistRequest(BaseModel):
     workout_type: str = Field(default="strength", pattern="^(strength|cardio|hiit|flexibility)$")
     duration_minutes: int = Field(default=45, ge=10, le=180)
-    genre: Optional[str] = Field(default=None, max_length=30)
+    genre: str | None = Field(default=None, max_length=30)
 
 
 @router.post("/generate")

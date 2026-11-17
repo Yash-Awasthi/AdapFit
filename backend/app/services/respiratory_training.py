@@ -12,10 +12,6 @@ Features:
 - Breathing pattern analysis
 """
 import time
-import math
-from typing import Optional
-from dataclasses import dataclass, field
-
 
 BREATHING_EXERCISES = [
     {"id": "be_001", "name": "Box Breathing", "category": "stress", "difficulty": "beginner", "duration_seconds": 120, "description": "Equal inhale, hold, exhale, hold — used by Navy SEALs", "steps": ["Inhale for 4 seconds", "Hold for 4 seconds", "Exhale for 4 seconds", "Hold for 4 seconds"], "benefits": ["Reduces stress", "Improves focus", "Regulates nervous system"], "icon": "◻️"},
@@ -46,7 +42,7 @@ class RespiratoryTrainingService:
             exercises = [e for e in exercises if e["difficulty"] == difficulty]
         return exercises
 
-    def get_exercise(self, exercise_id: str) -> Optional[dict]:
+    def get_exercise(self, exercise_id: str) -> dict | None:
         return next((e for e in BREATHING_EXERCISES if e["id"] == exercise_id), None)
 
     def start_session(self, exercise_id: str, user_id: str = "default") -> dict:
@@ -90,10 +86,7 @@ class RespiratoryTrainingService:
         return {"hold_time": hold_time_seconds, "level": level, "average": round(avg, 1), "total_tests": len(self._breath_holds)}
 
     def estimate_lung_capacity(self, height_cm: float, age: int, gender: str = "male") -> dict:
-        if gender == "male":
-            predicted = (0.052 * height_cm) - (0.022 * age) - 4.6
-        else:
-            predicted = (0.041 * height_cm) - (0.018 * age) - 3.6
+        predicted = 0.052 * height_cm - 0.022 * age - 4.6 if gender == "male" else 0.041 * height_cm - 0.018 * age - 3.6
         predicted = max(2.0, min(8.0, predicted))
         self._lung_capacity_estimates.append({"predicted_liters": round(predicted, 1), "timestamp": time.time()})
         return {"predicted_liters": round(predicted, 1), "normal_range": "3.5-6.0L", "percentile": "50th" if 4.0 <= predicted <= 5.5 else "above" if predicted > 5.5 else "below"}

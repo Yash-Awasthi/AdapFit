@@ -1,13 +1,14 @@
 """Drug Interaction Checker API endpoints."""
+
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
-from typing import List
+
 from app.services.drug_interactions import drug_interaction_service
 
 router = APIRouter(prefix="/drug-interactions", tags=["Drug Interaction Checker"])
 
 class InteractionCheckRequest(BaseModel):
-    medications: List[str] = Field(max_length=30)
+    medications: list[str] = Field(max_length=30)
 
 NEXT_STEP = {
     "contraindicated": "Contact your doctor or pharmacist today, before your next dose.",

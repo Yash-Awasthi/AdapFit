@@ -1,10 +1,15 @@
 """Fitness assessment: 1RM estimation, fitness tests, bodyweight standards."""
-from fastapi import APIRouter, HTTPException, Query
+
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
-from typing import Optional, List
+
 from app.services.fitness_assessment import (
-    estimate_1rm, assess_lift_strength, assess_fitness_test,
-    available_tests, OneRepMaxEstimate, FitnessTest,
+    FitnessTest,
+    OneRepMaxEstimate,
+    assess_fitness_test,
+    assess_lift_strength,
+    available_tests,
+    estimate_1rm,
 )
 
 router = APIRouter()
@@ -14,7 +19,7 @@ class OneRMRequest(BaseModel):
     exercise: str = Field(min_length=1, examples=["bench press"])
     weight_kg: float = Field(ge=1, le=500, examples=[80])
     reps: int = Field(ge=1, le=100, examples=[5])
-    bodyweight_kg: Optional[float] = Field(None, ge=20, le=300, examples=[80])
+    bodyweight_kg: float | None = Field(None, ge=20, le=300, examples=[80])
 
 
 class FitnessTestRequest(BaseModel):
@@ -36,7 +41,7 @@ async def run_fitness_test(request: FitnessTestRequest):
     try:
         return assess_fitness_test(request.test_id, request.result)
     except KeyError:
-        raise HTTPException(status_code=404, detail=f"Unknown fitness test: {request.test_id}")
+        raise HTTPException(status_code=404, detail=f"Unknown fitness test: {request.test_id}") from None
 
 
 @router.get("/tests", response_model=list)

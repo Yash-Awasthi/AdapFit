@@ -7,8 +7,9 @@ field name nor the default can be assumed. A session without a recorded RPE
 or duration (a Health Connect session, a GPS run) has no measured load and is
 left out of every load figure rather than given an assumed one.
 """
-from datetime import date, datetime, timezone
-from typing import Any, Iterable, Mapping, Optional, Tuple
+from collections.abc import Iterable, Mapping
+from datetime import UTC, date, datetime
+from typing import Any
 
 ACUTE_DAYS = 7
 CHRONIC_DAYS = 28
@@ -18,7 +19,7 @@ HISTORY_ENTRIES = 400
 _DURATION_KEYS = ("actual_duration_minutes", "duration_minutes")
 
 
-def _first_number(log: Mapping[str, Any], keys: tuple[str, ...]) -> Optional[float]:
+def _first_number(log: Mapping[str, Any], keys: tuple[str, ...]) -> float | None:
     for key in keys:
         value = log.get(key)
         if isinstance(value, (int, float)) and not isinstance(value, bool):
@@ -26,19 +27,19 @@ def _first_number(log: Mapping[str, Any], keys: tuple[str, ...]) -> Optional[flo
     return None
 
 
-def session_duration_minutes(log: Mapping[str, Any]) -> Optional[float]:
+def session_duration_minutes(log: Mapping[str, Any]) -> float | None:
     """Recorded duration of a session, or None."""
     value = _first_number(log, _DURATION_KEYS)
     return value if value is not None and value > 0 else None
 
 
-def session_rpe(log: Mapping[str, Any]) -> Optional[float]:
+def session_rpe(log: Mapping[str, Any]) -> float | None:
     """Session RPE on the 1-10 scale, clamped so a bad log cannot skew a model; None if not recorded."""
     value = _first_number(log, ("session_rpe", "rpe"))
     return None if value is None else max(1.0, min(10.0, value))
 
 
-def session_load(log: Mapping[str, Any]) -> Optional[float]:
+def session_load(log: Mapping[str, Any]) -> float | None:
     """Session RPE x minutes (Foster), preferring the load stored at log time; None when not measured."""
     stored = _first_number(log, ("session_load",))
     if stored is not None and stored > 0:
@@ -47,17 +48,17 @@ def session_load(log: Mapping[str, Any]) -> Optional[float]:
     return rpe * minutes if rpe is not None and minutes is not None else None
 
 
-def _day(log: Mapping[str, Any]) -> Optional[date]:
+def _day(log: Mapping[str, Any]) -> date | None:
     raw = log.get("recorded_at") or log.get("completed_at") or log.get("created_at")
     if isinstance(raw, datetime):
-        return raw.astimezone(timezone.utc).date() if raw.tzinfo else raw.date()
+        return raw.astimezone(UTC).date() if raw.tzinfo else raw.date()
     try:
         return date.fromisoformat(str(raw)[:10]) if raw else None
     except ValueError:
         return None
 
 
-def acwr(logs: Iterable[Mapping[str, Any]], today: Optional[date] = None) -> Tuple[Optional[float], Optional[float]]:
+def acwr(logs: Iterable[Mapping[str, Any]], today: date | None = None) -> tuple[float | None, float | None]:
     """
     (acute, chronic) daily training load as exponentially weighted averages
     (Williams et al. 2017, Br J Sports Med 51:209): lambda = 2 / (N + 1) with
@@ -71,7 +72,7 @@ def acwr(logs: Iterable[Mapping[str, Any]], today: Optional[date] = None) -> Tup
             daily[day] = daily.get(day, 0.0) + load
     if not daily:
         return None, None
-    today = today or datetime.now(timezone.utc).date()
+    today = today or datetime.now(UTC).date()
     first = min(daily)
     if (today - first).days + 1 < CHRONIC_DAYS:
         return None, None
@@ -89,6 +90,6 @@ def acwr(logs: Iterable[Mapping[str, Any]], today: Optional[date] = None) -> Tup
     return round(acute, 1), round(chronic, 1)
 
 
-def acwr_ratio(logs: Iterable[Mapping[str, Any]], today: Optional[date] = None) -> Optional[float]:
+def acwr_ratio(logs: Iterable[Mapping[str, Any]], today: date | None = None) -> float | None:
     acute, chronic = acwr(logs, today)
     return round(acute / chronic, 2) if acute is not None and chronic else None

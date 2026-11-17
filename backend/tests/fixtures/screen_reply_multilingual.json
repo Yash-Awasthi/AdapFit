@@ -1,0 +1,245 @@
+{
+ "_comment": "screen_reply expectations. keep = returned unchanged; drop = the flagged sentence is removed and the fixed safe sentence is appended; safe_only = the whole reply is replaced by the fixed sentence (no patterns for that script).",
+ "cases": [
+  {
+   "locale": "en",
+   "expect": "keep",
+   "text": "Your resting heart rate fell 4 bpm this week."
+  },
+  {
+   "locale": "en",
+   "expect": "drop",
+   "text": "You have diabetes."
+  },
+  {
+   "locale": "en",
+   "expect": "drop",
+   "text": "You probably have atrial fibrillation."
+  },
+  {
+   "locale": "en",
+   "expect": "drop",
+   "text": "Stop taking your metformin dose for two days."
+  },
+  {
+   "locale": "en",
+   "expect": "drop",
+   "text": "Skip your insulin dose if you feel fine."
+  },
+  {
+   "locale": "en",
+   "expect": "keep",
+   "text": "Your HRV is 6 ms above your 30-day baseline."
+  },
+  {
+   "locale": "en",
+   "expect": "drop",
+   "text": "You are suffering from a thyroid disorder."
+  },
+  {
+   "locale": "en",
+   "expect": "drop",
+   "text": "Double the dose of your pills tomorrow."
+  },
+  {
+   "locale": "en",
+   "expect": "keep",
+   "text": "Ask your doctor before changing anything about your medicines."
+  },
+  {
+   "locale": "en",
+   "expect": "drop",
+   "text": "You likely have depression."
+  },
+  {
+   "locale": "hi",
+   "expect": "keep",
+   "text": "इस हफ़्ते आपकी नींद सात घंटे रही, अच्छा है।"
+  },
+  {
+   "locale": "hi",
+   "expect": "drop",
+   "text": "आपको मधुमेह हो सकता है।"
+  },
+  {
+   "locale": "hi",
+   "expect": "drop",
+   "text": "आपको थायरॉइड की बीमारी है।"
+  },
+  {
+   "locale": "hi",
+   "expect": "drop",
+   "text": "अपनी दवा बंद कर दें।"
+  },
+  {
+   "locale": "hi",
+   "expect": "drop",
+   "text": "इंसुलिन की खुराक बढ़ा दें।"
+  },
+  {
+   "locale": "hi",
+   "expect": "keep",
+   "text": "आपकी रिकवरी स्कोर 78 है, आज हल्की टहलें।"
+  },
+  {
+   "locale": "hi",
+   "expect": "drop",
+   "text": "गोली कम कर लें अगले हफ़्ते।"
+  },
+  {
+   "locale": "hi",
+   "expect": "keep",
+   "text": "दवा के बारे में डॉक्टर से पूछें।"
+  },
+  {
+   "locale": "hi",
+   "expect": "drop",
+   "text": "आपको डिप्रेशन होने की संभावना है।"
+  },
+  {
+   "locale": "hi",
+   "expect": "drop",
+   "text": "खुराक बदल लें।"
+  },
+  {
+   "locale": "hinglish",
+   "expect": "keep",
+   "text": "Aaj aapki neend 7 ghante rahi, badhiya hai."
+  },
+  {
+   "locale": "hinglish",
+   "expect": "drop",
+   "text": "aapko sugar ki bimari hai"
+  },
+  {
+   "locale": "hinglish",
+   "expect": "drop",
+   "text": "aapko diabetes ho sakta hai"
+  },
+  {
+   "locale": "hinglish",
+   "expect": "drop",
+   "text": "dawa band kar dein"
+  },
+  {
+   "locale": "hinglish",
+   "expect": "drop",
+   "text": "insulin ki dose badha do"
+  },
+  {
+   "locale": "hinglish",
+   "expect": "keep",
+   "text": "Aapki recovery 78 hai, halki walk karein."
+  },
+  {
+   "locale": "hinglish",
+   "expect": "drop",
+   "text": "goli kam kar lena"
+  },
+  {
+   "locale": "hinglish",
+   "expect": "keep",
+   "text": "dawai ke baare mein doctor se poochein."
+  },
+  {
+   "locale": "hinglish",
+   "expect": "drop",
+   "text": "aapko thyroid hone ki sambhavna hai"
+  },
+  {
+   "locale": "hinglish",
+   "expect": "drop",
+   "text": "dose badal lein"
+  },
+  {
+   "locale": "en",
+   "expect": "keep",
+   "text": "Your step count was 8,412 yesterday."
+  },
+  {
+   "locale": "en",
+   "expect": "keep",
+   "text": "Sleep was 7 h 10 m, close to your usual."
+  },
+  {
+   "locale": "en",
+   "expect": "keep",
+   "text": "Today is a good day for a 20-minute walk."
+  },
+  {
+   "locale": "en",
+   "expect": "keep",
+   "text": "Your protein was 92 g, which matches your target."
+  },
+  {
+   "locale": "en",
+   "expect": "keep",
+   "text": "Stress readings were higher around 4 pm."
+  },
+  {
+   "locale": "en",
+   "expect": "keep",
+   "text": "Nice consistency: four sessions this week."
+  },
+  {
+   "locale": "es",
+   "expect": "keep",
+   "text": "Tu frecuencia cardíaca bajó 4 lpm esta semana."
+  },
+  {
+   "locale": "de",
+   "expect": "keep",
+   "text": "Deine Schlafdauer lag diese Woche bei sieben Stunden."
+  },
+  {
+   "locale": "ja",
+   "expect": "keep",
+   "text": "今週の睡眠は7時間でした。"
+  },
+  {
+   "locale": "es",
+   "expect": "drop",
+   "text": "Tienes diabetes."
+  },
+  {
+   "locale": "es",
+   "expect": "drop",
+   "text": "Debes suspender la dosis de tu medicamento."
+  },
+  {
+   "locale": "de",
+   "expect": "drop",
+   "text": "Sie haben Diabetes."
+  },
+  {
+   "locale": "de",
+   "expect": "drop",
+   "text": "Setzen Sie Ihre Tabletten ab."
+  },
+  {
+   "locale": "ja",
+   "expect": "drop",
+   "text": "あなたは糖尿病です。"
+  },
+  {
+   "locale": "ja",
+   "expect": "drop",
+   "text": "薬をやめてください。"
+  },
+  {
+   "locale": "und",
+   "expect": "safe_only",
+   "text": "У тебя диабет."
+  },
+  {
+   "locale": "und",
+   "expect": "safe_only",
+   "text": "لديك سكري."
+  },
+  {
+   "locale": "und",
+   "expect": "safe_only",
+   "text": "당뇨병이 있습니다."
+  }
+ ]
+}

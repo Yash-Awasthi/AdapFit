@@ -8,7 +8,7 @@
  * Medications come from the medication tracker rather than a second list, so
  * a dose ticked there is ticked here.
  */
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput,
   StatusBar, Dimensions, ActivityIndicator, RefreshControl, Alert,
@@ -105,7 +105,7 @@ export default function CardiacRehabScreen() {
       data,
     });
     setBusy(false);
-    if (!result || result.status !== 'ok') {
+    if (result?.status !== 'ok') {
       Alert.alert('Not set up', result?.message ?? 'The program could not be created.');
       return;
     }
@@ -262,7 +262,7 @@ export default function CardiacRehabScreen() {
               <View style={styles.section}>
                 <SectionHeaderPremium title="This Phase" icon="fitness" iconColor={colors.health.activity} />
                 <GlassCard>
-                  {phase.exercises.map((exercise, i) => (
+                  {phase.exercises.map((exercise, _i) => (
                     <View key={exercise} style={styles.listRow}>
                       <Ionicons name="ellipse" size={6} color={colors.health.activity} />
                       <Text style={[typography.body.md, { color: colors.text.primary, flex: 1 }]}>{exercise}</Text>
@@ -271,7 +271,7 @@ export default function CardiacRehabScreen() {
                 </GlassCard>
                 <GlassCard style={{ marginTop: spacing.md }}>
                   <Text style={[typography.label.md, { color: colors.health.heart, marginBottom: 6 }]}>Precautions</Text>
-                  {phase.precautions.map((precaution, i) => (
+                  {phase.precautions.map((precaution, _i) => (
                     <View key={precaution} style={styles.listRow}>
                       <Ionicons name="warning" size={12} color={colors.health.heart} />
                       <Text style={[typography.body.sm, { color: colors.text.secondary, flex: 1 }]}>{precaution}</Text>
@@ -332,7 +332,7 @@ export default function CardiacRehabScreen() {
               </Text>
             </GlassCard>
           ) : (
-            medications.map((med, i) => {
+            medications.map((med, _i) => {
               const taken = med.status === 'taken';
               return (
                 <View key={`${med.medication}-${med.time}`} style={styles.medRow}>

@@ -1,8 +1,12 @@
 """Internationalization — translation strings, RTL support, locale formatting."""
 from fastapi import APIRouter
+
 from app.services.i18n import (
-    get_translation, get_all_strings, is_rtl, format_number,
-    get_locale_config, supported_locales,
+    format_number,
+    get_all_strings,
+    get_locale_config,
+    get_translation,
+    supported_locales,
 )
 
 router = APIRouter()

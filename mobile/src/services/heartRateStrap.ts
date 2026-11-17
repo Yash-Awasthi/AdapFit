@@ -7,7 +7,7 @@
  * bands usually omit them, in which case only heart rate is reported.
  */
 import { PermissionsAndroid, Platform } from 'react-native';
-import { BleManager, Device, Subscription } from 'react-native-ble-plx';
+import { BleManager, type Device, type Subscription } from 'react-native-ble-plx';
 import { parseHeartRateMeasurement, type HeartRateReading } from './heartRateMeasurement';
 
 export type { HeartRateReading } from './heartRateMeasurement';

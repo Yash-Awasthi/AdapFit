@@ -1,9 +1,10 @@
 """Progress photo tracking: log photos with metadata, view timeline."""
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
-from typing import List, Optional
+
 from app.core.durable import durable_dict
 
 router = APIRouter()
@@ -12,9 +13,9 @@ router = APIRouter()
 class PhotoLogRequest(BaseModel):
     photo_uri: str = Field(min_length=1, examples=["file:///photos/progress_001.jpg"])
     angle: str = Field(default="front", examples=["front", "side", "back"])
-    weight_kg: Optional[float] = Field(None, ge=20, le=300, examples=[78.5])
-    body_fat_pct: Optional[float] = Field(None, ge=1, le=60)
-    notes: Optional[str] = Field(None, max_length=200)
+    weight_kg: float | None = Field(None, ge=20, le=300, examples=[78.5])
+    body_fat_pct: float | None = Field(None, ge=1, le=60)
+    notes: str | None = Field(None, max_length=200)
 
 
 class PhotoResponse(BaseModel):
@@ -22,9 +23,9 @@ class PhotoResponse(BaseModel):
     date: str
     photo_uri: str
     angle: str
-    weight_kg: Optional[float]
-    body_fat_pct: Optional[float]
-    notes: Optional[str]
+    weight_kg: float | None
+    body_fat_pct: float | None
+    notes: str | None
     logged_at: str
 
 
@@ -32,10 +33,10 @@ class PhotoResponse(BaseModel):
 progress_photos = durable_dict("app.api.v1.endpoints.progress_photos.progress_photos")  # user_id -> list
 
 
-@router.get("", response_model=List[PhotoResponse])
+@router.get("", response_model=list[PhotoResponse])
 async def list_photos(
     user_id: str = Query("default"),
-    angle: Optional[str] = Query(None),
+    angle: str | None = Query(None),
     limit: int = Query(20, ge=1, le=100),
 ):
     """List progress photos, optionally filtered by angle."""
@@ -56,7 +57,7 @@ async def list_photos(
 @router.post("", response_model=PhotoResponse, status_code=201)
 async def log_photo(photo: PhotoLogRequest, user_id: str = Query("default")):
     """Log a progress photo."""
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    today = datetime.now(UTC).strftime("%Y-%m-%d")
     entry = {
         "id": str(uuid.uuid4())[:8],
         "date": today,
@@ -65,7 +66,7 @@ async def log_photo(photo: PhotoLogRequest, user_id: str = Query("default")):
         "weight_kg": photo.weight_kg,
         "body_fat_pct": photo.body_fat_pct,
         "notes": photo.notes,
-        "logged_at": datetime.now(timezone.utc).isoformat(),
+        "logged_at": datetime.now(UTC).isoformat(),
     }
     progress_photos.setdefault(user_id, []).append(entry)
     return PhotoResponse(

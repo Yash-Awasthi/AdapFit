@@ -5,7 +5,7 @@
  * A reading needs beat-to-beat intervals. Without a strap the breathing coach
  * still paces, but no coherence score is claimed.
  */
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, StatusBar,
   ActivityIndicator, RefreshControl, Alert, Animated, Easing,

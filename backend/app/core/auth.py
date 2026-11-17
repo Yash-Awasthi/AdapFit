@@ -6,21 +6,19 @@ every refresh. Presenting a refresh token that was already rotated means a copy
 was stolen, so every session of that account ends. Changing or resetting the
 password, suspension and erasure end every session too.
 """
-import os
-import time
-import hashlib
-import secrets
-import uuid
-from typing import Optional
-from dataclasses import dataclass, field
-
 # JWT handling — pure Python implementation (no external deps needed)
 import base64
-import json
+import hashlib
 import hmac
-
+import json
+import os
+import secrets
+import time
+import uuid
+from dataclasses import dataclass, field
 
 from app.core.config import settings as _settings
+
 _env_key = os.getenv("JWT_SECRET_KEY", "") or _settings.JWT_SECRET_KEY
 if not _env_key:
     if os.getenv("ENVIRONMENT", "development") == "production":
@@ -77,7 +75,7 @@ def _sign(payload: dict, secret: str, expires_at: float) -> str:
     return f"{header_b64}.{payload_b64}.{signature_b64}"
 
 
-def _verify(token: str, secret: str) -> Optional[dict]:
+def _verify(token: str, secret: str) -> dict | None:
     try:
         parts = token.split(".")
         if len(parts) != 3:
@@ -139,7 +137,7 @@ def validate_password_strength(password: str) -> dict:
 
 # === Token Management ===
 
-def create_access_token(user_id: str, role: str = "user", extra: Optional[dict] = None) -> str:
+def create_access_token(user_id: str, role: str = "user", extra: dict | None = None) -> str:
     """Create JWT access token."""
     payload = {
         "sub": user_id,
@@ -162,7 +160,7 @@ def create_refresh_token(user_id: str) -> str:
     return _sign(payload, SECRET_KEY, time.time() + REFRESH_TOKEN_EXPIRE_DAYS * 86400)
 
 
-def decode_token(token: str) -> Optional[dict]:
+def decode_token(token: str) -> dict | None:
     """Decode and validate JWT token."""
     payload = _verify(token, SECRET_KEY)
     if payload is None and PREVIOUS_SECRET_KEY:
@@ -170,7 +168,7 @@ def decode_token(token: str) -> Optional[dict]:
     return payload
 
 
-async def decode_access_token(token: str) -> Optional[dict]:
+async def decode_access_token(token: str) -> dict | None:
     """An access token that is still valid; a refresh token is not a credential for API calls."""
     payload = decode_token(token)
     if not payload or payload.get("type") != "access" or not payload.get("sub"):
@@ -223,7 +221,7 @@ class User:
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> "User":
+    def from_dict(cls, data: dict) -> User:
         known = set(cls.__dataclass_fields__)
         return cls(**{k: v for k, v in data.items() if k in known})
 
@@ -232,7 +230,7 @@ def _token_hash(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def _public(user: "User") -> dict:
+def _public(user: User) -> dict:
     return {
         "id": user.id, "email": user.email, "username": user.username,
         "display_name": user.display_name, "role": user.role,
@@ -248,13 +246,13 @@ class UserManager:
     reported, so any number of workers agree on accounts, sessions and lockouts.
     """
 
-    async def _user(self, user_id: str) -> Optional["User"]:
+    async def _user(self, user_id: str) -> User | None:
         from app.core.accounts import account_store
 
         record = await account_store.get(user_id) if user_id else None
         return User.from_dict(record) if record else None
 
-    async def find(self, login: str) -> Optional["User"]:
+    async def find(self, login: str) -> User | None:
         """The account with this email or username."""
         from app.core.accounts import account_store
 
@@ -268,12 +266,12 @@ class UserManager:
             return False
         return float(payload.get("iat", 0)) >= user.sessions_revoked_at
 
-    async def _persist(self, user: "User") -> None:
+    async def _persist(self, user: User) -> None:
         from app.core.accounts import account_store
 
         await account_store.save(user.to_dict())
 
-    async def _issue(self, user: "User") -> dict:
+    async def _issue(self, user: User) -> dict:
         from app.core.accounts import session_store
 
         tokens = create_token_pair(user.id, user.role)
@@ -293,7 +291,7 @@ class UserManager:
         await _log_audit_event("sessions_revoked", user_id=user_id, details={"reason": reason})
 
     async def register(self, email: str, username: str, password: str, display_name: str = "",
-                       birth_date: str = "", consent: Optional[dict] = None, guardian_email: str = "",
+                       birth_date: str = "", consent: dict | None = None, guardian_email: str = "",
                        ip: str = "") -> dict:
         from app.core import privacy
 
@@ -403,7 +401,7 @@ class UserManager:
         await session_store.remove(_token_hash(refresh_token))
         return {"logged_out": True}
 
-    async def get_user(self, user_id: str) -> Optional[dict]:
+    async def get_user(self, user_id: str) -> dict | None:
         user = await self._user(user_id)
         if not user:
             return None
@@ -478,7 +476,7 @@ class UserManager:
         await self.revoke_sessions(user.id, "password_reset")
         return {"reset": True}
 
-    async def all_users(self) -> list["User"]:
+    async def all_users(self) -> list[User]:
         from app.core.accounts import account_store
 
         return [User.from_dict(r) for r in await account_store.load_all()]

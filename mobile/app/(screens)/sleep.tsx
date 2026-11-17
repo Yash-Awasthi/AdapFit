@@ -5,7 +5,7 @@
  * appear when a wearable measured them; the score is built from whatever was
  * measured and says which parts that was.
  */
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, StatusBar,
   ActivityIndicator, RefreshControl, Alert,

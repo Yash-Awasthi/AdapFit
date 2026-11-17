@@ -1,9 +1,9 @@
 """
 Health Equity API
 """
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Dict, Optional
 
 router = APIRouter(prefix="/health-equity", tags=["Health Equity"])
 
@@ -17,7 +17,7 @@ class CreateCommunityRequest(BaseModel):
 
 class SDOHScoreRequest(BaseModel):
     community_id: str
-    category_scores: Dict[str, float]
+    category_scores: dict[str, float]
 
 
 class AddResourceRequest(BaseModel):
@@ -56,7 +56,7 @@ async def calculate_sdoh(req: SDOHScoreRequest):
 
 
 @router.get("/interventions")
-async def get_interventions(category: Optional[str] = None):
+async def get_interventions(category: str | None = None):
     from app.services.health_equity import health_equity
     return health_equity.get_interventions(category)
 
@@ -74,7 +74,7 @@ async def add_resource(req: AddResourceRequest):
 
 
 @router.get("/resources/{community_id}")
-async def get_resources(community_id: str, type: Optional[str] = None):
+async def get_resources(community_id: str, type: str | None = None):
     from app.services.health_equity import health_equity
     return health_equity.get_resources(community_id, type)
 

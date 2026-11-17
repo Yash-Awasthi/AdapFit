@@ -5,9 +5,8 @@ Difficulty adjustment based on user performance history,
 accessibility-aware exercise alternatives (seated, low-impact, wheelchair),
 and progression that respects physical limitations.
 """
-from dataclasses import dataclass, field
-from typing import Optional
 import statistics
+from dataclasses import dataclass, field
 
 
 @dataclass
@@ -26,8 +25,8 @@ class WorkoutPerformance:
     exercise_id: str
     sets_completed: int
     reps_completed: list[int]
-    weight_kg: Optional[float] = None
-    rpe: Optional[int] = None  # Rate of Perceived Exertion (1-10)
+    weight_kg: float | None = None
+    rpe: int | None = None  # Rate of Perceived Exertion (1-10)
     completed: bool = True
 
 

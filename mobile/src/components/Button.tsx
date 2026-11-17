@@ -1,11 +1,11 @@
-import React from 'react';
-import { Text, StyleSheet, ActivityIndicator, Platform } from 'react-native';
+
+import { Text, StyleSheet, ActivityIndicator, } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { GestureDetector, useTapGesture } from 'react-native-gesture-handler';
 import * as Haptics from 'expo-haptics';
 import { useDevSettings } from '../services/devSettings';
 import { useTheme } from '../services/theme';
-import { colors, radius, spacing } from '../theme';
+import { radius, } from '../theme';
 
 interface Props {
   title: string;
@@ -83,6 +83,11 @@ export function Button({
   return (
     <GestureDetector gesture={tapGesture}>
       <Animated.View
+        accessible
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel ?? title}
+        accessibilityHint={accessibilityHint}
+        accessibilityState={{ disabled: Boolean(disabled) || Boolean(loading), busy: Boolean(loading) }}
         style={[
           styles.button,
           sizeStyles,

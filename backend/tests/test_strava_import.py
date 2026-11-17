@@ -1,8 +1,11 @@
 """Tests for Strava data import service."""
-import pytest
 from app.services.strava_import import (
-    parse_activity, parse_route, import_activities, aggregate_weekly,
-    calculate_tss, decode_polyline, STRAVA_TYPE_MAP,
+    STRAVA_TYPE_MAP,
+    aggregate_weekly,
+    calculate_tss,
+    decode_polyline,
+    import_activities,
+    parse_activity,
 )
 
 
@@ -65,7 +68,7 @@ class TestParseActivity:
 
     def test_type_mapping_completeness(self):
         # All mapped types should have zfit equivalents
-        for strava_type, zfit_type in STRAVA_TYPE_MAP.items():
+        for zfit_type in STRAVA_TYPE_MAP.values():
             assert isinstance(zfit_type, str)
             assert len(zfit_type) > 0
 

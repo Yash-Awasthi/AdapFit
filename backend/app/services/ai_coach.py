@@ -6,13 +6,12 @@ data the briefing says what to log instead of filling the gap with a typical
 user's week.
 """
 import random
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from statistics import mean
-from typing import Optional
 
+from app.core.durable import durable_dict
 from app.core.storage import storage
 from app.services.sleep_tracker import sleep_journal
-from app.core.durable import durable_dict
 
 MOTIVATIONAL = [
     "Every workout counts. Even 10 minutes is better than none.",
@@ -24,7 +23,7 @@ MOTIVATIONAL = [
 ]
 
 
-def _date(record: dict, *keys: str) -> Optional[datetime]:
+def _date(record: dict, *keys: str) -> datetime | None:
     for key in keys:
         raw = record.get(key)
         if raw:
@@ -173,7 +172,7 @@ async def briefing(user_id: str) -> dict:
     }
 
 
-def _split_means(pairs: list[tuple[float, float]], threshold: float) -> Optional[tuple[float, float, int, int]]:
+def _split_means(pairs: list[tuple[float, float]], threshold: float) -> tuple[float, float, int, int] | None:
     hi = [y for x, y in pairs if x >= threshold]
     lo = [y for x, y in pairs if x < threshold]
     if len(hi) < 4 or len(lo) < 4:
@@ -232,7 +231,7 @@ async def weekly_report(user_id: str) -> dict:
     wk_prev = window(src["workouts"], prev, "completed_at", "created_at")
     nights = src["sleep"].nights(7)
 
-    def avg(vals: list[float]) -> Optional[float]:
+    def avg(vals: list[float]) -> float | None:
         return round(mean(vals), 1) if vals else None
 
     figures = {
@@ -285,6 +284,6 @@ _feedback = durable_dict("app.services.ai_coach._feedback")
 def log_feedback(user_id: str, insight_category: str, helpful: bool, comment: str = "") -> dict:
     _feedback.setdefault(user_id, []).append({
         "category": insight_category, "helpful": helpful, "comment": comment,
-        "at": datetime.now(timezone.utc).isoformat(),
+        "at": datetime.now(UTC).isoformat(),
     })
     return {"recorded": True}

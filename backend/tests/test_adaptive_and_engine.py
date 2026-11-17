@@ -1,7 +1,10 @@
 """Adaptive limitation filtering, the alternatives leak, and duration-aware plan generation."""
 from app.services.adaptive_workouts import (
-    Exercise, UserFitnessProfile, ACCESSIBILITY_ALTERNATIVES,
-    select_adaptive_workout, get_accessible_alternatives,
+    ACCESSIBILITY_ALTERNATIVES,
+    Exercise,
+    UserFitnessProfile,
+    get_accessible_alternatives,
+    select_adaptive_workout,
 )
 from app.services.workout_engine import WorkoutEngineService
 

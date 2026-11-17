@@ -1,7 +1,8 @@
 """AI Posture Analysis & Ergonomics API"""
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import Optional
+
 from app.services.posture_analysis import posture_analysis_service
 
 router = APIRouter()

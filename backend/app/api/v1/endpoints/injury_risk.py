@@ -1,18 +1,20 @@
 """
 Injury Risk Prediction API endpoints.
 """
+from typing import Any
+
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field
-from typing import Optional, List, Dict, Any
-from app.services.injury_risk_engine import injury_risk_engine
+from pydantic import BaseModel
+
 from app.core.storage import storage
+from app.services.injury_risk_engine import injury_risk_engine
 
 router = APIRouter()
 
 
 class InjuryAnalysisRequest(BaseModel):
     user_id: str
-    injury_history: Optional[List[Dict[str, Any]]] = None
+    injury_history: list[dict[str, Any]] | None = None
 
 
 @router.post("/analyze")
@@ -33,7 +35,7 @@ async def get_region_risk(user_id: str, region: str):
     try:
         result = injury_risk_engine.predict_region_risk(workout_logs, region)
     except KeyError:
-        raise HTTPException(status_code=404, detail=f"Unknown body region: {region}")
+        raise HTTPException(status_code=404, detail=f"Unknown body region: {region}") from None
     result["user_id"] = user_id
     return result
 

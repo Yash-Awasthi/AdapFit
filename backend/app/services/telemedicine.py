@@ -9,7 +9,6 @@ verify the doctor they were given.
 """
 import re
 import time
-from typing import Optional
 
 import httpx
 
@@ -99,7 +98,7 @@ class TelemedicineService:
         }
 
     async def verify_registration(self, registration_no: str, council_code: str = "",
-                                  name: str = "", client: Optional[httpx.AsyncClient] = None) -> dict:
+                                  name: str = "", client: httpx.AsyncClient | None = None) -> dict:
         reg = registration_no.strip()
         if not _REG_NO.match(reg):
             return {"status": "invalid", "message": "Enter the registration number as printed on the prescription."}

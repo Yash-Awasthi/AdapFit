@@ -1,7 +1,7 @@
 /**
  * Content Hub — video and GIF feed for health and training content.
  */
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, } from 'react';
 import {
   View, Text, FlatList, TouchableOpacity, StyleSheet,
   RefreshControl, TextInput, ActivityIndicator, Linking,

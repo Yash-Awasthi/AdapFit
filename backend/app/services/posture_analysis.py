@@ -12,9 +12,6 @@ Features:
 - Customized posture improvement plans
 """
 import time
-from typing import Optional
-from dataclasses import dataclass, field
-
 
 POSTURE_CATEGORIES = {
     "head_forward": {"name": "Forward Head Posture", "severity": "moderate", "description": "Head is positioned forward of the spine", "corrections": ["Tuck chin back", "Strengthen deep neck flexors", "Stretch chest muscles", "Use phone at eye level"], "exercises": ["Chin tucks: 10 reps, 3 sets", "Neck extensions: 10 reps, 2 sets", "Wall angels: 15 reps, 2 sets"]},

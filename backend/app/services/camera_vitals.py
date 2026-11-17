@@ -16,13 +16,12 @@ Fatigue detection via facial landmarks:
 - Blink rate and pattern analysis
 - Yawn detection (mouth aspect ratio)
 """
-import time
 import math
 import statistics
-from typing import Optional
+import time
+from collections import deque
 from dataclasses import dataclass, field
 from enum import Enum
-from collections import deque
 
 
 class VitalStatus(Enum):
@@ -77,8 +76,8 @@ class BPMReading:
     measurement_duration: float
     samples_count: int
     status: VitalStatus
-    hrv_estimate: Optional[float] = None
-    respiratory_rate: Optional[float] = None
+    hrv_estimate: float | None = None
+    respiratory_rate: float | None = None
 
 
 class RPPGProcessor:
@@ -148,7 +147,7 @@ class RPPGProcessor:
 
         return result
 
-    def get_reading(self) -> tuple[float, float, float, Optional[float], Optional[float]]:
+    def get_reading(self) -> tuple[float, float, float, float | None, float | None]:
         """Returns (bpm, confidence, quality, hrv, respiratory_rate).
 
         HRV and breathing rate are None: they need beat-to-beat intervals, and
@@ -167,7 +166,7 @@ class RPPGProcessor:
 
     # === Internal signal processing ===
 
-    def _estimate_bpm(self) -> Optional[float]:
+    def _estimate_bpm(self) -> float | None:
         """Estimate BPM using FFT peak detection on the PPG signal."""
         if len(self.sample_buffer) < self.min_samples:
             return None
@@ -261,7 +260,7 @@ class CameraVitalsService:
     def __init__(self):
         self._rppg = RPPGProcessor()
         self._status = VitalStatus.MEASURING
-        self._measurement_start: Optional[float] = None
+        self._measurement_start: float | None = None
         self._samples: list[BPMSample] = []
         self._fatigue_history: list[FatigueResult] = []
 

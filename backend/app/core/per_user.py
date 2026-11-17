@@ -16,13 +16,14 @@ store — must stay shared; state there is the same for everyone and duplicating
 it per user wastes memory and loses whatever was loaded at startup.
 """
 from collections import OrderedDict
+from collections.abc import Callable
 from contextvars import ContextVar
 from threading import Lock
-from typing import Any, Callable, Dict, Optional, TypeVar
+from typing import Any, TypeVar
 
 # Set per request by IdentityMiddleware. None outside a request — a startup
 # hook, a background job, a test — which is what SHARED covers.
-CURRENT_USER: ContextVar[Optional[str]] = ContextVar("adapfit_current_user", default=None)
+CURRENT_USER: ContextVar[str | None] = ContextVar("adapfit_current_user", default=None)
 
 SHARED = "__shared__"
 
@@ -41,7 +42,7 @@ def current_user_id() -> str:
 class PerUserProxy:
     """One service instance per user, addressed through a single name."""
 
-    def __init__(self, factory: Callable[[], Any], max_instances: Optional[int] = MAX_INSTANCES):
+    def __init__(self, factory: Callable[[], Any], max_instances: int | None = MAX_INSTANCES):
         object.__setattr__(self, "_ns", None)
         object.__setattr__(self, "_factory", factory)
         object.__setattr__(self, "_instances", OrderedDict())
@@ -49,7 +50,7 @@ class PerUserProxy:
         object.__setattr__(self, "_max_instances", max_instances)
 
     def instance_for(self, user_id: str) -> Any:
-        instances: "OrderedDict[str, Any]" = object.__getattribute__(self, "_instances")
+        instances: OrderedDict[str, Any] = object.__getattribute__(self, "_instances")
         lock: Lock = object.__getattribute__(self, "_lock")
         ns = object.__getattribute__(self, "_ns")
         if ns:
@@ -71,7 +72,7 @@ class PerUserProxy:
     def current(self) -> Any:
         return self.instance_for(current_user_id())
 
-    def reset(self, user_id: Optional[str] = None) -> None:
+    def reset(self, user_id: str | None = None) -> None:
         """Drop one user's state, or everyone's. Used by tests and by account deletion."""
         instances = object.__getattribute__(self, "_instances")
         lock = object.__getattribute__(self, "_lock")
@@ -97,7 +98,7 @@ class PerUserProxy:
         return f"<per-user {getattr(factory, '__name__', factory)} users={self.tracked_users()}>"
 
 
-def per_user(factory: Callable[[], T], max_instances: Optional[int] = MAX_INSTANCES) -> T:
+def per_user[T](factory: Callable[[], T], max_instances: int | None = MAX_INSTANCES) -> T:
     """
     A service whose state is private to each caller.
 
@@ -108,7 +109,7 @@ def per_user(factory: Callable[[], T], max_instances: Optional[int] = MAX_INSTAN
     return PerUserProxy(factory, max_instances)  # type: ignore[return-value]
 
 
-_registry: Dict[str, PerUserProxy] = {}
+_registry: dict[str, PerUserProxy] = {}
 
 
 def register(name: str, proxy: PerUserProxy) -> PerUserProxy:
@@ -148,11 +149,11 @@ def _plain(value: Any) -> Any:
     return str(value)
 
 
-def export_user(user_id: str) -> Dict[str, Any]:
+def export_user(user_id: str) -> dict[str, Any]:
     """Everything each per-user service holds for one user, as plain JSON-able data."""
     from app.core import durable
 
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     for name, proxy in _registry.items():
         durable.ensure_user(name, user_id)
         instances = object.__getattribute__(proxy, "_instances")
