@@ -1,0 +1,9 @@
+{
+  "group": "care",
+  "operations": {
+    "GET /api/v1/meal-plan/current": {
+      "__schema": "any",
+      "body": null
+    }
+  }
+}

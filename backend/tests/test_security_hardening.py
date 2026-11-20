@@ -1,4 +1,5 @@
 """Sessions, password reset, the durable audit log, encryption at rest, the vault and public surfaces."""
+
 import asyncio
 import re
 import time
@@ -43,8 +44,11 @@ def test_password_change_ends_other_sessions_and_keeps_this_one():
     reg = register_user("chpw@example.com", "chpwuser")
     old_access, old_refresh = reg["tokens"]["access_token"], reg["tokens"]["refresh_token"]
     time.sleep(0.01)
-    r = c.post("/api/v1/auth/change-password", headers=_bearer(old_access),
-               json={"old_password": PASSWORD, "new_password": "N3wPassword!"})
+    r = c.post(
+        "/api/v1/auth/change-password",
+        headers=_bearer(old_access),
+        json={"old_password": PASSWORD, "new_password": "N3wPassword!"},
+    )
     assert r.status_code == 200
     fresh = r.json()["tokens"]
     assert c.get("/api/v1/auth/me", headers=_bearer(old_access)).status_code == 401
@@ -150,6 +154,7 @@ def test_key_rotation_reencrypts_stored_rows(monkeypatch):
     store["k"] = {"v": 1}
     asyncio.run(durable.flush())
     import base64
+
     dev_id, dev_key = crypto.keyring()[0]
     dev = f"{dev_id}:{base64.b64encode(dev_key).decode()}"
     k2 = f"k2:{crypto.new_key()}"
@@ -174,19 +179,31 @@ def test_vault_passphrase_and_time_limited_share():
     stranger = register_user("vault-stranger@example.com", "vaultstranger")
     ho, hf, hs = (_bearer(r["tokens"]["access_token"]) for r in (owner, friend, stranger))
 
-    rec = c.post("/api/v1/encryption/encrypt", headers=ho,
-                 json={"data": {"hba1c": 6.1}, "label": "lab", "passphrase": "correct horse"}).json()
+    rec = c.post(
+        "/api/v1/encryption/encrypt",
+        headers=ho,
+        json={"data": {"hba1c": 6.1}, "label": "lab", "passphrase": "correct horse"},
+    ).json()
     assert rec["protected"]
     stored = dict.get(__import__("app.core.encryption", fromlist=["_records"])._records, rec["id"])
     assert "6.1" not in stored["payload"]
     assert c.post("/api/v1/encryption/decrypt", headers=ho, json={"encrypted_id": rec["id"]}).status_code == 403
-    assert c.post("/api/v1/encryption/decrypt", headers=ho,
-                  json={"encrypted_id": rec["id"], "passphrase": "wrong one!"}).status_code == 403
-    ok = c.post("/api/v1/encryption/decrypt", headers=ho, json={"encrypted_id": rec["id"], "passphrase": "correct horse"})
+    assert (
+        c.post(
+            "/api/v1/encryption/decrypt", headers=ho, json={"encrypted_id": rec["id"], "passphrase": "wrong one!"}
+        ).status_code
+        == 403
+    )
+    ok = c.post(
+        "/api/v1/encryption/decrypt", headers=ho, json={"encrypted_id": rec["id"], "passphrase": "correct horse"}
+    )
     assert ok.json()["data"] == {"hba1c": 6.1}
 
-    share = c.post("/api/v1/encryption/share", headers=ho, json={
-        "encrypted_id": rec["id"], "recipient_id": friend["user"]["id"], "max_accesses": 1}).json()
+    share = c.post(
+        "/api/v1/encryption/share",
+        headers=ho,
+        json={"encrypted_id": rec["id"], "recipient_id": friend["user"]["id"], "max_accesses": 1},
+    ).json()
     body = {"encrypted_id": rec["id"], "passphrase": "correct horse", "share_id": share["id"]}
     assert c.post("/api/v1/encryption/decrypt", headers=hs, json=body).status_code == 404
     assert c.post("/api/v1/encryption/decrypt", headers=hf, json=body).json()["data"] == {"hba1c": 6.1}

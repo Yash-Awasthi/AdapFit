@@ -1,0 +1,7 @@
+backend: 2027 passed, 1 skipped (pytest tests)
+coverage: 61.78% total >= 61.7% floor; 4 safety modules at 100.0
+lint: ruff clean (app tests scripts)
+types: 16 files clean under mypy --strict
+state: 70 modules match the allowlist, 8 decisions current
+contract: 812 operations in tests/snapshots/openapi_contract.json
+mobile: npm run verify green (tsc, contrast, i18n 1102, search 10/10, audit, bundle 6.71 MB <= 7 MB)

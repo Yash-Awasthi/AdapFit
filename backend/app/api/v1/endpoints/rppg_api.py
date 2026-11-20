@@ -1,6 +1,7 @@
 """
 Remote Photoplethysmography (rPPG) API — camera-based heart rate estimation.
 """
+
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException
@@ -10,6 +11,7 @@ router = APIRouter()
 
 
 # --- Response Models ---
+
 
 class RPPGResult(BaseModel):
     heart_rate_bpm: float
@@ -31,15 +33,18 @@ class MethodInfo(BaseModel):
 
 # --- Input Validation ---
 
+
 class RGBFrameRequest(BaseModel):
     roi_pixels: list[list[float]] = Field(
-        min_length=1, max_length=10000,
+        min_length=1,
+        max_length=10000,
         description="RGB pixel values from face ROI",
     )
     timestamp: float = Field(default=0.0, ge=0)
 
 
 # --- Routes ---
+
 
 @router.post(
     "/estimate-hr-chrom",

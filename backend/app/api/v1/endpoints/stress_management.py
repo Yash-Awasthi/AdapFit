@@ -37,8 +37,11 @@ async def create_stress_evaluation(request: StressAssessRequest):
     try:
         result = stress_engine.assess_stress(request.model_dump(exclude_none=True))
     except ValueError:
-        raise HTTPException(status_code=422, detail="Give HRV, sleep, activity, mood and energy, screen time, "
-                                                    "or your own stress rating to assess stress.") from None
+        raise HTTPException(
+            status_code=422,
+            detail="Give HRV, sleep, activity, mood and energy, screen time, "
+            "or your own stress rating to assess stress.",
+        ) from None
     return {
         "overall_score": result.overall_score,
         "category_scores": result.category_scores,
@@ -73,7 +76,10 @@ async def get_breathing_exercise(stress_level: float = 50, time_of_day: int = 12
         "description": exercise.description,
         "best_for": exercise.best_for,
         "difficulty": exercise.difficulty,
-        "total_duration_seconds": (exercise.inhale_seconds + exercise.hold_seconds + exercise.exhale_seconds + exercise.hold_after_exhale) * exercise.cycles,
+        "total_duration_seconds": (
+            exercise.inhale_seconds + exercise.hold_seconds + exercise.exhale_seconds + exercise.hold_after_exhale
+        )
+        * exercise.cycles,
     }
 
 

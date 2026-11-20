@@ -84,8 +84,12 @@ class TestTargetCalories:
 
     def test_maintenance_equals_tdee(self):
         profile = UserProfile(
-            user_id="test", age=30, weight_kg=75, height_cm=175,
-            sex="male", activity_level=ActivityLevel.MODERATE,
+            user_id="test",
+            age=30,
+            weight_kg=75,
+            height_cm=175,
+            sex="male",
+            activity_level=ActivityLevel.MODERATE,
             fitness_goal=FitnessGoal.MAINTENANCE,
         )
         macros = FitnessPlanner.calculate_target_calories(profile)
@@ -111,8 +115,13 @@ class TestMealDistribution:
 class TestFoodSearch:
     def test_create_search_text(self):
         food = FoodItem(
-            name="Chicken Breast", serving_size=100, serving_unit="g",
-            calories=165, protein_g=31, carbs_g=0, fat_g=3.6,
+            name="Chicken Breast",
+            serving_size=100,
+            serving_unit="g",
+            calories=165,
+            protein_g=31,
+            carbs_g=0,
+            fat_g=3.6,
             tags=["lean", "protein"],
         )
         text = FitnessPlanner.create_food_search_text(food)
@@ -122,8 +131,13 @@ class TestFoodSearch:
 
     def test_score_food_match(self):
         food = FoodItem(
-            name="Chicken", serving_size=100, serving_unit="g",
-            calories=165, protein_g=31, carbs_g=0, fat_g=3.6,
+            name="Chicken",
+            serving_size=100,
+            serving_unit="g",
+            calories=165,
+            protein_g=31,
+            carbs_g=0,
+            fat_g=3.6,
             tags=["lean"],
         )
         score = FitnessPlanner.score_food_match(food, {"protein_g": 30}, [])
@@ -131,8 +145,13 @@ class TestFoodSearch:
 
     def test_score_food_restriction(self):
         food = FoodItem(
-            name="Beef", serving_size=100, serving_unit="g",
-            calories=250, protein_g=26, carbs_g=0, fat_g=15,
+            name="Beef",
+            serving_size=100,
+            serving_unit="g",
+            calories=250,
+            protein_g=26,
+            carbs_g=0,
+            fat_g=15,
             tags=["meat"],
         )
         score = FitnessPlanner.score_food_match(food, {}, ["meat"])
@@ -154,9 +173,7 @@ class TestWorkoutPlanning:
         assert len(split) == 6
 
     def test_select_exercises(self):
-        exercises = FitnessPlanner.select_exercises(
-            ["chest", "back"], ["barbell", "dumbbells"]
-        )
+        exercises = FitnessPlanner.select_exercises(["chest", "back"], ["barbell", "dumbbells"])
         assert len(exercises) >= 4
 
     def test_reps_for_strength(self):

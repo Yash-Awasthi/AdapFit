@@ -5,6 +5,7 @@ Registrations used to exist only in the API process, so every restart deleted
 every account and signed everyone out. These tests stand in for a restart by
 building a second UserManager against the same store.
 """
+
 import asyncio
 
 import pytest

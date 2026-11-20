@@ -1,4 +1,5 @@
 """Achievements come only from logged activity; nothing can grant them."""
+
 from datetime import date, timedelta
 
 from fastapi.testclient import TestClient
@@ -28,9 +29,15 @@ def test_a_new_user_has_nothing_unlocked():
 
 def test_logging_sleep_unlocks_the_sleep_badge():
     for day in range(7):
-        client.post("/api/v1/sleep/logs", json={
-            "bedtime": "23:00", "wake_time": "07:00", "date": f"2026-02-0{day + 1}", "efficiency_pct": 92,
-        })
+        client.post(
+            "/api/v1/sleep/logs",
+            json={
+                "bedtime": "23:00",
+                "wake_time": "07:00",
+                "date": f"2026-02-0{day + 1}",
+                "efficiency_pct": 92,
+            },
+        )
     badges = {b["id"]: b for b in client.get("/api/v1/achievements").json()}
     assert badges["sleep_7"]["unlocked"] and badges["sleep_efficient"]["unlocked"]
     summary = client.get("/api/v1/achievements/summary").json()
@@ -38,7 +45,10 @@ def test_logging_sleep_unlocks_the_sleep_badge():
 
 
 def test_there_is_no_way_to_grant_points():
-    assert client.post("/api/v1/achievements/grant", json={"achievement_id": "hundred_workouts"}).status_code in (404, 405)
+    assert client.post("/api/v1/achievements/grant", json={"achievement_id": "hundred_workouts"}).status_code in (
+        404,
+        405,
+    )
     assert client.post("/api/v1/gamification/xp", json={"amount": 10000}).status_code == 404
 
 

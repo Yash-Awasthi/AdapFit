@@ -10,6 +10,7 @@ from app.services import personal_baseline
 
 router = APIRouter()
 
+
 @router.post("", response_model=UserProfileResponse, status_code=status.HTTP_201_CREATED)
 async def create_user(profile: UserProfileCreate, account: dict = Depends(require_user)):
     """Create or complete the signed-in account's profile. The id is always the account's own."""
@@ -31,6 +32,7 @@ async def create_user(profile: UserProfileCreate, account: dict = Depends(requir
 
     return UserProfileResponse(**user)
 
+
 @router.get("/{user_id}", response_model=UserProfileResponse)
 async def get_user(user_id: str):
     user = await storage.get_user(user_id)
@@ -38,6 +40,7 @@ async def get_user(user_id: str):
     if not user or not user.get("onboarded_at"):
         raise HTTPException(status_code=404, detail=f"User {user_id} not found")
     return UserProfileResponse(**user)
+
 
 @router.patch("/{user_id}", response_model=UserProfileResponse)
 async def update_user(user_id: str, updates: UserProfileUpdate):
@@ -50,6 +53,7 @@ async def update_user(user_id: str, updates: UserProfileUpdate):
     user = await storage.update_user(user_id, update_data)
     return UserProfileResponse(**user)
 
+
 class BaselineUpdate(BaseModel):
     """
     The parts of a baseline the user sets rather than the app measures.
@@ -57,6 +61,7 @@ class BaselineUpdate(BaseModel):
     The measured ones — HRV mean and deviation, resting heart rate — come from
     their own readings and are recalibrated, not typed in.
     """
+
     sleep_target_hours: float | None = Field(None, ge=4, le=12)
     chronic_load_28d: float | None = Field(None, ge=0, le=5000)
 
@@ -79,6 +84,7 @@ async def get_baselines(user_id: str):
     if not baseline:
         raise HTTPException(status_code=404, detail=f"Baselines for user {user_id} not found")
     return baseline
+
 
 @router.post("/{user_id}/baselines/recalibrate")
 async def recalibrate_baselines(user_id: str):

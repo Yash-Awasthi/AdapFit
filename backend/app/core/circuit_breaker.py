@@ -100,10 +100,7 @@ class CircuitBreaker:
         self._total_requests += 1
 
         if not self.is_available:
-            raise CircuitOpenError(
-                f"Circuit '{self.name}' is OPEN. "
-                f"Retry in {self._time_until_half_open():.0f}s"
-            )
+            raise CircuitOpenError(f"Circuit '{self.name}' is OPEN. Retry in {self._time_until_half_open():.0f}s")
 
         if self._state == CircuitState.HALF_OPEN:
             self._half_open_calls += 1
@@ -190,12 +187,11 @@ def with_retry(
                 except Exception as e:
                     last_exception = e
                     if attempt < max_retries:
-                        delay = min(base_delay * (backoff_factor ** attempt), max_delay)
+                        delay = min(base_delay * (backoff_factor**attempt), max_delay)
                         if jitter:
-                            delay *= (0.5 + random.random() * 0.5)
+                            delay *= 0.5 + random.random() * 0.5
                         logger.warning(
-                            f"Retry {attempt + 1}/{max_retries} for {fn.__name__}: {e}. "
-                            f"Waiting {delay:.1f}s"
+                            f"Retry {attempt + 1}/{max_retries} for {fn.__name__}: {e}. Waiting {delay:.1f}s"
                         )
                         await asyncio.sleep(delay)
             raise last_exception
@@ -212,9 +208,10 @@ def with_retry(
                     last_exception = e
                     if attempt < max_retries:
                         import random as rnd
-                        delay = min(base_delay * (backoff_factor ** attempt), max_delay)
+
+                        delay = min(base_delay * (backoff_factor**attempt), max_delay)
                         if jitter:
-                            delay *= (0.5 + rnd.random() * 0.5)
+                            delay *= 0.5 + rnd.random() * 0.5
                         time.sleep(delay)
             raise last_exception
 

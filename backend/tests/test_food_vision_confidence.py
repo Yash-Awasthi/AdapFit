@@ -5,6 +5,7 @@ a made-up number, forbidden by `docs/PRODUCT_SCOPE.md` rule 3 ("measured or
 missing"). These tests pin the two halves of the fix — nothing invented, and a
 real per-item confidence passed through unchanged.
 """
+
 from __future__ import annotations
 
 import json
@@ -39,10 +40,25 @@ def _model_says(items: list[dict], monkeypatch):
 def test_a_reported_confidence_is_returned_unchanged(monkeypatch):
     _model_says(
         [
-            {"name": "Poha", "portion_grams": 150, "calories": 250, "protein_g": 5,
-             "carbs_g": 45, "fat_g": 6, "fiber_g": 3, "confidence": 0.42},
-            {"name": "Chai", "portion_grams": 200, "calories": 90, "protein_g": 3,
-             "carbs_g": 12, "fat_g": 3, "fiber_g": 0},  # the model reported none
+            {
+                "name": "Poha",
+                "portion_grams": 150,
+                "calories": 250,
+                "protein_g": 5,
+                "carbs_g": 45,
+                "fat_g": 6,
+                "fiber_g": 3,
+                "confidence": 0.42,
+            },
+            {
+                "name": "Chai",
+                "portion_grams": 200,
+                "calories": 90,
+                "protein_g": 3,
+                "carbs_g": 12,
+                "fat_g": 3,
+                "fiber_g": 0,
+            },  # the model reported none
         ],
         monkeypatch,
     )
@@ -87,8 +103,18 @@ def test_the_database_lookup_reports_its_source_and_no_confidence():
 def test_the_photo_endpoint_returns_the_source_alongside_the_confidence(monkeypatch):
     monkeypatch.setattr(settings, "GEMINI_API_KEY", "test-key")
     analysis = food_vision._compute_totals(
-        [food_vision.FoodItem(name="Poha", portion_grams=150, calories=250, protein_g=5,
-                              carbs_g=45, fat_g=6, fiber_g=3, confidence=0.42)],
+        [
+            food_vision.FoodItem(
+                name="Poha",
+                portion_grams=150,
+                calories=250,
+                protein_g=5,
+                carbs_g=45,
+                fat_g=6,
+                fiber_g=3,
+                confidence=0.42,
+            )
+        ],
         source="model_estimate",
     )
     monkeypatch.setattr("app.api.v1.endpoints.diet_logging.analyze_food_from_gemini_vision", lambda *a, **k: analysis)

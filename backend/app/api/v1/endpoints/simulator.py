@@ -1,4 +1,5 @@
 """Wearable data simulator: generates realistic HRV, sleep, steps for testing."""
+
 import random
 from datetime import UTC, datetime, timedelta
 
@@ -38,8 +39,12 @@ class SimulateRequest(BaseModel):
 
 
 def _simulate_day(
-    date: datetime, base_hrv: float, base_sleep: float,
-    trend: str, day_index: int, total_days: int,
+    date: datetime,
+    base_hrv: float,
+    base_sleep: float,
+    trend: str,
+    day_index: int,
+    total_days: int,
 ) -> SimulatedDay:
     """Generate one day of realistic wearable data."""
     # Trend factor
@@ -80,10 +85,16 @@ async def simulate_data(request: SimulateRequest, user_id: str = Query("default"
     days = []
     for i in range(request.days):
         date = now - timedelta(days=request.days - 1 - i)
-        days.append(_simulate_day(
-            date, request.base_hrv, request.base_sleep,
-            request.trend, i, request.days,
-        ))
+        days.append(
+            _simulate_day(
+                date,
+                request.base_hrv,
+                request.base_sleep,
+                request.trend,
+                i,
+                request.days,
+            )
+        )
     return days
 
 

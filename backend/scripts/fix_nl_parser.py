@@ -1,4 +1,5 @@
 """Add \b before exercise-name groups so names can't start mid-word ("or" inside "for")."""
+
 from pathlib import Path
 
 PATH = Path("app/services/nl_workout_logger.py")

@@ -2,7 +2,6 @@ import { cache } from './cache';
 import { API_BASE_URL } from './config';
 import { localDay } from '../utils/date';
 import { authedFetch } from './authToken';
-import { askDirectLlm, directLlmEnabled } from './directLlm';
 
 const API = API_BASE_URL;
 const CACHE_TTL = 60_000; // 1 minute
@@ -148,11 +147,9 @@ export const api = {
         method: 'POST',
         body: JSON.stringify({ user_id: userId, message, history, llm_override: llmOverride, ...extra }),
       });
-    if (!directLlmEnabled || llmOverride) return ask({});
-    const first = await ask({ client_llm: true });
-    if (!first.llm_prompt) return first;
-    const text = await askDirectLlm(first.llm_system ?? '', history, first.llm_prompt);
-    return ask(text ? { client_reply: text } : {});
+    // The server calls the model. A direct call from the phone needs a provider key
+    // inside the APK, which anyone can unzip, so that path is gone (m2.4.3/m5.3).
+    return ask({});
   },
 
   getMemoryContext: (userId: string) =>

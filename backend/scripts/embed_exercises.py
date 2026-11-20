@@ -6,6 +6,7 @@ DATABASE_URL and sentence-transformers to be installed.
 
 Run from backend/:  python scripts/embed_exercises.py
 """
+
 import asyncio
 import sys
 from pathlib import Path
@@ -48,9 +49,17 @@ async def main() -> None:
             vector = embed(exercise_text(ex.model_dump()))
             await conn.execute(
                 UPSERT_SQL,
-                ex.id, ex.name, ex.category, ex.primary_muscles, ex.secondary_muscles,
-                ex.equipment, ex.mechanic, ex.axial_loading_rating, ex.gif_url,
-                ex.instructions, vector,
+                ex.id,
+                ex.name,
+                ex.category,
+                ex.primary_muscles,
+                ex.secondary_muscles,
+                ex.equipment,
+                ex.mechanic,
+                ex.axial_loading_rating,
+                ex.gif_url,
+                ex.instructions,
+                vector,
             )
 
     await close_pool()

@@ -1,4 +1,5 @@
 """Check-ups follow age and sex and turn off once done."""
+
 from datetime import date
 
 from app.services.preventive_screening import PreventiveScreeningService

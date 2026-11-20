@@ -11,6 +11,7 @@ link. The child can still withdraw. Analytics is never available to a child
 ponytail: guardian identity is an emailed link plus a declaration of adulthood;
 Rule 10 prefers a DigiLocker age token, which is the upgrade path.
 """
+
 import hashlib
 import logging
 import secrets
@@ -39,19 +40,19 @@ PURPOSES: dict[str, dict] = {
         "required": True,
         "title": "Store and use my health and fitness data",
         "detail": "Workouts, check-ins, sleep, meals, cycle, medication, symptoms and the other records you "
-                  "enter or sync, used to show your history and personalise plans. Needed for the app to work.",
+        "enter or sync, used to show your history and personalise plans. Needed for the app to work.",
     },
     "ai": {
         "required": False,
         "title": "AI features",
         "detail": "Your message and the records it needs are sent to an AI provider (Google Gemini, Groq or TokenHarbor) to write coach "
-                  "replies, read meal photos and parse goals. Without this the app uses its built-in rules.",
+        "replies, read meal photos and parse goals. Without this the app uses its built-in rules.",
     },
     "sharing": {
         "required": False,
         "title": "Sharing with family and community",
         "detail": "Lets you invite family members, post to the community, join challenges and peer support. "
-                  "What each person sees is still chosen per connection.",
+        "What each person sees is still chosen per connection.",
     },
     "analytics": {
         "required": False,
@@ -75,6 +76,7 @@ def _now() -> str:
 def _is_account(uid: str | None) -> bool:
     """The signed-in caller (whose token was checked against the account), or anyone with a consent record."""
     from app.core.per_user import CURRENT_USER
+
     return bool(uid) and uid != SHARED and (uid == CURRENT_USER.get() or _records.peek(uid) is not None)
 
 
@@ -92,7 +94,7 @@ def validate_signup(birth_date: str, choices: dict, guardian_email: str | None, 
     """Checks a signup's privacy fields before the account exists. Returns whether the user is a minor."""
     try:
         age = age_from(birth_date)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         raise ValueError("Enter your date of birth as YYYY-MM-DD") from None
     if age < MIN_AGE:
         raise ValueError(f"AdapFit is for people aged {MIN_AGE} and over")
@@ -114,17 +116,23 @@ def _append(uid: str, choices: dict, source: str) -> None:
     at = _now()
     for purpose, granted in choices.items():
         if purpose in PURPOSES:
-            record["events"].append({"purpose": purpose, "granted": bool(granted), "version": POLICY_VERSION,
-                                     "at": at, "source": source})
+            record["events"].append(
+                {"purpose": purpose, "granted": bool(granted), "version": POLICY_VERSION, "at": at, "source": source}
+            )
     _records[uid] = record
 
 
 def start(uid: str, birth_date: str, choices: dict, guardian_email: str | None) -> dict:
     """Record a new account's privacy state; for a minor, nothing is granted until the guardian confirms."""
     minor = age_from(birth_date) < ADULT_AGE
-    _records[uid] = {"events": [], "birth_date": birth_date, "minor": minor,
-                     "guardian_email": (guardian_email or "").strip().lower() if minor else "",
-                     "guardian": None, "requested": {k: bool(v) for k, v in choices.items() if k in PURPOSES}}
+    _records[uid] = {
+        "events": [],
+        "birth_date": birth_date,
+        "minor": minor,
+        "guardian_email": (guardian_email or "").strip().lower() if minor else "",
+        "guardian": None,
+        "requested": {k: bool(v) for k, v in choices.items() if k in PURPOSES},
+    }
     if not minor:
         _append(uid, {p: bool(choices.get(p)) for p in PURPOSES}, "signup")
     return state(uid)
@@ -137,8 +145,12 @@ def current(uid: str) -> dict[str, dict]:
     for purpose in PURPOSES:
         last = next((e for e in reversed(events) if e["purpose"] == purpose), None)
         valid = bool(last and last["granted"] and last["version"] == POLICY_VERSION)
-        out[purpose] = {"granted": valid, "version": last["version"] if last else None,
-                        "at": last["at"] if last else None, "source": last["source"] if last else None}
+        out[purpose] = {
+            "granted": valid,
+            "version": last["version"] if last else None,
+            "at": last["at"] if last else None,
+            "source": last["source"] if last else None,
+        }
     return out
 
 
@@ -194,6 +206,7 @@ def blocked(uid: str) -> str | None:
 
 # ── Guardian consent ────────────────────────────────────────────────────────
 
+
 def _digest(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
@@ -237,8 +250,13 @@ def guardian_confirm(token: str, name: str, relationship: str, declared_adult: b
         raise ValueError("Without consent to store health data the account cannot be used; choose decline instead")
     uid = link["user_id"]
     record = _records[uid]
-    record["guardian"] = {"name": name.strip(), "relationship": relationship.strip(), "email": record["guardian_email"],
-                          "confirmed_at": _now(), "method": "email link and declaration of adulthood"}
+    record["guardian"] = {
+        "name": name.strip(),
+        "relationship": relationship.strip(),
+        "email": record["guardian_email"],
+        "confirmed_at": _now(),
+        "method": "email link and declaration of adulthood",
+    }
     _records[uid] = record
     _append(uid, {**{p: bool(choices.get(p)) for p in PURPOSES}, "analytics": False}, "guardian")
     del _guardian_links[_digest(token)]
@@ -250,13 +268,16 @@ async def guardian_decline(token: str) -> None:
     if not link:
         raise LookupError("This link has expired or was already used")
     from app.core.auth import user_manager
+
     await user_manager.delete_user(link["user_id"])
 
 
 # ── Account erasure ─────────────────────────────────────────────────────────
 
-def request_deletion(uid: str, seconds: int = DELETION_GRACE_SECONDS, reason: str = "user",
-                     now: float | None = None) -> float:
+
+def request_deletion(
+    uid: str, seconds: int = DELETION_GRACE_SECONDS, reason: str = "user", now: float | None = None
+) -> float:
     now = now or time.time()
     due = now + seconds
     _deletions[uid] = {"user_id": uid, "due_at": due, "requested_at": now, "reason": reason}
@@ -285,10 +306,13 @@ async def schedule_retention(now: float | None = None) -> int:
             request_deletion(user.id, 0, "guardian_never_confirmed", now)
             scheduled += 1
         elif max(user.created_at, user.last_login) < now - INACTIVE_DAYS * 86400:
-            sent = await send_mail(user.email, "Your AdapFit account will be deleted",
-                                   f"You have not used AdapFit for {INACTIVE_DAYS // 365} years, so your account and "
-                                   f"everything in it will be deleted in {INACTIVE_NOTICE_HOURS} hours. Sign in "
-                                   "before then to keep it. You can export your data from Settings after signing in.")
+            sent = await send_mail(
+                user.email,
+                "Your AdapFit account will be deleted",
+                f"You have not used AdapFit for {INACTIVE_DAYS // 365} years, so your account and "
+                f"everything in it will be deleted in {INACTIVE_NOTICE_HOURS} hours. Sign in "
+                "before then to keep it. You can export your data from Settings after signing in.",
+            )
             # No erasure without the notice; the next sweep tries again.
             if sent:
                 request_deletion(user.id, INACTIVE_NOTICE_HOURS * 3600, "inactive", now)

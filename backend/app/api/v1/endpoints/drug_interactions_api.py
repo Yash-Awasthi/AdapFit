@@ -7,8 +7,10 @@ from app.services.drug_interactions import drug_interaction_service
 
 router = APIRouter(prefix="/drug-interactions", tags=["Drug Interaction Checker"])
 
+
 class InteractionCheckRequest(BaseModel):
     medications: list[str] = Field(max_length=30)
+
 
 NEXT_STEP = {
     "contraindicated": "Contact your doctor or pharmacist today, before your next dose.",

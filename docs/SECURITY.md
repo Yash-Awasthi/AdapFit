@@ -112,9 +112,11 @@ any finding fails the build.
   `overrides` entry in `mobile/package.json`.
 - Accepted high advisories with no patched release, both in build tooling that
   never ships in the app bundle: `braces` 3.0.3 (GHSA-vfj7-8cjw-p6xm, a deeply
-  nested glob exhausts the stack, reached through Metro's file watcher) and
-  `node-forge` 1.4.0 (GHSA-86w9-cpqp-85rv, lax PKCS#1 signature parsing, reached
-  through Expo CLI code signing). Drop each id from the gate when a fix ships.
+  nested glob exhausts the stack, reached through Metro's file watcher) is in the
+  gate's `ACCEPTED` list; `node-forge` 1.4.0 (code signing in Expo CLI) and the
+  Zod 3 copy under `@expo/cli` are excluded by name/path in `audit-gate.mjs`
+  because they are build-only. Neither is imported by `mobile/src` or `mobile/app`
+  (checked with `grep`). Drop each exemption when a fix ships.
 
 ## Not done yet
 

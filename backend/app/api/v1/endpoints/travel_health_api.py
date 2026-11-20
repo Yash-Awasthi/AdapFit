@@ -1,4 +1,5 @@
 """Travel Health API endpoints."""
+
 from typing import Any
 
 from fastapi import APIRouter
@@ -39,5 +40,8 @@ async def get_jet_lag_plan(destination: str):
 
 @router.get("/destinations")
 async def list_destinations():
-    destinations = [{"id": k, "risks": v["risks"], "advisory": v["travel_advisory"]} for k, v in travel_health_service.destinations.items()]
+    destinations = [
+        {"id": k, "risks": v["risks"], "advisory": v["travel_advisory"]}
+        for k, v in travel_health_service.destinations.items()
+    ]
     return {"success": True, "data": destinations}

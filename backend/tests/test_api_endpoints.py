@@ -1,4 +1,5 @@
 """API behavior contract — compact parameterized tests for all endpoints."""
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -9,17 +10,22 @@ c = TestClient(app)
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
 
+
 def post_json(path, json=None, **kw):
     return c.post(path, json=json, **kw)
+
 
 def get_json(path, **kw):
     return c.get(path, **kw)
 
+
 def patch_json(path, json=None, **kw):
     return c.patch(path, json=json, **kw)
 
+
 def put_json(path, json=None, **kw):
     return c.put(path, json=json, **kw)
+
 
 def del_json(path, **kw):
     return c.delete(path, **kw)
@@ -27,29 +33,33 @@ def del_json(path, **kw):
 
 # ── Core endpoints (smoke) ───────────────────────────────────────────────────
 
-@pytest.mark.parametrize("method,path,expected", [
-    ("GET",  "/health", 200),
-    ("GET",  "/api/v1/exercises?category=strength&page_size=3", 200),
-    ("GET",  "/api/v1/achievements?user_id=default", 200),
-    ("GET",  "/api/v1/trends/alerts?user_id=default", 200),
-    ("GET",  "/api/v1/mental-health/breathing-exercises", 200),
-    ("GET",  "/api/v1/periodization/available", 200),
-    ("GET",  "/api/v1/fitness/tests", 200),
-    ("GET",  "/api/v1/music/presets", 200),
-    ("GET",  "/api/v1/music/preset/hiit", 200),
-    ("GET",  "/api/v1/music/preset/nonexistent", 404),
-    ("GET",  "/api/v1/export/formats", 200),
-    ("GET",  "/api/v1/export/workouts?user_id=exp1&format=json", 200),
-    ("GET",  "/api/v1/export/recovery?user_id=exp1&format=csv", 200),
-    ("GET",  "/api/v1/export/nutrition?user_id=exp1&format=json", 200),
-    ("GET",  "/api/v1/export/sleep?user_id=exp1&format=json", 200),
-    ("GET",  "/api/v1/export/body?user_id=exp1&format=json", 200),
-    ("GET",  "/api/v1/export/all?user_id=exp1", 200),
-    ("GET",  "/api/v1/simulator/quick", 200),
-    ("GET",  "/api/v1/hydration/quick-add", 200),
-    ("GET",  "/api/v1/hydration/goal?user_id=hyd_u1", 200),
-    ("GET",  "/api/v1/routine/muscles", 200),
-])
+
+@pytest.mark.parametrize(
+    "method,path,expected",
+    [
+        ("GET", "/health", 200),
+        ("GET", "/api/v1/exercises?category=strength&page_size=3", 200),
+        ("GET", "/api/v1/achievements?user_id=default", 200),
+        ("GET", "/api/v1/trends/alerts?user_id=default", 200),
+        ("GET", "/api/v1/mental-health/breathing-exercises", 200),
+        ("GET", "/api/v1/periodization/available", 200),
+        ("GET", "/api/v1/fitness/tests", 200),
+        ("GET", "/api/v1/music/presets", 200),
+        ("GET", "/api/v1/music/preset/hiit", 200),
+        ("GET", "/api/v1/music/preset/nonexistent", 404),
+        ("GET", "/api/v1/export/formats", 200),
+        ("GET", "/api/v1/export/workouts?user_id=exp1&format=json", 200),
+        ("GET", "/api/v1/export/recovery?user_id=exp1&format=csv", 200),
+        ("GET", "/api/v1/export/nutrition?user_id=exp1&format=json", 200),
+        ("GET", "/api/v1/export/sleep?user_id=exp1&format=json", 200),
+        ("GET", "/api/v1/export/body?user_id=exp1&format=json", 200),
+        ("GET", "/api/v1/export/all?user_id=exp1", 200),
+        ("GET", "/api/v1/simulator/quick", 200),
+        ("GET", "/api/v1/hydration/quick-add", 200),
+        ("GET", "/api/v1/hydration/goal?user_id=hyd_u1", 200),
+        ("GET", "/api/v1/routine/muscles", 200),
+    ],
+)
 def test_smoke_endpoints(method, path, expected):
     r = getattr(c, method.lower())(path)
     assert r.status_code == expected, f"{method} {path} → {r.status_code}"
@@ -58,6 +68,7 @@ def test_smoke_endpoints(method, path, expected):
 # ── CRUD lifecycle: parameterized per domain ─────────────────────────────────
 # Each row: (name, base_path, user_id, create_body, id_field, claims)
 # claims: list of (field, expected) checked on create response
+
 
 def _user_id_from_path(path: str) -> str:
     """Extract user_id query param from path."""
@@ -69,23 +80,60 @@ def _user_id_from_path(path: str) -> str:
 
 CRUD_LIFECYCLES = [
     # (name, base_path, user_id, create_body, id_field, claims)
-    ("nutrition_meals", "/api/v1/nutrition/meals", "n1",
-     {"name": "Chicken", "calories": 350, "protein_g": 40, "carbs_g": 0, "fat_g": 8, "meal_type": "lunch"},
-     "id", [("name", "Chicken"), ("calories", 350)]),
-    ("sleep_logs", "/api/v1/sleep/logs", "s1",
-     {"bedtime": "23:00", "wake_time": "07:00", "total_minutes": 480, "efficiency_pct": 92,
-      "deep_pct": 20, "rem_pct": 22, "light_pct": 45, "awake_pct": 13},
-     "id", [("total_minutes", 480)]),
-    ("body_measurements", "/api/v1/body/measurements", "b1",
-     {"weight_kg": 80.5, "body_fat_pct": 16.0, "muscle_mass_kg": 34.0, "chest_cm": 100, "waist_cm": 82, "hips_cm": 96},
-     "id", [("weight_kg", 80.5)]),
-    ("progress_photos", "/api/v1/progress-photos", "p1",
-     {"photo_uri": "file:///test.jpg", "angle": "front", "weight_kg": 80.0, "notes": "Week 1"},
-     "id", [("angle", "front")]),
+    (
+        "nutrition_meals",
+        "/api/v1/nutrition/meals",
+        "n1",
+        {"name": "Chicken", "calories": 350, "protein_g": 40, "carbs_g": 0, "fat_g": 8, "meal_type": "lunch"},
+        "id",
+        [("name", "Chicken"), ("calories", 350)],
+    ),
+    (
+        "sleep_logs",
+        "/api/v1/sleep/logs",
+        "s1",
+        {
+            "bedtime": "23:00",
+            "wake_time": "07:00",
+            "total_minutes": 480,
+            "efficiency_pct": 92,
+            "deep_pct": 20,
+            "rem_pct": 22,
+            "light_pct": 45,
+            "awake_pct": 13,
+        },
+        "id",
+        [("total_minutes", 480)],
+    ),
+    (
+        "body_measurements",
+        "/api/v1/body/measurements",
+        "b1",
+        {
+            "weight_kg": 80.5,
+            "body_fat_pct": 16.0,
+            "muscle_mass_kg": 34.0,
+            "chest_cm": 100,
+            "waist_cm": 82,
+            "hips_cm": 96,
+        },
+        "id",
+        [("weight_kg", 80.5)],
+    ),
+    (
+        "progress_photos",
+        "/api/v1/progress-photos",
+        "p1",
+        {"photo_uri": "file:///test.jpg", "angle": "front", "weight_kg": 80.0, "notes": "Week 1"},
+        "id",
+        [("angle", "front")],
+    ),
 ]
 
 
-@pytest.mark.parametrize("name,base_path,uid,body,id_field,claims", CRUD_LIFECYCLES, ids=[x[0] for x in CRUD_LIFECYCLES])
+@pytest.mark.parametrize(
+    "name,base_path,uid,body,id_field,claims", CRUD_LIFECYCLES, ids=[x[0] for x in CRUD_LIFECYCLES]
+)
 def test_crud_lifecycle(name, base_path, uid, body, id_field, claims):
     """Create → List → Delete → 404-on-delete-nonexistent."""
     list_url = f"{base_path}?user_id={uid}"
@@ -114,22 +162,50 @@ def test_crud_lifecycle(name, base_path, uid, body, id_field, claims):
 
 # ── Simple create + validate ─────────────────────────────────────────────────
 
-@pytest.mark.parametrize("path,body,claims", [
-    ("/api/v1/users", {"email": "a@b.com"}, [("id", None)]),
-    ("/api/v1/recovery-logs", {
-        "user_id": "u1", "log_date": "2026-01-01",
-        "wearable_data": {"hrv_rmssd": 48, "sleep_duration_hours": 7.5, "sleep_efficiency_pct": 88},
-        "subjective_checkin": {"soreness": 7, "fatigue": 8, "stress": 3},
-        "current_acute_load": 520, "current_chronic_load": 500,
-    }, [("recovery_score", lambda v: 0 <= v <= 100), ("readiness_state", lambda v: v in ("OPTIMAL", "MODERATE", "REDUCED", "DEPLETED"))]),
-    ("/api/v1/workouts", {"user_id": "u1", "target_date": "2026-01-01", "target_duration_minutes": 45},
-     [("exercises", lambda v: len(v) > 0)]),
-    ("/api/v1/mental-health", {"user_id": "u1", "mood": 8, "energy": 7, "anxiety": 3, "notes": "Good", "tags": ["sleep"]},
-     [("mood", 8), ("energy", 7)]),
-    ("/api/v1/challenges", {"name": "Plank", "description": "Hold planks", "category": "endurance",
-     "target_value": 30, "target_unit": "minutes", "duration_days": 30},
-     [("name", "Plank"), ("participant_count", 1)]),
-])
+
+@pytest.mark.parametrize(
+    "path,body,claims",
+    [
+        ("/api/v1/users", {"email": "a@b.com"}, [("id", None)]),
+        (
+            "/api/v1/recovery-logs",
+            {
+                "user_id": "u1",
+                "log_date": "2026-01-01",
+                "wearable_data": {"hrv_rmssd": 48, "sleep_duration_hours": 7.5, "sleep_efficiency_pct": 88},
+                "subjective_checkin": {"soreness": 7, "fatigue": 8, "stress": 3},
+                "current_acute_load": 520,
+                "current_chronic_load": 500,
+            },
+            [
+                ("recovery_score", lambda v: 0 <= v <= 100),
+                ("readiness_state", lambda v: v in ("OPTIMAL", "MODERATE", "REDUCED", "DEPLETED")),
+            ],
+        ),
+        (
+            "/api/v1/workouts",
+            {"user_id": "u1", "target_date": "2026-01-01", "target_duration_minutes": 45},
+            [("exercises", lambda v: len(v) > 0)],
+        ),
+        (
+            "/api/v1/mental-health",
+            {"user_id": "u1", "mood": 8, "energy": 7, "anxiety": 3, "notes": "Good", "tags": ["sleep"]},
+            [("mood", 8), ("energy", 7)],
+        ),
+        (
+            "/api/v1/challenges",
+            {
+                "name": "Plank",
+                "description": "Hold planks",
+                "category": "endurance",
+                "target_value": 30,
+                "target_unit": "minutes",
+                "duration_days": 30,
+            },
+            [("name", "Plank"), ("participant_count", 1)],
+        ),
+    ],
+)
 def test_create_and_validate(path, body, claims):
     r = post_json(path, json=body)
     assert r.status_code == 201
@@ -143,17 +219,22 @@ def test_create_and_validate(path, body, claims):
 
 # ── Input validation (422/400) ───────────────────────────────────────────────
 
-@pytest.mark.parametrize("path,body,expected", [
-    ("/api/v1/trends/nlp/sentiment", {"text": ""}, 422),
-    ("/api/v1/chat", {"user_id": "u1", "message": ""}, 422),
-    ("/api/v1/body/measurements?user_id=b1", {}, 400),
-])
+
+@pytest.mark.parametrize(
+    "path,body,expected",
+    [
+        ("/api/v1/trends/nlp/sentiment", {"text": ""}, 422),
+        ("/api/v1/chat", {"user_id": "u1", "message": ""}, 422),
+        ("/api/v1/body/measurements?user_id=b1", {}, 400),
+    ],
+)
 def test_validation_rejects(path, body, expected):
     r = post_json(path, json=body)
     assert r.status_code == expected
 
 
 # ── Chat coach ───────────────────────────────────────────────────────────────
+
 
 def test_chat_coach():
     r = post_json("/api/v1/chat", json={"user_id": "u1", "message": "How am I doing?"})
@@ -171,13 +252,24 @@ def test_chat_with_intent_classification():
 
 # ── Complex workflows (unique logic worth testing individually) ───────────────
 
+
 def test_complete_workout():
     uid = post_json("/api/v1/users", json={"email": "c@test.com"}).json()["id"]
-    r = patch_json("/api/v1/workouts/w1", json={
-        "user_id": uid, "actual_duration_minutes": 50, "session_rpe": 8,
-        "logged_exercises": [{"exercise_id": "bench", "name": "Bench", "sets": [
-            {"set_number": 1, "weight_kg": 80, "reps_completed": 10, "rpe": 8}]}],
-    })
+    r = patch_json(
+        "/api/v1/workouts/w1",
+        json={
+            "user_id": uid,
+            "actual_duration_minutes": 50,
+            "session_rpe": 8,
+            "logged_exercises": [
+                {
+                    "exercise_id": "bench",
+                    "name": "Bench",
+                    "sets": [{"set_number": 1, "weight_kg": 80, "reps_completed": 10, "rpe": 8}],
+                }
+            ],
+        },
+    )
     assert r.status_code == 200
     assert r.json()["session_load"] == 400.0
 
@@ -192,9 +284,17 @@ def test_update_user_ignores_forbidden_fields():
 
 def test_challenge_full_lifecycle():
     uid = "social_u1"
-    ch = post_json("/api/v1/challenges?user_id=" + uid, json={
-        "name": "Plank", "description": "Hold planks", "category": "endurance",
-        "target_value": 30, "target_unit": "minutes", "duration_days": 30}).json()
+    ch = post_json(
+        "/api/v1/challenges?user_id=" + uid,
+        json={
+            "name": "Plank",
+            "description": "Hold planks",
+            "category": "endurance",
+            "target_value": 30,
+            "target_unit": "minutes",
+            "duration_days": 30,
+        },
+    ).json()
     cid = ch["id"]
     assert ch["joined"] is True
     assert post_json(f"/api/v1/challenges/join/{cid}?user_id={uid}").status_code == 409
@@ -217,19 +317,41 @@ def test_a_joined_builtin_is_listed_once():
 
 
 def test_nutrition_daily_summary():
-    post_json("/api/v1/nutrition/meals?user_id=n2", json={
-        "name": "Chicken", "calories": 350, "protein_g": 40, "carbs_g": 0, "fat_g": 8, "meal_type": "lunch"})
+    post_json(
+        "/api/v1/nutrition/meals?user_id=n2",
+        json={"name": "Chicken", "calories": 350, "protein_g": 40, "carbs_g": 0, "fat_g": 8, "meal_type": "lunch"},
+    )
     r = get_json("/api/v1/nutrition/daily?user_id=n2&calorie_target=2500&protein_target=150").json()
     assert r["total_calories"] == 350 and r["remaining_calories"] == 2150 and r["meal_count"] == 1
 
 
 def test_sleep_analysis():
-    post_json("/api/v1/sleep/logs?user_id=s2", json={
-        "bedtime": "23:00", "wake_time": "07:00", "total_minutes": 480, "efficiency_pct": 92,
-        "deep_pct": 20, "rem_pct": 22, "light_pct": 45, "awake_pct": 13})
-    post_json("/api/v1/sleep/logs?user_id=s2", json={
-        "bedtime": "22:30", "wake_time": "06:30", "total_minutes": 480, "efficiency_pct": 88,
-        "deep_pct": 18, "rem_pct": 20, "light_pct": 48, "awake_pct": 14})
+    post_json(
+        "/api/v1/sleep/logs?user_id=s2",
+        json={
+            "bedtime": "23:00",
+            "wake_time": "07:00",
+            "total_minutes": 480,
+            "efficiency_pct": 92,
+            "deep_pct": 20,
+            "rem_pct": 22,
+            "light_pct": 45,
+            "awake_pct": 13,
+        },
+    )
+    post_json(
+        "/api/v1/sleep/logs?user_id=s2",
+        json={
+            "bedtime": "22:30",
+            "wake_time": "06:30",
+            "total_minutes": 480,
+            "efficiency_pct": 88,
+            "deep_pct": 18,
+            "rem_pct": 20,
+            "light_pct": 48,
+            "awake_pct": 14,
+        },
+    )
     a = get_json("/api/v1/sleep/analysis?user_id=s2&days=7").json()
     assert a["score"] > 0 and a["grade"] in list("ABCDF")
     assert a["avg_duration_hours"] == 8.0 and len(a["stage_breakdown"]) == 4
@@ -238,7 +360,9 @@ def test_sleep_analysis():
 def test_periodization():
     p = get_json("/api/v1/periodization?user_id=p1").json()
     assert p["duration_weeks"] == 5 and p["weeks"][0]["phase"] == "accumulation"
-    p2 = post_json("/api/v1/periodization?user_id=p1", json={"goal": "hypertrophy", "current_readiness": "REDUCED"}).json()
+    p2 = post_json(
+        "/api/v1/periodization?user_id=p1", json={"goal": "hypertrophy", "current_readiness": "REDUCED"}
+    ).json()
     assert p2["name"] == "Hypertrophy Block" and p2["weeks"][0]["volume_pct"] < 80
     assert len(get_json("/api/v1/periodization/available").json()["plans"]) == 3
 
@@ -259,19 +383,31 @@ def test_notifications_full():
     assert post_json(f"/api/v1/notifications/setup-defaults?user_id={uid}").json()["count"] == 3
     notes = get_json(f"/api/v1/notifications?user_id={uid}").json()
     assert len(notes) == 3 and {"workout_reminder", "recovery_checkin", "sleep_reminder"} == {n["type"] for n in notes}
-    assert put_json(f"/api/v1/notifications/preferences?user_id={uid}", json={"quiet_hours_start": "23:00", "quiet_hours_end": "06:00"}).json()["quiet_hours_start"] == "23:00"
+    assert (
+        put_json(
+            f"/api/v1/notifications/preferences?user_id={uid}",
+            json={"quiet_hours_start": "23:00", "quiet_hours_end": "06:00"},
+        ).json()["quiet_hours_start"]
+        == "23:00"
+    )
     assert del_json(f"/api/v1/notifications/{notes[0]['id']}?user_id={uid}").status_code == 200
     assert del_json(f"/api/v1/notifications/nonexistent?user_id={uid}").status_code == 404
 
 
 def test_wearable_sync():
-    r = post_json("/api/v1/wearable/sync?user_id=w1", json={
-        "device_type": "wearos", "device_id": "Pixel Watch 3",
-        "hrv_readings": [{"timestamp": "2026-01-01T08:00:00", "value_ms": 45}],
-        "sleep_sessions": [{"start": "2026-01-01T23:00", "end": "2026-01-02T07:00", "deep_min": 90, "rem_min": 100}],
-        "heart_rate_readings": [{"timestamp": "2026-01-01T08:00", "bpm": 62}],
-        "step_counts": [{"date": "2026-01-01", "count": 8500}],
-    }).json()
+    r = post_json(
+        "/api/v1/wearable/sync?user_id=w1",
+        json={
+            "device_type": "wearos",
+            "device_id": "Pixel Watch 3",
+            "hrv_readings": [{"timestamp": "2026-01-01T08:00:00", "value_ms": 45}],
+            "sleep_sessions": [
+                {"start": "2026-01-01T23:00", "end": "2026-01-02T07:00", "deep_min": 90, "rem_min": 100}
+            ],
+            "heart_rate_readings": [{"timestamp": "2026-01-01T08:00", "bpm": 62}],
+            "step_counts": [{"date": "2026-01-01", "count": 8500}],
+        },
+    ).json()
     assert r["records_ingested"] == 4 and r["device_type"] == "wearos"
     assert len(get_json("/api/v1/wearable/devices?user_id=w1").json()) == 1
 
@@ -285,8 +421,16 @@ def test_fitness_assessment():
 
 def test_goals_full():
     uid = "goal_u2"
-    g = post_json(f"/api/v1/goals?user_id={uid}", json={
-        "name": "Squat 120kg", "goal_type": "strength", "target_value": 120, "target_unit": "kg", "deadline_days": 90}).json()
+    g = post_json(
+        f"/api/v1/goals?user_id={uid}",
+        json={
+            "name": "Squat 120kg",
+            "goal_type": "strength",
+            "target_value": 120,
+            "target_unit": "kg",
+            "deadline_days": 90,
+        },
+    ).json()
     gid = g["id"]
     assert g["status"] == "active" and g["progress_pct"] == 0
     # 25%
@@ -316,11 +460,19 @@ def test_fitness_challenges():
 def test_hydration():
     uid = "hyd_u2"
     assert get_json(f"/api/v1/hydration/today?user_id={uid}").json()["total_ml"] == 0
-    assert post_json(f"/api/v1/hydration/log?user_id={uid}", json={"amount_ml": 500, "drink_type": "water"}).status_code == 201
-    assert post_json(f"/api/v1/hydration/log?user_id={uid}", json={"amount_ml": 250, "drink_type": "tea"}).status_code == 201
+    assert (
+        post_json(f"/api/v1/hydration/log?user_id={uid}", json={"amount_ml": 500, "drink_type": "water"}).status_code
+        == 201
+    )
+    assert (
+        post_json(f"/api/v1/hydration/log?user_id={uid}", json={"amount_ml": 250, "drink_type": "tea"}).status_code
+        == 201
+    )
     t = get_json(f"/api/v1/hydration/today?user_id={uid}").json()
     assert t["total_ml"] == 750 and t["log_count"] == 2 and t["progress_pct"] == 25.0
-    assert put_json(f"/api/v1/hydration/goal?user_id={uid}", json={"daily_goal_ml": 2500}).json()["daily_goal_ml"] == 2500
+    assert (
+        put_json(f"/api/v1/hydration/goal?user_id={uid}", json={"daily_goal_ml": 2500}).json()["daily_goal_ml"] == 2500
+    )
     assert get_json("/api/v1/hydration/quick-add").json()["options"]  # non-empty
 
 
@@ -330,13 +482,19 @@ def test_warmup_cooldown():
     cd = get_json("/api/v1/routine/cooldown?muscles=quadriceps,hamstrings").json()
     assert cd["routine_type"] == "cooldown" and cd["exercises"][0]["type"] == "static"
     full = get_json("/api/v1/routine/full?muscles=chest,shoulders,back").json()
-    assert full["total_duration_seconds"] == full["warmup"]["total_duration_seconds"] + full["cooldown"]["total_duration_seconds"]
+    assert (
+        full["total_duration_seconds"]
+        == full["warmup"]["total_duration_seconds"] + full["cooldown"]["total_duration_seconds"]
+    )
 
 
 # ── NL + AI endpoints ────────────────────────────────────────────────────────
 
+
 def test_nl_workout_parse():
-    r = post_json("/api/v1/nl-workout", json={"user_id": "u1", "text": "3x10 bench press at 80kg RPE 7", "auto_log": False}).json()
+    r = post_json(
+        "/api/v1/nl-workout", json={"user_id": "u1", "text": "3x10 bench press at 80kg RPE 7", "auto_log": False}
+    ).json()
     assert len(r["parsed_exercises"]) >= 1 and r["parse_confidence"] >= 0.5
 
 
@@ -345,6 +503,7 @@ def test_nl_workout_parse():
 # ── Import/Export ────────────────────────────────────────────────────────────
 
 # ── Meditation ───────────────────────────────────────────────────────────────
+
 
 def test_meditation_sessions():
     r1 = get_json("/api/v1/meditation").json()
@@ -357,6 +516,7 @@ def test_meditation_sessions():
 
 
 # ── Metrics ──────────────────────────────────────────────────────────────────
+
 
 def test_metrics_endpoint():
     r = get_json("/metrics")
@@ -380,6 +540,7 @@ def test_modules_health_reports_each_module_instead_of_failing_validation():
     from fastapi.testclient import TestClient
 
     from app.main import app
+
     resp = TestClient(app).get("/api/v1/modules-health/health")
     assert resp.status_code == 200
     body = resp.json()
@@ -389,5 +550,6 @@ def test_modules_health_reports_each_module_instead_of_failing_validation():
 def test_no_get_route_expects_a_request_body():
     """A GET cannot carry a body from the app, so such a route is unreachable."""
     from app.main import app
+
     bodies = [p for p, ops in app.openapi()["paths"].items() if "requestBody" in ops.get("get", {})]
     assert bodies == []

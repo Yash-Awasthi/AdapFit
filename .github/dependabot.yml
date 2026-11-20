@@ -1,0 +1,60 @@
+# Dependency watchers (plan m2.4.1/m2.4.2).
+#
+# Weekly, grouped, one PR per ecosystem. Patch updates auto-merge only through
+# .github/workflows/dependabot-auto-merge.yml, which requires every CI check to
+# be green; majors never auto-merge.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /backend
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 5
+    groups:
+      backend:
+        applies-to: version-updates
+        update-types: [minor, patch]
+        exclude-patterns:
+          # yt-dlp breaks on upstream changes; it gets its own PR (below).
+          - "yt-dlp*"
+    allow:
+      - dependency-type: direct
+    ignore:
+      # numpy/opencv/mediapipe move as a set (see the comment in pyproject.toml).
+      - dependency-name: numpy
+      - dependency-name: opencv-python
+      - dependency-name: mediapipe
+
+  - package-ecosystem: pip
+    directory: /backend
+    schedule: { interval: weekly, day: tuesday }
+    open-pull-requests-limit: 1
+    allow:
+      - dependency-name: "yt-dlp*"
+
+  - package-ecosystem: npm
+    directory: /mobile
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 5
+    groups:
+      mobile:
+        applies-to: version-updates
+        update-types: [minor, patch]
+    ignore:
+      # RN/Expo/React/TS upgrades are a coordinated hop, not a bot PR (m3.1.1).
+      - dependency-name: react-native
+      - dependency-name: expo
+      - dependency-name: react
+      - dependency-name: typescript
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 3
+    groups:
+      actions:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 2

@@ -1,0 +1,9 @@
+{
+  "group": "trends",
+  "operations": {
+    "GET /api/v1/trends/acwr": {
+      "__schema": "any",
+      "body": null
+    }
+  }
+}

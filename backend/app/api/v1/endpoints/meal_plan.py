@@ -1,6 +1,7 @@
 """
 AI Meal Planning API endpoints.
 """
+
 from typing import Any
 
 from fastapi import APIRouter, Query
@@ -25,7 +26,10 @@ def _normalize_goal(goal: str) -> str:
 
 class MealPlanRequest(BaseModel):
     weight_kg: float = Field(gt=30, lt=300)
-    goal: str = Field(default="general_fitness", pattern="^(hypertrophy|strength|fat_loss|endurance|general_fitness|muscle_gain|weight_loss|maintenance)$")
+    goal: str = Field(
+        default="general_fitness",
+        pattern="^(hypertrophy|strength|fat_loss|endurance|general_fitness|muscle_gain|weight_loss|maintenance)$",
+    )
     body_fat_pct: float | None = Field(default=None, ge=5, lt=50)
     activity_level: str = Field(default="moderate", pattern="^(sedentary|light|moderate|active|very_active)$")
     dietary_restrictions: list[str] | None = None
@@ -84,9 +88,7 @@ async def analyze_meal(req: AnalyzeMealRequest):
 @router.post("/post-workout")
 async def post_workout_suggestion(req: PostWorkoutRequest):
     """Get post-workout nutrition suggestions."""
-    return meal_planner.suggest_post_workout(
-        req.workout_type, req.workout_duration_min, req.weight_kg, req.goal
-    )
+    return meal_planner.suggest_post_workout(req.workout_type, req.workout_duration_min, req.weight_kg, req.goal)
 
 
 @router.post("/swap")

@@ -1,4 +1,5 @@
 """Feature data survives a restart; a tampered row cannot run code."""
+
 import asyncio
 import json
 from collections import OrderedDict, defaultdict, deque
@@ -36,11 +37,21 @@ def _simulate_restart():
 def test_meals_sleep_and_medical_id_survive_a_restart():
     reg = register_user("durable@example.com", "durable-user")
     _uid, h = reg["user"]["id"], {"Authorization": f"Bearer {reg['tokens']['access_token']}"}
-    assert c.post("/api/v1/nutrition/meals", headers=h, json={
-        "name": "Poha", "calories": 300, "protein_g": 6, "carbs_g": 55, "fat_g": 7, "meal_type": "breakfast"}).status_code == 201
+    assert (
+        c.post(
+            "/api/v1/nutrition/meals",
+            headers=h,
+            json={"name": "Poha", "calories": 300, "protein_g": 6, "carbs_g": 55, "fat_g": 7, "meal_type": "breakfast"},
+        ).status_code
+        == 201
+    )
     assert c.post("/api/v1/sleep/logs", headers=h, json={"bedtime": "23:00", "wake_time": "06:30"}).status_code == 201
-    assert c.post("/api/v1/emergency/medical-info", headers=h, json={
-        "blood_type": "B+", "allergies": ["penicillin"]}).status_code == 200
+    assert (
+        c.post(
+            "/api/v1/emergency/medical-info", headers=h, json={"blood_type": "B+", "allergies": ["penicillin"]}
+        ).status_code
+        == 200
+    )
 
     _simulate_restart()
 
@@ -58,13 +69,30 @@ def test_a_row_naming_a_class_outside_the_app_is_refused(path):
 def test_stored_values_come_back_with_their_types():
     from app.services.notification_scheduler import NotificationPreference, NotificationType, ScheduledNotification
 
-    note = ScheduledNotification(id="n1", user_id="u1", type=NotificationType.HYDRATION, title="t", body="b",
-                                 scheduled_at="09:00", created_at="2026-10-12")
+    note = ScheduledNotification(
+        id="n1",
+        user_id="u1",
+        type=NotificationType.HYDRATION,
+        title="t",
+        body="b",
+        scheduled_at="09:00",
+        created_at="2026-10-12",
+    )
     value = {
-        "when": datetime(2026, 10, 12, 7, 30, tzinfo=UTC), "day": date(2026, 10, 12), "gap": timedelta(hours=3),
-        1: {"$t": "not a tag"}, ("a", 2): frozenset({3}), "seen": {"x"}, "order": OrderedDict(b=1, a=2),
-        "counts": defaultdict(list, {"k": [1]}), "recent": deque([1, 2], maxlen=5), "dose": Decimal("2.50"),
-        "id": UUID(int=7), "raw": b"\x00\xff", "kind": NotificationType.HYDRATION, "notes": [note],
+        "when": datetime(2026, 10, 12, 7, 30, tzinfo=UTC),
+        "day": date(2026, 10, 12),
+        "gap": timedelta(hours=3),
+        1: {"$t": "not a tag"},
+        ("a", 2): frozenset({3}),
+        "seen": {"x"},
+        "order": OrderedDict(b=1, a=2),
+        "counts": defaultdict(list, {"k": [1]}),
+        "recent": deque([1, 2], maxlen=5),
+        "dose": Decimal("2.50"),
+        "id": UUID(int=7),
+        "raw": b"\x00\xff",
+        "kind": NotificationType.HYDRATION,
+        "notes": [note],
         "prefs": NotificationPreference(hydration=True),
     }
     back = durable._loads(durable._dumps(value))
@@ -126,6 +154,7 @@ def test_the_migration_script_turns_pickled_rows_into_json():
 
 def _write_as_other_worker(ns: str, key: str, value, expected):
     from app.core import crypto
+
     payload = crypto.seal(durable._dumps(value), durable._aad(ns, key))
     seq, _ = asyncio.run(durable._store().write(ns, key, payload, expected))
     assert seq is not None

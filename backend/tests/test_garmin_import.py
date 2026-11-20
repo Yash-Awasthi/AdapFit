@@ -1,4 +1,5 @@
 """Tests for Garmin data import service."""
+
 from app.services.garmin_import import (
     import_daily_summaries,
     import_sleep_records,
@@ -79,7 +80,7 @@ class TestMapWorkout:
         # but still creates a record — that's acceptable for batch import
         w = map_workout({})
         assert w is not None  # Defaults to 'unknown' type
-        assert w.activity_type == 'unknown'
+        assert w.activity_type == "unknown"
 
 
 class TestMapSleep:
@@ -104,10 +105,7 @@ class TestMapSleep:
 
 class TestImportDailySummaries:
     def test_basic_import(self):
-        records = [
-            {"date": f"2026-01-{i:02d}", "totalSteps": 8000 + i * 100}
-            for i in range(1, 8)
-        ]
+        records = [{"date": f"2026-01-{i:02d}", "totalSteps": 8000 + i * 100} for i in range(1, 8)]
         r = import_daily_summaries(records)
         assert r["imported"] == 7
         assert r["skipped_duplicates"] == 0
@@ -161,8 +159,21 @@ class TestImportWorkouts:
 
     def test_volume_summary(self):
         records = [
-            {"startTimeLocal": "2026-01-01T07:00:00", "activityType": "running", "duration": 3600, "distance": 10000, "calories": 650, "averageHR": 155},
-            {"startTimeLocal": "2026-01-02T10:00:00", "activityType": "cycling", "duration": 7200, "distance": 50000, "calories": 1200},
+            {
+                "startTimeLocal": "2026-01-01T07:00:00",
+                "activityType": "running",
+                "duration": 3600,
+                "distance": 10000,
+                "calories": 650,
+                "averageHR": 155,
+            },
+            {
+                "startTimeLocal": "2026-01-02T10:00:00",
+                "activityType": "cycling",
+                "duration": 7200,
+                "distance": 50000,
+                "calories": 1200,
+            },
         ]
         r = import_workouts(records)
         assert "run" in r["volume_summary"]

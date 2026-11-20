@@ -152,9 +152,14 @@ class TestCompositeScore:
 
     def test_moderate_risk(self):
         metrics = DailyMetrics(
-            date=1.0, training_load=500, soreness=5.0,
-            sleep_hours=6.5, resting_hr=68, baseline_hr=60,
-            previous_injuries=1, days_since_injury=100,
+            date=1.0,
+            training_load=500,
+            soreness=5.0,
+            sleep_hours=6.5,
+            resting_hr=68,
+            baseline_hr=60,
+            previous_injuries=1,
+            days_since_injury=100,
         )
         result = InjuryRiskEngine.analyze(metrics)
         assert result.risk_level in (RiskLevel.LOW, RiskLevel.MODERATE)
@@ -175,8 +180,9 @@ class TestRecommendations:
 class TestAnalyzeSeries:
     def test_series_analysis(self):
         metrics_list = [
-            DailyMetrics(date=i, training_load=400 + i * 10, soreness=2.0,
-                        sleep_hours=7.5, resting_hr=58, baseline_hr=55)
+            DailyMetrics(
+                date=i, training_load=400 + i * 10, soreness=2.0, sleep_hours=7.5, resting_hr=58, baseline_hr=55
+            )
             for i in range(30)
         ]
         results = InjuryRiskEngine.analyze_series(metrics_list)

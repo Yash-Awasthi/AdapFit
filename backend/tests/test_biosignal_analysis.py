@@ -1,4 +1,5 @@
 """Tests for Biosignal Analysis."""
+
 import math
 
 import pytest
@@ -21,6 +22,7 @@ class TestRPeakDetection:
     def test_simple_ecg(self):
         # Create a synthetic ECG-like signal with R-peaks
         import math as m
+
         sr = 250.0
         duration = 2.0  # 2 seconds
         n = int(sr * duration)

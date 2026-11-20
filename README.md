@@ -8,7 +8,7 @@
 <!-- facts:start -->
 [![Python](https://img.shields.io/badge/Python-3.14%2B-blue.svg)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-teal.svg)](https://fastapi.tiangolo.com)
-[![React%20Native](https://img.shields.io/badge/React%20Native-0.88.0-rc.4-purple.svg)](https://reactnative.dev)
+[![React%20Native](https://img.shields.io/badge/React%20Native-0.88.1-purple.svg)](https://reactnative.dev)
 [![Expo](https://img.shields.io/badge/Expo-SDK%2058.0.7-black.svg)](https://expo.dev)
 [![Tests](https://img.shields.io/badge/Tests-846%20functions-brightgreen.svg)](#-testing)
 [![API](https://img.shields.io/badge/API-796%20operations-orange.svg)](#-api-overview)

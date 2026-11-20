@@ -1,10 +1,11 @@
 """
 Privacy: consent per purpose, guardian consent, legal documents, and who the user shares with.
 """
+
 import html
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, Form, HTTPException
+from fastapi import APIRouter, Depends, Form, HTTPException, Query
 from fastapi.responses import HTMLResponse, PlainTextResponse
 from pydantic import BaseModel
 
@@ -73,8 +74,10 @@ def _page(title: str, body: str) -> HTMLResponse:
 async def guardian_form(token: str):
     link = privacy.guardian_link(token)
     if not link:
-        return _page("Link expired", "<p>This link has expired or was already used. Ask the child to send a new one "
-                                     "from the app.</p>")
+        return _page(
+            "Link expired",
+            "<p>This link has expired or was already used. Ask the child to send a new one from the app.</p>",
+        )
     record = link["record"]
     requested = record.get("requested", {})
     boxes = []
@@ -82,53 +85,72 @@ async def guardian_form(token: str):
         if pid == "analytics":
             continue
         checked = " checked" if requested.get(pid) or purpose["required"] else ""
-        boxes.append(f"<label><input type=checkbox name={pid} value=1{checked}> <b>{html.escape(purpose['title'])}"
-                     f"</b>{' (required)' if purpose['required'] else ''}<br><small>{html.escape(purpose['detail'])}"
-                     f"</small></label>")
+        boxes.append(
+            f"<label><input type=checkbox name={pid} value=1{checked}> <b>{html.escape(purpose['title'])}"
+            f"</b>{' (required)' if purpose['required'] else ''}<br><small>{html.escape(purpose['detail'])}"
+            f"</small></label>"
+        )
     safe = html.escape(token, quote=True)
-    return _page("Consent for a child's AdapFit account", f"""
-<p>An AdapFit account was created with date of birth {html.escape(record.get('birth_date', ''))} and your email as
+    return _page(
+        "Consent for a child's AdapFit account",
+        f"""
+<p>An AdapFit account was created with date of birth {html.escape(record.get("birth_date", ""))} and your email as
 the parent or guardian. AdapFit tracks fitness and wellbeing; it does not diagnose or treat. Nothing is stored for
 the child beyond the sign-up details until you agree. Product analytics is never used for children.</p>
 <p>Read the <a href="../documents/privacy-policy">privacy policy</a> and <a href="../documents/terms">terms</a>.</p>
 <form method=post action="{safe}">
 <label>Your full name <input type=text name=name required maxlength=120></label>
 <label>Relationship to the child <input type=text name=relationship required maxlength=60></label>
-{''.join(boxes)}
+{"".join(boxes)}
 <label><input type=checkbox name=declared_adult value=1 required> I am the child's parent or lawful guardian and I am
 18 or over.</label>
 <button name=decision value=agree>Agree</button>
 <button name=decision value=decline formnovalidate>Decline and delete the account</button>
-</form>""")
+</form>""",
+    )
 
 
 @router.post("/guardian/{token}", response_class=HTMLResponse)
 async def guardian_submit(
-    token: str, decision: str = Form(...), name: str = Form(""), relationship: str = Form(""),
-    declared_adult: str = Form(""), health_data: str = Form(""), ai: str = Form(""), sharing: str = Form(""),
+    token: str,
+    decision: str = Form(...),
+    name: str = Form(""),
+    relationship: str = Form(""),
+    declared_adult: str = Form(""),
+    health_data: str = Form(""),
+    ai: str = Form(""),
+    sharing: str = Form(""),
 ):
     try:
         if decision == "decline":
             await privacy.guardian_decline(token)
             return _page("Declined", "<p>The account and everything in it have been deleted.</p>")
         link = privacy.guardian_link(token)
-        privacy.guardian_confirm(token, name, relationship, declared_adult == "1",
-                                 {"health_data": health_data == "1", "ai": ai == "1", "sharing": sharing == "1"})
+        privacy.guardian_confirm(
+            token,
+            name,
+            relationship,
+            declared_adult == "1",
+            {"health_data": health_data == "1", "ai": ai == "1", "sharing": sharing == "1"},
+        )
         await audit.record("guardian_consented", user_id=link["user_id"])
     except LookupError as exc:
         return _page("Link expired", f"<p>{html.escape(str(exc))}</p>")
     except ValueError as exc:
-        return _page("Not saved", f"<p>{html.escape(str(exc))}</p><p><a href='{html.escape(token, quote=True)}'>"
-                                  f"Back</a></p>")
-    return _page("Thank you", "<p>Consent recorded. The child can now use the app. You can ask for the data to be "
-                              "corrected or deleted at any time by writing to the grievance officer named in the "
-                              "privacy policy.</p>")
+        return _page(
+            "Not saved", f"<p>{html.escape(str(exc))}</p><p><a href='{html.escape(token, quote=True)}'>Back</a></p>"
+        )
+    return _page(
+        "Thank you",
+        "<p>Consent recorded. The child can now use the app. You can ask for the data to be "
+        "corrected or deleted at any time by writing to the grievance officer named in the "
+        "privacy policy.</p>",
+    )
 
 
 @router.get("/documents")
 async def list_documents():
-    return {"version": privacy.POLICY_VERSION,
-            "documents": [{"id": k, "title": v} for k, v in DOCUMENTS.items()]}
+    return {"version": privacy.POLICY_VERSION, "documents": [{"id": k, "title": v} for k, v in DOCUMENTS.items()]}
 
 
 @router.get("/documents/{doc_id}", response_class=PlainTextResponse)
@@ -150,13 +172,15 @@ async def get_privacy_overview(user: dict = Depends(require_user)):
     shared_with = []
     for conn in connections:
         shared = [k for k, v in conn.get("i_share", {}).items() if v]
-        shared_with.append({
-            "user_id": conn["other_user_id"],
-            "relationship": conn["relationship"],
-            "data_shared": shared,
-            "status": conn["status"],
-            "connected_since": conn["connected_since"],
-        })
+        shared_with.append(
+            {
+                "user_id": conn["other_user_id"],
+                "relationship": conn["relationship"],
+                "data_shared": shared,
+                "status": conn["status"],
+                "connected_since": conn["connected_since"],
+            }
+        )
     return {
         "user_id": user["id"],
         "total_connections": len(connections),
@@ -166,7 +190,7 @@ async def get_privacy_overview(user: dict = Depends(require_user)):
 
 
 @router.get("/access-history")
-async def get_access_history(user: dict = Depends(require_user), limit: int = 50):
+async def get_access_history(user: dict = Depends(require_user), limit: int = Query(50, ge=1, le=200)):
     return {"history": family_network_service.get_audit_history(user["id"], limit)}
 
 
@@ -187,16 +211,18 @@ async def revoke_access(request: RevokeAccessRequest, user: dict = Depends(requi
 
 @router.get("/data-categories")
 async def get_data_categories():
-    return {"categories": [
-        {"id": "activity", "name": "Activity", "sensitivity": "low"},
-        {"id": "vitals", "name": "Vital Signs", "sensitivity": "high"},
-        {"id": "sleep", "name": "Sleep", "sensitivity": "medium"},
-        {"id": "nutrition", "name": "Nutrition", "sensitivity": "low"},
-        {"id": "mental_health", "name": "Mental Health", "sensitivity": "high"},
-        {"id": "medications", "name": "Medications", "sensitivity": "high"},
-        {"id": "location", "name": "Location", "sensitivity": "high"},
-        {"id": "medical", "name": "Medical Info", "sensitivity": "critical"},
-    ]}
+    return {
+        "categories": [
+            {"id": "activity", "name": "Activity", "sensitivity": "low"},
+            {"id": "vitals", "name": "Vital Signs", "sensitivity": "high"},
+            {"id": "sleep", "name": "Sleep", "sensitivity": "medium"},
+            {"id": "nutrition", "name": "Nutrition", "sensitivity": "low"},
+            {"id": "mental_health", "name": "Mental Health", "sensitivity": "high"},
+            {"id": "medications", "name": "Medications", "sensitivity": "high"},
+            {"id": "location", "name": "Location", "sensitivity": "high"},
+            {"id": "medical", "name": "Medical Info", "sensitivity": "critical"},
+        ]
+    }
 
 
 @router.get("/export")

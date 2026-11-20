@@ -16,6 +16,7 @@ Sources (downloaded each run, never edited by hand):
 
 PDF text extraction breaks some words; a broken name only fails to match.
 """
+
 import io
 import re
 import urllib.request
@@ -24,8 +25,10 @@ from pathlib import Path
 import pypdf
 
 OUT = Path(__file__).resolve().parent.parent / "app" / "data" / "cdsco_prohibited_fdc.tsv"
-CDSCO = ("https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2018/UploadConsumer/"
-         "Updated%20Banned%20Drugs%20List%20(1).pdf")
+CDSCO = (
+    "https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2018/UploadConsumer/"
+    "Updated%20Banned%20Drugs%20List%20(1).pdf"
+)
 LOK_SABHA = "https://sansad.in/getFile/loksabhaquestions/annex/1712/AU2632.pdf?source=pqals"
 GOA = "https://www.goa.gov.in/wp-content/uploads/2024/08/FDC-DRUGS-BANNED.pdf"
 PIB = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2275595"
@@ -68,7 +71,7 @@ def _clean(s: str) -> str:
 def cdsco_2021(text: str):
     body = text.split("Sr. No.", 1)[1]
     body = body.replace("1# Presently stayed by the Hon’ble High Court of Madras.", "")
-    body = body[:body.rfind("\n2#")]  # the footnotes that close the list
+    body = body[: body.rfind("\n2#")]  # the footnotes that close the list
     for chunk in re.split(r"\n\s*(?=\d{1,3}\.\s)", "\n" + body):
         # "95.  3# Name" and, once, "118. 1 5# Name": a stray digit before the footnote marker.
         m = re.match(r"\s*(\d{1,3})\.\s*(?:\d\s+(?=\d#))?(?:(\d)#)?(.*)", chunk, re.S)
@@ -76,8 +79,8 @@ def cdsco_2021(text: str):
             continue
         rest = m.group(3)
         split = re.search(r"S\.\s?O\.|G\.?\s?S\.?\s?R", rest)
-        name = _clean(rest[:split.start()] if split else rest)
-        note = _clean(rest[split.start():]) if split else ""
+        name = _clean(rest[: split.start()] if split else rest)
+        note = _clean(rest[split.start() :]) if split else ""
         marker = m.group(2) or (re.match(r"\s*(\d)#", rest) or [None, None])[1]
         name = re.sub(r"^\d#\s*", "", name)
         if "+" in name:
@@ -96,7 +99,7 @@ def goa_2024(text: str):
     body = text.split("DATE", 1)[1]
     start = 0
     for m in re.finditer(r"S\.\s?O\.\s?(\d{4})\s?\(E\)\s*(\d{2}\.\d{2}\.\d{4})", body):
-        name = _clean(re.sub(r"^\s*\d{1,3}\s", "", body[start:m.start()].strip()))
+        name = _clean(re.sub(r"^\s*\d{1,3}\s", "", body[start : m.start()].strip()))
         start = m.end()
         if "+" in name:
             yield name, f"S.O. {m.group(1)}(E) dated {m.group(2)}", "prohibited", "Goa FDA list of 02.08.2024"
@@ -106,8 +109,9 @@ def main() -> None:
     rows = list(cdsco_2021(_pdf_text(CDSCO)))
     rows += lok_sabha_2023(_pdf_text(LOK_SABHA))
     rows += goa_2024(_pdf_text(GOA))
-    rows += [(n, "Notifications of 20.06.2026, e-Gazette 273649", "prohibited", "PIB release 2275595")
-             for n in PIB_2026]
+    rows += [
+        (n, "Notifications of 20.06.2026, e-Gazette 273649", "prohibited", "PIB release 2275595") for n in PIB_2026
+    ]
     with OUT.open("w", encoding="utf-8") as f:
         f.write("combination\tnotification\tstatus\tsource\n")
         for row in rows:

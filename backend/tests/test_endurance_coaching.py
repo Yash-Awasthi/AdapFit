@@ -1,4 +1,5 @@
 """Tests for Endurance Coaching Analytics."""
+
 import pytest
 
 from app.services.endurance_coaching import (
@@ -34,10 +35,7 @@ class TestTSS:
 
 class TestCTLATL:
     def test_basic_calculation(self):
-        loads = [
-            DailyTrainingLoad(date=f"2024-01-{i:02d}", tss=200, duration_min=60)
-            for i in range(1, 15)
-        ]
+        loads = [DailyTrainingLoad(date=f"2024-01-{i:02d}", tss=200, duration_min=60) for i in range(1, 15)]
         metrics = calculate_ctl_atl(loads)
         assert len(metrics) == 14
         assert metrics[-1].ctl > 0
@@ -48,10 +46,7 @@ class TestCTLATL:
         assert calculate_ctl_atl([]) == []
 
     def test_ctl_lags_atl(self):
-        loads = [
-            DailyTrainingLoad(date=f"2024-01-{i:02d}", tss=300, duration_min=90)
-            for i in range(1, 20)
-        ]
+        loads = [DailyTrainingLoad(date=f"2024-01-{i:02d}", tss=300, duration_min=90) for i in range(1, 20)]
         metrics = calculate_ctl_atl(loads)
         # ATL should respond faster than CTL
         assert metrics[2].atl > metrics[2].ctl
@@ -74,8 +69,13 @@ class TestTSBClassification:
 class TestPowerCurve:
     def test_build_curve(self):
         samples = [
-            (1, 800), (1, 900), (5, 700), (5, 750),
-            (60, 300), (60, 320), (1200, 250),
+            (1, 800),
+            (1, 900),
+            (5, 700),
+            (5, 750),
+            (60, 300),
+            (60, 320),
+            (1200, 250),
         ]
         curve = build_power_curve(samples)
         assert len(curve) >= 3

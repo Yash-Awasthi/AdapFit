@@ -5,6 +5,15 @@ services:
   backend:
     build: .
     restart: unless-stopped
+    # The image needs no writable root filesystem: the only state lives on the
+    # volume below, and bytecode writing is off. A compromise cannot drop a file
+    # into the container's own filesystem.
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run
+    security_opt:
+      - no-new-privileges:true
     ports:
       - "127.0.0.1:8010:8000"
     environment:
@@ -23,7 +32,7 @@ services:
         condition: service_healthy
 
   postgres:
-    image: pgvector/pgvector:pg17
+    image: pgvector/pgvector:pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
     restart: unless-stopped
     environment:
       POSTGRES_DB: adapfit

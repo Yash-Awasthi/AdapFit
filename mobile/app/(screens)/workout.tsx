@@ -322,6 +322,7 @@ export default function WorkoutScreen() {
 
               {/* Start Button */}
               <TouchableOpacity
+                testID="workout-start"
                 style={styles.startBtn}
                 accessibilityRole="button"
                 onPress={() => {

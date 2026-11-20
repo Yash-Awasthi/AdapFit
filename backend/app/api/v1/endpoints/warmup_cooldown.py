@@ -11,6 +11,7 @@ def _muscles_from_request(request: Request) -> list[str]:
         raise HTTPException(status_code=400, detail="Provide target_muscles (comma-separated)")
     return [m.strip() for m in raw.split(",") if m.strip()]
 
+
 router = APIRouter()
 
 
@@ -37,90 +38,294 @@ class WarmupCooldownRoutine(BaseModel):
 # --- Stretch database ---
 WARMUP_STRETCHES = {
     "chest": [
-        {"name": "Arm Circles", "dur": 30, "type": "dynamic", "instructions": "Extend arms to sides, make small circles gradually increasing size.", "muscle_group": "chest"},
-        {"name": "Chest Opener", "dur": 20, "type": "dynamic", "instructions": "Clasp hands behind back, lift arms and squeeze shoulder blades.", "muscle_group": "chest"},
+        {
+            "name": "Arm Circles",
+            "dur": 30,
+            "type": "dynamic",
+            "instructions": "Extend arms to sides, make small circles gradually increasing size.",
+            "muscle_group": "chest",
+        },
+        {
+            "name": "Chest Opener",
+            "dur": 20,
+            "type": "dynamic",
+            "instructions": "Clasp hands behind back, lift arms and squeeze shoulder blades.",
+            "muscle_group": "chest",
+        },
     ],
     "back": [
-        {"name": "Cat-Cow", "dur": 30, "type": "dynamic", "instructions": "On all fours, alternate arching and rounding your back.", "muscle_group": "back"},
-        {"name": "Thoracic Rotations", "dur": 30, "type": "dynamic", "instructions": "Side-lying, rotate top arm open keeping hips stacked.", "muscle_group": "back"},
+        {
+            "name": "Cat-Cow",
+            "dur": 30,
+            "type": "dynamic",
+            "instructions": "On all fours, alternate arching and rounding your back.",
+            "muscle_group": "back",
+        },
+        {
+            "name": "Thoracic Rotations",
+            "dur": 30,
+            "type": "dynamic",
+            "instructions": "Side-lying, rotate top arm open keeping hips stacked.",
+            "muscle_group": "back",
+        },
     ],
     "shoulders": [
-        {"name": "Shoulder Pass-Throughs", "dur": 30, "type": "dynamic", "instructions": "Hold band/bar wide, pass over head and behind back.", "muscle_group": "shoulders"},
-        {"name": "Wall Slides", "dur": 30, "type": "dynamic", "instructions": "Stand against wall, slide arms up and down keeping contact.", "muscle_group": "shoulders"},
+        {
+            "name": "Shoulder Pass-Throughs",
+            "dur": 30,
+            "type": "dynamic",
+            "instructions": "Hold band/bar wide, pass over head and behind back.",
+            "muscle_group": "shoulders",
+        },
+        {
+            "name": "Wall Slides",
+            "dur": 30,
+            "type": "dynamic",
+            "instructions": "Stand against wall, slide arms up and down keeping contact.",
+            "muscle_group": "shoulders",
+        },
     ],
     "biceps": [
-        {"name": "Arm Cross-Body Stretch", "dur": 20, "type": "dynamic", "instructions": "Pull arm across chest, alternate sides.", "muscle_group": "biceps"},
+        {
+            "name": "Arm Cross-Body Stretch",
+            "dur": 20,
+            "type": "dynamic",
+            "instructions": "Pull arm across chest, alternate sides.",
+            "muscle_group": "biceps",
+        },
     ],
     "triceps": [
-        {"name": "Overhead Tricep Stretch", "dur": 20, "type": "dynamic", "instructions": "Reach hand down back, gently push elbow with other hand.", "muscle_group": "triceps"},
+        {
+            "name": "Overhead Tricep Stretch",
+            "dur": 20,
+            "type": "dynamic",
+            "instructions": "Reach hand down back, gently push elbow with other hand.",
+            "muscle_group": "triceps",
+        },
     ],
     "quadriceps": [
-        {"name": "Walking Lunges", "dur": 40, "type": "dynamic", "instructions": "Step forward into lunge, alternate legs. 10 per side.", "muscle_group": "quadriceps"},
-        {"name": "Leg Swings", "dur": 30, "type": "dynamic", "instructions": "Hold support, swing leg forward and back. 15 per side.", "muscle_group": "quadriceps"},
+        {
+            "name": "Walking Lunges",
+            "dur": 40,
+            "type": "dynamic",
+            "instructions": "Step forward into lunge, alternate legs. 10 per side.",
+            "muscle_group": "quadriceps",
+        },
+        {
+            "name": "Leg Swings",
+            "dur": 30,
+            "type": "dynamic",
+            "instructions": "Hold support, swing leg forward and back. 15 per side.",
+            "muscle_group": "quadriceps",
+        },
     ],
     "hamstrings": [
-        {"name": "Frankenstein Kicks", "dur": 30, "type": "dynamic", "instructions": "Walk forward kicking leg up to opposite hand. 10 per side.", "muscle_group": "hamstrings"},
-        {"name": "Inchworms", "dur": 30, "type": "dynamic", "instructions": "Hinge at hips, walk hands to plank, walk back. 5 reps.", "muscle_group": "hamstrings"},
+        {
+            "name": "Frankenstein Kicks",
+            "dur": 30,
+            "type": "dynamic",
+            "instructions": "Walk forward kicking leg up to opposite hand. 10 per side.",
+            "muscle_group": "hamstrings",
+        },
+        {
+            "name": "Inchworms",
+            "dur": 30,
+            "type": "dynamic",
+            "instructions": "Hinge at hips, walk hands to plank, walk back. 5 reps.",
+            "muscle_group": "hamstrings",
+        },
     ],
     "glutes": [
-        {"name": "Glute Bridges", "dur": 30, "type": "activation", "instructions": "Lie on back, drive hips up squeezing glutes. 15 reps.", "muscle_group": "glutes"},
-        {"name": "Fire Hydrants", "dur": 30, "type": "dynamic", "instructions": "On all fours, lift knee out to side. 12 per side.", "muscle_group": "glutes"},
+        {
+            "name": "Glute Bridges",
+            "dur": 30,
+            "type": "activation",
+            "instructions": "Lie on back, drive hips up squeezing glutes. 15 reps.",
+            "muscle_group": "glutes",
+        },
+        {
+            "name": "Fire Hydrants",
+            "dur": 30,
+            "type": "dynamic",
+            "instructions": "On all fours, lift knee out to side. 12 per side.",
+            "muscle_group": "glutes",
+        },
     ],
     "calves": [
-        {"name": "Calf Raises", "dur": 30, "type": "dynamic", "instructions": "Rise onto toes, lower slowly. 20 reps.", "muscle_group": "calves"},
+        {
+            "name": "Calf Raises",
+            "dur": 30,
+            "type": "dynamic",
+            "instructions": "Rise onto toes, lower slowly. 20 reps.",
+            "muscle_group": "calves",
+        },
     ],
     "core": [
-        {"name": "Dead Bugs", "dur": 30, "type": "activation", "instructions": "Lie on back, extend opposite arm and leg. 10 per side.", "muscle_group": "core"},
-        {"name": "Bird Dogs", "dur": 30, "type": "activation", "instructions": "On all fours, extend opposite arm and leg. 10 per side.", "muscle_group": "core"},
+        {
+            "name": "Dead Bugs",
+            "dur": 30,
+            "type": "activation",
+            "instructions": "Lie on back, extend opposite arm and leg. 10 per side.",
+            "muscle_group": "core",
+        },
+        {
+            "name": "Bird Dogs",
+            "dur": 30,
+            "type": "activation",
+            "instructions": "On all fours, extend opposite arm and leg. 10 per side.",
+            "muscle_group": "core",
+        },
     ],
     "hip_flexors": [
-        {"name": "Kneeling Hip Flexor Stretch", "dur": 30, "type": "dynamic", "instructions": "Half-kneeling, push hips forward gently. 15 per side.", "muscle_group": "hip_flexors"},
+        {
+            "name": "Kneeling Hip Flexor Stretch",
+            "dur": 30,
+            "type": "dynamic",
+            "instructions": "Half-kneeling, push hips forward gently. 15 per side.",
+            "muscle_group": "hip_flexors",
+        },
     ],
 }
 
 COOLDOWN_STRETCHES = {
     "chest": [
-        {"name": "Doorway Chest Stretch", "dur": 30, "type": "static", "instructions": "Place forearms on door frame, lean forward. Hold.", "muscle_group": "chest"},
+        {
+            "name": "Doorway Chest Stretch",
+            "dur": 30,
+            "type": "static",
+            "instructions": "Place forearms on door frame, lean forward. Hold.",
+            "muscle_group": "chest",
+        },
     ],
     "back": [
-        {"name": "Child's Pose", "dur": 45, "type": "static", "instructions": "Kneel, sit back on heels, reach arms forward. Hold.", "muscle_group": "back"},
-        {"name": "Seated Spinal Twist", "dur": 30, "type": "static", "instructions": "Sit cross-legged, twist torso to each side. Hold 15s.", "muscle_group": "back"},
+        {
+            "name": "Child's Pose",
+            "dur": 45,
+            "type": "static",
+            "instructions": "Kneel, sit back on heels, reach arms forward. Hold.",
+            "muscle_group": "back",
+        },
+        {
+            "name": "Seated Spinal Twist",
+            "dur": 30,
+            "type": "static",
+            "instructions": "Sit cross-legged, twist torso to each side. Hold 15s.",
+            "muscle_group": "back",
+        },
     ],
     "shoulders": [
-        {"name": "Cross-Body Shoulder Stretch", "dur": 30, "type": "static", "instructions": "Pull arm across chest, hold 15s per side.", "muscle_group": "shoulders"},
+        {
+            "name": "Cross-Body Shoulder Stretch",
+            "dur": 30,
+            "type": "static",
+            "instructions": "Pull arm across chest, hold 15s per side.",
+            "muscle_group": "shoulders",
+        },
     ],
     "biceps": [
-        {"name": "Wall Bicep Stretch", "dur": 30, "type": "static", "instructions": "Place palm on wall behind you, turn away. 15s per side.", "muscle_group": "biceps"},
+        {
+            "name": "Wall Bicep Stretch",
+            "dur": 30,
+            "type": "static",
+            "instructions": "Place palm on wall behind you, turn away. 15s per side.",
+            "muscle_group": "biceps",
+        },
     ],
     "triceps": [
-        {"name": "Overhead Tricep Stretch", "dur": 30, "type": "static", "instructions": "Reach hand down back, hold elbow. 15s per side.", "muscle_group": "triceps"},
+        {
+            "name": "Overhead Tricep Stretch",
+            "dur": 30,
+            "type": "static",
+            "instructions": "Reach hand down back, hold elbow. 15s per side.",
+            "muscle_group": "triceps",
+        },
     ],
     "quadriceps": [
-        {"name": "Standing Quad Stretch", "dur": 30, "type": "static", "instructions": "Pull foot to glute, hold 15s per side.", "muscle_group": "quadriceps"},
+        {
+            "name": "Standing Quad Stretch",
+            "dur": 30,
+            "type": "static",
+            "instructions": "Pull foot to glute, hold 15s per side.",
+            "muscle_group": "quadriceps",
+        },
     ],
     "hamstrings": [
-        {"name": "Standing Hamstring Stretch", "dur": 30, "type": "static", "instructions": "Place heel on low surface, hinge forward. 15s per side.", "muscle_group": "hamstrings"},
-        {"name": "Pigeon Pose", "dur": 45, "type": "static", "instructions": "One leg bent under, other extended back. Hold.", "muscle_group": "hamstrings"},
+        {
+            "name": "Standing Hamstring Stretch",
+            "dur": 30,
+            "type": "static",
+            "instructions": "Place heel on low surface, hinge forward. 15s per side.",
+            "muscle_group": "hamstrings",
+        },
+        {
+            "name": "Pigeon Pose",
+            "dur": 45,
+            "type": "static",
+            "instructions": "One leg bent under, other extended back. Hold.",
+            "muscle_group": "hamstrings",
+        },
     ],
     "glutes": [
-        {"name": "Figure-4 Stretch", "dur": 30, "type": "static", "instructions": "Lie on back, cross ankle over knee, pull toward chest. 15s per side.", "muscle_group": "glutes"},
+        {
+            "name": "Figure-4 Stretch",
+            "dur": 30,
+            "type": "static",
+            "instructions": "Lie on back, cross ankle over knee, pull toward chest. 15s per side.",
+            "muscle_group": "glutes",
+        },
     ],
     "calves": [
-        {"name": "Wall Calf Stretch", "dur": 30, "type": "static", "instructions": "Hands on wall, step back with one leg, press heel down. 15s per side.", "muscle_group": "calves"},
+        {
+            "name": "Wall Calf Stretch",
+            "dur": 30,
+            "type": "static",
+            "instructions": "Hands on wall, step back with one leg, press heel down. 15s per side.",
+            "muscle_group": "calves",
+        },
     ],
     "core": [
-        {"name": "Cobra Stretch", "dur": 30, "type": "static", "instructions": "Lie face down, press up lifting chest. Hold.", "muscle_group": "core"},
+        {
+            "name": "Cobra Stretch",
+            "dur": 30,
+            "type": "static",
+            "instructions": "Lie face down, press up lifting chest. Hold.",
+            "muscle_group": "core",
+        },
     ],
     "hip_flexors": [
-        {"name": "Half-Kneeling Hip Flexor", "dur": 30, "type": "static", "instructions": "Half-kneeling, push hips forward gently. 15s per side.", "muscle_group": "hip_flexors"},
+        {
+            "name": "Half-Kneeling Hip Flexor",
+            "dur": 30,
+            "type": "static",
+            "instructions": "Half-kneeling, push hips forward gently. 15s per side.",
+            "muscle_group": "hip_flexors",
+        },
     ],
 }
 
 # General warmup (always included)
 GENERAL_WARMUP = [
-    {"name": "Jumping Jacks", "dur": 30, "type": "dynamic", "instructions": "Full range of motion, moderate pace.", "muscle_group": "full_body"},
-    {"name": "High Knees", "dur": 30, "type": "dynamic", "instructions": "Drive knees up to hip height, pump arms.", "muscle_group": "full_body"},
-    {"name": "Butt Kicks", "dur": 20, "type": "dynamic", "instructions": "Kick heels to glutes while jogging in place.", "muscle_group": "full_body"},
+    {
+        "name": "Jumping Jacks",
+        "dur": 30,
+        "type": "dynamic",
+        "instructions": "Full range of motion, moderate pace.",
+        "muscle_group": "full_body",
+    },
+    {
+        "name": "High Knees",
+        "dur": 30,
+        "type": "dynamic",
+        "instructions": "Drive knees up to hip height, pump arms.",
+        "muscle_group": "full_body",
+    },
+    {
+        "name": "Butt Kicks",
+        "dur": 20,
+        "type": "dynamic",
+        "instructions": "Kick heels to glutes while jogging in place.",
+        "muscle_group": "full_body",
+    },
 ]
 
 
@@ -130,10 +335,15 @@ def generate_warmup(target_muscles: list[str], duration_minutes: int = 10) -> Wa
 
     # Add general warmup first
     for g in GENERAL_WARMUP:
-        exercises.append(StretchExercise(
-            name=g["name"], duration_seconds=g["dur"], muscle_group="full_body",
-            type=g["type"], instructions=g["instructions"],
-        ))
+        exercises.append(
+            StretchExercise(
+                name=g["name"],
+                duration_seconds=g["dur"],
+                muscle_group="full_body",
+                type=g["type"],
+                instructions=g["instructions"],
+            )
+        )
 
     # Add muscle-specific dynamic stretches
     seen_muscles = set()
@@ -142,11 +352,15 @@ def generate_warmup(target_muscles: list[str], duration_minutes: int = 10) -> Wa
         if muscle_lower in WARMUP_STRETCHES and muscle_lower not in seen_muscles:
             seen_muscles.add(muscle_lower)
             for s in WARMUP_STRETCHES[muscle_lower][:2]:  # Max 2 per muscle
-                exercises.append(StretchExercise(
-                    name=s["name"], duration_seconds=s["dur"],
-                    muscle_group=s["muscle_group"], type=s["type"],
-                    instructions=s["instructions"],
-                ))
+                exercises.append(
+                    StretchExercise(
+                        name=s["name"],
+                        duration_seconds=s["dur"],
+                        muscle_group=s["muscle_group"],
+                        type=s["type"],
+                        instructions=s["instructions"],
+                    )
+                )
 
     total = sum(e.duration_seconds for e in exercises)
 
@@ -169,18 +383,40 @@ def generate_cooldown(target_muscles: list[str], duration_minutes: int = 8) -> W
         muscle_lower = muscle.lower().replace(" ", "_")
         if muscle_lower in COOLDOWN_STRETCHES:
             for s in COOLDOWN_STRETCHES[muscle_lower][:2]:  # Max 2 per muscle
-                exercises.append(StretchExercise(
-                    name=s["name"], duration_seconds=s["dur"],
-                    muscle_group=s["muscle_group"], type=s["type"],
-                    instructions=s["instructions"],
-                ))
+                exercises.append(
+                    StretchExercise(
+                        name=s["name"],
+                        duration_seconds=s["dur"],
+                        muscle_group=s["muscle_group"],
+                        type=s["type"],
+                        instructions=s["instructions"],
+                    )
+                )
 
     if not exercises:
         # Fallback full-body cooldown
         exercises = [
-            StretchExercise(name="Standing Forward Fold", duration_seconds=30, muscle_group="hamstrings", type="static", instructions="Hinge at hips, let head hang. Hold."),
-            StretchExercise(name="Child's Pose", duration_seconds=45, muscle_group="back", type="static", instructions="Kneel, sit back on heels, reach forward. Hold."),
-            StretchExercise(name="Cobra Stretch", duration_seconds=30, muscle_group="core", type="static", instructions="Lie face down, press up lifting chest. Hold."),
+            StretchExercise(
+                name="Standing Forward Fold",
+                duration_seconds=30,
+                muscle_group="hamstrings",
+                type="static",
+                instructions="Hinge at hips, let head hang. Hold.",
+            ),
+            StretchExercise(
+                name="Child's Pose",
+                duration_seconds=45,
+                muscle_group="back",
+                type="static",
+                instructions="Kneel, sit back on heels, reach forward. Hold.",
+            ),
+            StretchExercise(
+                name="Cobra Stretch",
+                duration_seconds=30,
+                muscle_group="core",
+                type="static",
+                instructions="Lie face down, press up lifting chest. Hold.",
+            ),
         ]
 
     total = sum(e.duration_seconds for e in exercises)
@@ -224,9 +460,4 @@ async def get_full_routine(request: Request):
 @router.get("/muscles")
 async def available_muscles():
     """List available muscle groups for routine generation."""
-    return {
-        "muscles": [
-            {"id": m, "name": m.replace("_", " ").title()}
-            for m in WARMUP_STRETCHES
-        ]
-    }
+    return {"muscles": [{"id": m, "name": m.replace("_", " ").title()} for m in WARMUP_STRETCHES]}

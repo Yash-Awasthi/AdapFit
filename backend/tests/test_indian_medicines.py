@@ -1,4 +1,5 @@
 """Indian brands resolve to their ingredients, and interaction checks use them."""
+
 from app.services import indian_medicines as im
 from app.services.drug_interactions import DrugInteractionService
 

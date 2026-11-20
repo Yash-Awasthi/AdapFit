@@ -1,4 +1,5 @@
 """First aid speaks to India: local numbers, metric units, snakebite and poisoning."""
+
 import json
 
 from app.services.first_aid import first_aid_service as fa

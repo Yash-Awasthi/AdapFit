@@ -1,4 +1,5 @@
 """Training analytics count only sessions with a recorded RPE."""
+
 import asyncio
 from datetime import datetime, timedelta
 

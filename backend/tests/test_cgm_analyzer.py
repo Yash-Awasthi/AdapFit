@@ -1,4 +1,5 @@
 """Tests for CGM Analyzer Service."""
+
 from datetime import datetime, timedelta
 
 from app.services.cgm_analyzer import (

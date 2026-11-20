@@ -7,6 +7,7 @@ not, because then the answer depends on which module the filesystem lists first.
 Registration now refuses to start on an overlap, and this file proves the live
 route table has none and that the refusal actually fires.
 """
+
 from __future__ import annotations
 
 import importlib

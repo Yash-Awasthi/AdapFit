@@ -34,9 +34,7 @@ async def start_session(req: SessionStartRequest):
 
 @router.post("/session/turn")
 async def add_turn(req: TurnRequest):
-    conversational_memory.add_turn(
-        req.session_id, req.role, req.content, req.intent
-    )
+    conversational_memory.add_turn(req.session_id, req.role, req.content, req.intent)
     return {"status": "recorded", "session_id": req.session_id}
 
 
@@ -72,6 +70,18 @@ async def get_recent_topics(user_id: str):
     topics = conversational_memory.get_last_topics(user_id)
     count = conversational_memory.get_conversation_count(user_id)
     return {"user_id": user_id, "recent_topics": topics, "total_sessions": count}
+
+
+@router.get("/retention")
+async def memory_retention():
+    """What coaching memory keeps, for how long, and how to erase it (plan m5.4)."""
+    return {"success": True, "data": conversational_memory.retention()}
+
+
+@router.delete("/{user_id}")
+async def forget_user(user_id: str):
+    """Erase everything the coach remembers about this user."""
+    return {"success": True, "data": conversational_memory.forget(user_id)}
 
 
 @router.get("/status")

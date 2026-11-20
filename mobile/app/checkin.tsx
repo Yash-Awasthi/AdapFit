@@ -263,6 +263,7 @@ export default function CheckinScreen() {
       ))}
 
       <Button
+        testID="checkin-submit"
         title="Submit Check-in"
         onPress={handleSubmit}
         loading={loading}

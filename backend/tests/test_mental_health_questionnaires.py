@@ -1,4 +1,5 @@
 """Questionnaires score to published ranges, give safe next steps, never medication."""
+
 import pytest
 from fastapi.testclient import TestClient
 

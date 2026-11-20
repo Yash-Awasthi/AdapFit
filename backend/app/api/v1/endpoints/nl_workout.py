@@ -2,6 +2,7 @@
 Natural Language Workout Logging
 Parse free-text workout descriptions into structured data.
 """
+
 from typing import Any
 
 from fastapi import APIRouter
@@ -112,11 +113,13 @@ async def batch_parse_workouts(user_id: str, texts: list[str]):
     results = []
     for text in texts[:10]:  # Max 10 per batch
         parsed = nl_workout_logger.parse(text)
-        results.append({
-            "text": text,
-            "exercises": parsed["exercises"],
-            "confidence": parsed["parse_confidence"],
-        })
+        results.append(
+            {
+                "text": text,
+                "exercises": parsed["exercises"],
+                "confidence": parsed["parse_confidence"],
+            }
+        )
     return {"user_id": user_id, "results": results, "count": len(results)}
 
 

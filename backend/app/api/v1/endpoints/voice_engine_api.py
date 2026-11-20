@@ -5,6 +5,7 @@ AdapFit Voice Engine API
 - GET  /voice-engine/voices     — available TTS voices
 - GET  /voice-engine/status     — engine status
 """
+
 from __future__ import annotations
 
 import base64

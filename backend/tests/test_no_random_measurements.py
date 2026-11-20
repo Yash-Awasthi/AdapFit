@@ -11,6 +11,7 @@ real one.
 Generating an identifier is not a measurement, so those uses are listed
 explicitly rather than matched by shape.
 """
+
 import ast
 import pathlib
 
@@ -58,16 +59,16 @@ def _random_calls(path: pathlib.Path):
     return found
 
 
-ALL_SERVICES = sorted(SERVICES.glob("*.py")) + sorted(ENDPOINTS.glob("*.py"))
+from scripts.audit_service_state import service_files
+
+ALL_SERVICES = service_files() + sorted(ENDPOINTS.glob("*.py"))
 
 
 @pytest.mark.parametrize("path", ALL_SERVICES, ids=lambda p: p.name)
 def test_no_service_generates_a_measurement(path):
     allowed = ALLOWED.get(path.name, set())
     offenders = [
-        f"{path.name}:{line} random.{fn}"
-        for fn, line in _random_calls(path)
-        if fn in MEASURING and fn not in allowed
+        f"{path.name}:{line} random.{fn}" for fn, line in _random_calls(path) if fn in MEASURING and fn not in allowed
     ]
     assert offenders == [], (
         "These produce a number that reaches the user as a measurement:\n  "
@@ -86,7 +87,7 @@ def test_the_allowlist_has_no_stale_entries():
     """An entry left behind after a fix would quietly re-open the hole."""
     stale = []
     for name, allowed in ALLOWED.items():
-        path = SERVICES / name if (SERVICES / name).exists() else ENDPOINTS / name
+        path = next((p for p in service_files() if p.name == name), ENDPOINTS / name)
         if not path.exists():
             stale.append(f"{name} (no such file)")
             continue
@@ -127,9 +128,12 @@ def _literal_score_fields(path: pathlib.Path):
     for node in ast.walk(tree):
         if isinstance(node, ast.Call):
             for keyword in node.keywords:
-                if (keyword.arg in SCORE_FIELDS and isinstance(keyword.value, ast.Constant)
-                        and isinstance(keyword.value.value, (int, float))
-                        and not isinstance(keyword.value.value, bool)):
+                if (
+                    keyword.arg in SCORE_FIELDS
+                    and isinstance(keyword.value, ast.Constant)
+                    and isinstance(keyword.value.value, (int, float))
+                    and not isinstance(keyword.value.value, bool)
+                ):
                     found.append((keyword.arg, keyword.value.value, node.lineno))
         elif isinstance(node, ast.Assign) and len(node.targets) == 1:
             target = node.targets[0]
@@ -163,7 +167,7 @@ def test_no_service_writes_a_literal_into_a_score_field(path):
 def test_the_constant_allowlist_has_no_stale_entries():
     stale = []
     for name, allowed in CONSTANT_ALLOWED.items():
-        path = SERVICES / name if (SERVICES / name).exists() else ENDPOINTS / name
+        path = next((p for p in service_files() if p.name == name), ENDPOINTS / name)
         if not path.exists():
             stale.append(f"{name} (no such file)")
             continue

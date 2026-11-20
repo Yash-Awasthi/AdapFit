@@ -8,6 +8,7 @@ Sets env vars to:
   4. Keep every file the app writes inside a throwaway directory, so a run
      neither inherits a previous run's data nor edits the developer's own
 """
+
 import asyncio
 import os
 import tempfile
@@ -29,7 +30,11 @@ def register_user(email: str, username: str, password: str = "Str0ngPassw0rd!", 
     from app.core.auth import user_manager
 
     consent = {"health_data": True, "ai": True, "sharing": True, "analytics": False}
-    return asyncio.run(user_manager.register(email, username, password, display_name=display_name, birth_date="1990-01-01", consent=consent))
+    return asyncio.run(
+        user_manager.register(
+            email, username, password, display_name=display_name, birth_date="1990-01-01", consent=consent
+        )
+    )
 
 
 def iter_api_routes(app):

@@ -1,0 +1,25 @@
+{
+  "group": "community",
+  "operations": {
+    "GET /api/v1/challenges": {
+      "__schema": "array",
+      "body": [
+        {
+          "category": "Category",
+          "created_at": "Created At",
+          "created_by": "Created By",
+          "daily_goal": 1.0,
+          "description": "Description",
+          "difficulty": "Difficulty",
+          "duration_days": 1,
+          "ends_at": "Ends At",
+          "id": "Id",
+          "name": "Name",
+          "starts_at": "Starts At",
+          "target_unit": "Target Unit",
+          "target_value": 1
+        }
+      ]
+    }
+  }
+}

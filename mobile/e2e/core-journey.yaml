@@ -1,32 +1,46 @@
 # Sign-up to a finished workout against the API the installed build points at.
 # Start from a fresh install (e2e/run.sh does that); some phones refuse to clear app data over adb.
 # Health, location and microphone prompts are left for a person; this flow never touches them.
+# Targets are testIDs (app/*.tsx), not visible text: a copy change must not break the run.
 appId: com.adapfit.app
 ---
 - runFlow: subflows/signup.yaml
 
 # Morning check-in
 - extendedWaitUntil:
-    visible: Check in
+    visible:
+      id: today-check-in
     timeout: 30000
-- tapOn: Check in
+- tapOn:
+    id: today-check-in
 - tapOn: Sleep Hours 7
 - scrollUntilVisible:
-    element: Submit Check-in
-- tapOn: Submit Check-in
-- assertVisible: Today's Recovery
+    element:
+      id: checkin-submit
+- tapOn:
+    id: checkin-submit
+- extendedWaitUntil:
+    visible: Today's Recovery
+    timeout: 30000
 - assertNotVisible: No check-in
 
 # Workout: generate, do one set, finish
-- tapOn: Start workout
+- tapOn:
+    id: today-action
 - extendedWaitUntil:
-    visible: Start Workout
+    visible:
+      id: workout-start
     timeout: 30000
 - scrollUntilVisible:
-    element: Start Workout
-- tapOn: Start Workout
-- tapOn: Complete Set
-- tapOn: Finish Workout
+    element:
+      id: workout-start
+- tapOn:
+    id: workout-start
+- tapOn:
+    id: set-complete
+- tapOn:
+    id: workout-finish
 - assertVisible: Post-Workout Feedback
-- tapOn: Submit Feedback
+- tapOn:
+    id: feedback-submit
 - assertVisible: Adaptive Maintenance.*

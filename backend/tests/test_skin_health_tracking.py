@@ -7,6 +7,7 @@ reassuring result, about skin cancer, for a photo nothing examined. What a
 phone can genuinely do is notice change, which is the "E" in ABCDE and the
 sign that most warrants a clinician.
 """
+
 import pytest
 
 from app.services.skin_health import SkinHealthService
@@ -82,8 +83,12 @@ def test_abcde_without_a_photo_assesses_only_diameter(service):
 
 
 def test_photo_features_that_worsen_count_as_change(service, mole_id):
-    service.record_measurement(mole_id, None, features={"asymmetry_score": 0.1, "border_irregularity": 0.2, "color_variation": 0.1})
-    result = service.record_measurement(mole_id, None, features={"asymmetry_score": 0.6, "border_irregularity": 0.2, "color_variation": 0.1})
+    service.record_measurement(
+        mole_id, None, features={"asymmetry_score": 0.1, "border_irregularity": 0.2, "color_variation": 0.1}
+    )
+    result = service.record_measurement(
+        mole_id, None, features={"asymmetry_score": 0.6, "border_irregularity": 0.2, "color_variation": 0.1}
+    )
     assert "Shape became less even" in result["changes"]
     assert service.get_mole(mole_id)["abcde_score"]["evolution"] == 1
 

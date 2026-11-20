@@ -5,6 +5,7 @@ Validates JWT tokens on all /api/v1/* routes.
 Public endpoints are explicitly allowlisted.
 Injects authenticated user into request.state.user.
 """
+
 from collections.abc import Awaitable, Callable
 
 from fastapi import Request, Response
@@ -87,21 +88,21 @@ def is_public_endpoint(path: str) -> bool:
 class AuthMiddleware(BaseHTTPMiddleware):
     """
     Middleware that validates JWT on all /api/v1/* routes.
-    
+
     - Extracts Bearer token from Authorization header
     - Validates JWT and decodes user payload
     - Injects user into request.state.user
     - Returns 401 for missing/invalid tokens on protected routes
     - Skips public endpoints (login, register, docs, etc.)
     """
-    
+
     async def dispatch(self, request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
         path = request.url.path
-        
+
         # Only apply to API routes
         if not path.startswith("/api/v1/"):
             return await call_next(request)
-        
+
         # Skip public endpoints
         if is_public_endpoint(path):
             return await call_next(request)
@@ -115,7 +116,7 @@ class AuthMiddleware(BaseHTTPMiddleware):
 
         # Extract Authorization header
         auth_header = request.headers.get("Authorization", "")
-        
+
         if not auth_header.startswith("Bearer "):
             return Response(
                 content='{"detail":"Missing or invalid Authorization header. Use: Bearer <token>"}',
@@ -123,10 +124,10 @@ class AuthMiddleware(BaseHTTPMiddleware):
                 media_type="application/json",
                 headers={"WWW-Authenticate": "Bearer"},
             )
-        
+
         token = auth_header[7:]  # Remove "Bearer " prefix
         payload = await decode_access_token(token)
-        
+
         if payload is None:
             return Response(
                 content='{"detail":"Invalid or expired token"}',
@@ -134,11 +135,11 @@ class AuthMiddleware(BaseHTTPMiddleware):
                 media_type="application/json",
                 headers={"WWW-Authenticate": "Bearer"},
             )
-        
+
         # Inject user into request state
         request.state.user = payload
         request.state.user_id = payload.get("sub", "")
-        
+
         # Continue to endpoint
         response = await call_next(request)
         return response

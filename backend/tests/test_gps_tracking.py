@@ -1,4 +1,5 @@
 """Recorded routes: GPS noise and jumps do not add distance, and a finished run lands in history once."""
+
 from datetime import UTC, datetime, timedelta
 
 from fastapi.testclient import TestClient
@@ -10,7 +11,13 @@ T0 = datetime(2026, 9, 1, 6, 0, tzinfo=UTC)
 
 
 def _pt(sec, lat, lon, acc=5.0, alt=None):
-    return {"lat": lat, "lon": lon, "accuracy_m": acc, "altitude": alt, "timestamp": (T0 + timedelta(seconds=sec)).isoformat()}
+    return {
+        "lat": lat,
+        "lon": lon,
+        "accuracy_m": acc,
+        "altitude": alt,
+        "timestamp": (T0 + timedelta(seconds=sec)).isoformat(),
+    }
 
 
 def test_a_run_ignores_bad_fixes_and_is_saved_once():

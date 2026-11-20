@@ -5,6 +5,7 @@ processes. Each alert must also be closable: an abandoned alert may never answer
 "SOS already active" to a user who needs help now, and every transition must
 leave one audit entry.
 """
+
 from __future__ import annotations
 
 import json
@@ -34,7 +35,9 @@ def _clear_sos_state():
 
 
 def _activate(client: TestClient, headers: dict | None = None) -> dict:
-    body = client.post("/api/v1/emergency/activate", json={"latitude": 12.97, "longitude": 77.59}, headers=headers).json()
+    body = client.post(
+        "/api/v1/emergency/activate", json={"latitude": 12.97, "longitude": 77.59}, headers=headers
+    ).json()
     assert body.get("activated") is True, body
     return body
 
@@ -56,11 +59,16 @@ def _audit_events(user_id: str) -> list[str]:
 
 def test_an_alert_activated_in_one_worker_is_confirmed_in_another(other_worker):
     # Worker A registers the contact and activates; this process confirms it.
-    results = other_worker([
-        ("POST", "/api/v1/emergency/contact", {
-            "name": "Asha", "phone": "+919876543210", "relationship": "sister", "is_primary": True}),
-        ("POST", "/api/v1/emergency/activate", {"latitude": 12.97, "longitude": 77.59}),
-    ])
+    results = other_worker(
+        [
+            (
+                "POST",
+                "/api/v1/emergency/contact",
+                {"name": "Asha", "phone": "+919876543210", "relationship": "sister", "is_primary": True},
+            ),
+            ("POST", "/api/v1/emergency/activate", {"latitude": 12.97, "longitude": 77.59}),
+        ]
+    )
     assert results[0][0] in (200, 201)
     assert results[1][1].get("activated") is True, results[1][1]
     alert_id = results[1][1]["alert_id"]
@@ -75,7 +83,8 @@ def test_an_alert_activated_in_one_worker_is_confirmed_in_another(other_worker):
     namespace = "emergency_sos.emergency_sos_service"
     rows = durable._store().fetch_namespace_sync(namespace)
     holders = [
-        key for key, payload, _seq in rows
+        key
+        for key, payload, _seq in rows
         if alert_id in json.dumps(durable._decode(durable._open(namespace, key, payload)), default=str)
     ]
     assert len(holders) == 1, f"the alert lives in {len(holders)} rows: {holders}"
@@ -108,8 +117,7 @@ def test_each_contacts_notification_outcome_is_recorded():
     _contact(c)
     activated = _activate(c)
     assert activated["contact_outcomes"] == [
-        {"name": "Asha", "phone": "+919876543210", "status": "no_channel",
-         "detail": "no SMS provider configured"}
+        {"name": "Asha", "phone": "+919876543210", "status": "no_channel", "detail": "no SMS provider configured"}
     ]
 
 

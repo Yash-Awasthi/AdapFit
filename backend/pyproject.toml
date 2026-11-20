@@ -18,6 +18,8 @@ dependencies = [
     "mediapipe==1.1.0",
     "pillow==13.0.0",
     "sentry-sdk[fastapi]==2.72.0",
+    # Local path dependency: the repo-root `src/` namespace package.
+    "adapfit-src",
     "yt-dlp>=2026.8.19",
     "defusedxml==0.7.1",
 ]
@@ -40,6 +42,9 @@ dev = [
     # scripts/build_cdsco_fdc.py only
     "pypdf",
     "mypy>=2.4.1",
+    "pytest-cov>=7.1.0",
+    # tests/test_scoring_properties.py
+    "hypothesis>=6.100",
 ]
 
 [tool.uv]
@@ -47,6 +52,9 @@ package = false
 # MediaPipe asks for the GUI OpenCV build, which needs X11 libraries a server
 # does not have; the headless build above provides the same cv2 module.
 override-dependencies = ["opencv-contrib-python; sys_platform == 'never'"]
+
+[tool.uv.sources]
+adapfit-src = { path = "..", editable = true }
 
 [tool.ruff]
 target-version = "py314"

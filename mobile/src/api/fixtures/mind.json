@@ -1,0 +1,19 @@
+{
+  "group": "mind",
+  "operations": {
+    "GET /api/v1/mental-health": {
+      "__schema": "MoodTrendResponse",
+      "body": {
+        "avg_anxiety": 1.0,
+        "avg_energy": 1.0,
+        "avg_mood": 1.0,
+        "count": 1,
+        "entries": [
+          {}
+        ],
+        "mood_trend": "Mood Trend",
+        "user_id": "User Id"
+      }
+    }
+  }
+}

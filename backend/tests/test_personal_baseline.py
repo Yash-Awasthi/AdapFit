@@ -6,6 +6,7 @@ generic: the baseline moves toward the user's measured values as readings
 accumulate, and two users with the same reading but different histories get
 different scores.
 """
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -93,12 +94,15 @@ def test_logging_recovery_refreshes_the_stored_baseline():
     before = c.get(f"/api/v1/users/{user_id}/baselines")
 
     for day in range(1, 8):
-        r = c.post("/api/v1/recovery-logs", json={
-            "user_id": user_id,
-            "log_date": f"2026-03-0{day}",
-            "wearable_data": {"hrv_rmssd": 95, "sleep_duration_hours": 8.0, "resting_heart_rate": 48},
-            "subjective_checkin": {"soreness": 2, "fatigue": 2, "stress": 2},
-        })
+        r = c.post(
+            "/api/v1/recovery-logs",
+            json={
+                "user_id": user_id,
+                "log_date": f"2026-03-0{day}",
+                "wearable_data": {"hrv_rmssd": 95, "sleep_duration_hours": 8.0, "resting_heart_rate": 48},
+                "subjective_checkin": {"soreness": 2, "fatigue": 2, "stress": 2},
+            },
+        )
         assert r.status_code == 201, r.text
 
     after = c.get(f"/api/v1/users/{user_id}/baselines")

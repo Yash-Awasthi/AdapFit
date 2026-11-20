@@ -1,4 +1,5 @@
 """Goal tracking: set goals, track progress, milestones, and celebrations."""
+
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -134,15 +135,25 @@ async def list_goals(user_id: str = Query("default"), status: str | None = Query
         elif progress >= 25:
             celebration = CELEBRATIONS[25]
 
-        results.append(GoalResponse(
-            id=g["id"], name=g["name"], description=g["description"],
-            goal_type=g["goal_type"], target_value=g["target_value"],
-            target_unit=g["target_unit"], current_value=g["current_value"],
-            progress_pct=round(progress, 1), status=g["status"],
-            milestones_achieved=achieved, streak_days=streak_info["current"],
-            best_streak=streak_info["best"], created_at=g["created_at"],
-            deadline=g["deadline"], celebration=celebration,
-        ))
+        results.append(
+            GoalResponse(
+                id=g["id"],
+                name=g["name"],
+                description=g["description"],
+                goal_type=g["goal_type"],
+                target_value=g["target_value"],
+                target_unit=g["target_unit"],
+                current_value=g["current_value"],
+                progress_pct=round(progress, 1),
+                status=g["status"],
+                milestones_achieved=achieved,
+                streak_days=streak_info["current"],
+                best_streak=streak_info["best"],
+                created_at=g["created_at"],
+                deadline=g["deadline"],
+                celebration=celebration,
+            )
+        )
 
     if status:
         results = [r for r in results if r.status == status]
@@ -183,11 +194,19 @@ async def create_goal(request: GoalCreate, user_id: str = Query("default")):
     goal_streaks[gid] = {"current": 0, "best": 0, "last_date": ""}
 
     return GoalResponse(
-        id=gid, name=goal["name"], description=goal["description"],
-        goal_type=goal["goal_type"], target_value=goal["target_value"],
-        target_unit=goal["target_unit"], current_value=0,
-        progress_pct=0, status="active", milestones_achieved=[],
-        streak_days=0, best_streak=0, created_at=goal["created_at"],
+        id=gid,
+        name=goal["name"],
+        description=goal["description"],
+        goal_type=goal["goal_type"],
+        target_value=goal["target_value"],
+        target_unit=goal["target_unit"],
+        current_value=0,
+        progress_pct=0,
+        status="active",
+        milestones_achieved=[],
+        streak_days=0,
+        best_streak=0,
+        created_at=goal["created_at"],
         deadline=goal["deadline"],
     )
 
@@ -234,13 +253,21 @@ async def update_goal_progress(goal_id: str, update: GoalUpdate, user_id: str = 
         celebration = CELEBRATIONS[25]
 
     return GoalResponse(
-        id=goal["id"], name=goal["name"], description=goal["description"],
-        goal_type=goal["goal_type"], target_value=goal["target_value"],
-        target_unit=goal["target_unit"], current_value=goal["current_value"],
-        progress_pct=round(min(100, max(0, progress)), 1), status=goal["status"],
-        milestones_achieved=achieved, streak_days=streak_info["current"],
-        best_streak=streak_info["best"], created_at=goal["created_at"],
-        deadline=goal["deadline"], celebration=celebration,
+        id=goal["id"],
+        name=goal["name"],
+        description=goal["description"],
+        goal_type=goal["goal_type"],
+        target_value=goal["target_value"],
+        target_unit=goal["target_unit"],
+        current_value=goal["current_value"],
+        progress_pct=round(min(100, max(0, progress)), 1),
+        status=goal["status"],
+        milestones_achieved=achieved,
+        streak_days=streak_info["current"],
+        best_streak=streak_info["best"],
+        created_at=goal["created_at"],
+        deadline=goal["deadline"],
+        celebration=celebration,
     )
 
 

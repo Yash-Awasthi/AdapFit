@@ -34,6 +34,15 @@ for (const file of [...walk(join(root, 'app')), ...walk(join(root, 'src'))]) {
   }
 }
 
+// The section file must stay data: a component or a hook in here cannot be
+// type-checked by this script and would drift out of sync with the screens.
+const sectionsSource = readFileSync(join(root, 'src', 'navigation', 'sections.ts'), 'utf8');
+for (const forbidden of ['React.createElement', 'useState', 'useEffect', "from 'react-native'", 'export default']) {
+  if (sectionsSource.includes(forbidden)) errors.push(`sections.ts: contains ${forbidden}`);
+}
+if (/<[A-Z]/.test(sectionsSource)) errors.push('sections.ts: contains JSX');
+if (/^import (?!type).*from 'react'/m.test(sectionsSource)) errors.push('sections.ts: imports a React value');
+
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);

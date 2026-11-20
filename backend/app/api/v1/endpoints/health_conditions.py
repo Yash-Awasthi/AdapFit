@@ -29,51 +29,109 @@ _episodes = durable_dict("app.api.v1.endpoints.health_conditions._episodes")  # 
 # === ENUMS & CONSTANTS ===
 
 CHRONIC_CONDITIONS = [
-    "diabetes_type1", "diabetes_type2", "hypertension", "hypotension",
-    "heart_disease", "heart_failure", "arrhythmia",
-    "asthma", "copd", "pulmonary_fibrosis",
-    "thyroid_hyper", "thyroid_hypo",  # hyperthyroidism, hypothyroidism
-    "liver_disease", "liver_fatty", "liver_cirrhosis",
-    "kidney_disease", "kidney_stones",
-    "arthritis_rheumatoid", "arthritis_osteo", "ankylosing_spondylitis",
-    "hernia_inguinal", "hernia_umbilical", "hernia_disc",
-    "osteoporosis", "osteopenia",
-    "fibromyalgia", "chronic_fatigue",
-    "crohns", "ulcerative_colitis", "ibs",
-    "pcos", "endometriosis",
-    "epilepsy", "migraine_chronic",
-    "sleep_apnea", "insomnia_chronic",
-    "depression", "anxiety_disorder", "ptsd",
-    "scoliosis", "kyphosis", "lordosis",
-    "rotator_cuff_injury", "tennis_elbow", "plantar_fasciitis",
-    "acl_reconstruction", "meniscus_tear", "disc_herniation_l4l5",
-    "blood_clot_history", "dvt",
+    "diabetes_type1",
+    "diabetes_type2",
+    "hypertension",
+    "hypotension",
+    "heart_disease",
+    "heart_failure",
+    "arrhythmia",
+    "asthma",
+    "copd",
+    "pulmonary_fibrosis",
+    "thyroid_hyper",
+    "thyroid_hypo",  # hyperthyroidism, hypothyroidism
+    "liver_disease",
+    "liver_fatty",
+    "liver_cirrhosis",
+    "kidney_disease",
+    "kidney_stones",
+    "arthritis_rheumatoid",
+    "arthritis_osteo",
+    "ankylosing_spondylitis",
+    "hernia_inguinal",
+    "hernia_umbilical",
+    "hernia_disc",
+    "osteoporosis",
+    "osteopenia",
+    "fibromyalgia",
+    "chronic_fatigue",
+    "crohns",
+    "ulcerative_colitis",
+    "ibs",
+    "pcos",
+    "endometriosis",
+    "epilepsy",
+    "migraine_chronic",
+    "sleep_apnea",
+    "insomnia_chronic",
+    "depression",
+    "anxiety_disorder",
+    "ptsd",
+    "scoliosis",
+    "kyphosis",
+    "lordosis",
+    "rotator_cuff_injury",
+    "tennis_elbow",
+    "plantar_fasciitis",
+    "acl_reconstruction",
+    "meniscus_tear",
+    "disc_herniation_l4l5",
+    "blood_clot_history",
+    "dvt",
 ]
 
 DISABILITY_TYPES = [
-    "mobility_limited", "wheelchair_user", "amputee_upper", "amputee_lower",
-    "visual_impairment", "blind", "hearing_impaired", "deaf",
-    "cerebral_palsy", "spinal_cord_injury", "multiple_sclerosis",
-    "muscular_dystrophy", "parkinsons", "stroke_aftermath",
-    "chronic_pain", "joint_replacement_hip", "joint_replacement_knee",
+    "mobility_limited",
+    "wheelchair_user",
+    "amputee_upper",
+    "amputee_lower",
+    "visual_impairment",
+    "blind",
+    "hearing_impaired",
+    "deaf",
+    "cerebral_palsy",
+    "spinal_cord_injury",
+    "multiple_sclerosis",
+    "muscular_dystrophy",
+    "parkinsons",
+    "stroke_aftermath",
+    "chronic_pain",
+    "joint_replacement_hip",
+    "joint_replacement_knee",
 ]
 
 MEDICATION_CATEGORIES = [
-    "blood_pressure", "diabetes", "thyroid", "cholesterol",
-    "anticoagulant", "painkiller", "anti_inflammatory",
-    "antidepressant", "anxiety", "sleep_aid",
-    "asthma_inhaler", "corticosteroid",
-    "antibiotic", "antifungal",
-    "supplement_vitamin", "supplement_mineral", "supplement_protein",
-    "hormone", "contraceptive",
-    "liver_support", "kidney_support",
-    "muscle_relaxant", "nerve_pain",
+    "blood_pressure",
+    "diabetes",
+    "thyroid",
+    "cholesterol",
+    "anticoagulant",
+    "painkiller",
+    "anti_inflammatory",
+    "antidepressant",
+    "anxiety",
+    "sleep_aid",
+    "asthma_inhaler",
+    "corticosteroid",
+    "antibiotic",
+    "antifungal",
+    "supplement_vitamin",
+    "supplement_mineral",
+    "supplement_protein",
+    "hormone",
+    "contraceptive",
+    "liver_support",
+    "kidney_support",
+    "muscle_relaxant",
+    "nerve_pain",
 ]
 
 FEVER_SEVERITY = ["mild_37_5", "moderate_38_39", "high_39_40", "severe_40plus"]
 
 
 # === MODELS ===
+
 
 class ConditionLog(BaseModel):
     condition_id: str = Field(..., description="Condition from CHRONIC_CONDITIONS or custom")
@@ -206,13 +264,17 @@ MEDICATION_EXERCISE_INTERACTIONS = {
     "antidepressant_ssri": {"effect": "fatigue_dizziness", "adjustment": "slower_progression"},
     "insulin": {"effect": "hypoglycemia_risk", "adjustment": "carry_glucose_be_ready"},
     "diuretic": {"effect": "dehydration_risk", "adjustment": "extra_hydration_monitor_electrolytes"},
-    "muscle_relaxant": {"effect": "drowsiness_impaired_coordination", "adjustment": "no_heavy_machinery_or_barbell_overhead"},
+    "muscle_relaxant": {
+        "effect": "drowsiness_impaired_coordination",
+        "adjustment": "no_heavy_machinery_or_barbell_overhead",
+    },
     "painkiller_opioid": {"effect": "impaired_pain_perception", "adjustment": "very_reduced_load_do_not_push_through"},
     "thyroid_medication": {"effect": "heart_rate_changes", "adjustment": "monitor_rhr_titrate_exercise_gradually"},
 }
 
 
 # === ENDPOINTS ===
+
 
 @router.post("/conditions")
 async def log_condition(req: ConditionLog, user_id: str = Query("default")):
@@ -236,11 +298,13 @@ async def log_medication(req: MedicationLog, user_id: str = Query("default")):
     for cat in MEDICATION_EXERCISE_INTERACTIONS:
         if cat in req.name.lower() or cat in req.category.lower():
             interaction = MEDICATION_EXERCISE_INTERACTIONS[cat]
-            warnings.append({
-                "medication": req.name,
-                "effect": interaction["effect"],
-                "adjustment": interaction["adjustment"],
-            })
+            warnings.append(
+                {
+                    "medication": req.name,
+                    "effect": interaction["effect"],
+                    "adjustment": interaction["adjustment"],
+                }
+            )
 
     return {"logged": True, "record": record, "exercise_warnings": warnings}
 
@@ -257,11 +321,13 @@ async def get_medication_schedule(user_id: str = Query("default")):
     for med in meds:
         for time_slot in med.get("time_of_day", []):
             if time_slot in schedule:
-                schedule[time_slot].append({
-                    "name": med["name"],
-                    "dosage": med["dosage"],
-                    "with_food": med.get("with_food", False),
-                })
+                schedule[time_slot].append(
+                    {
+                        "name": med["name"],
+                        "dosage": med["dosage"],
+                        "with_food": med.get("with_food", False),
+                    }
+                )
     return {"schedule": schedule, "total_medications": len(meds)}
 
 
@@ -299,8 +365,7 @@ async def get_exercise_restrictions(user_id: str = Query("default")):
         for cat, interaction in MEDICATION_EXERCISE_INTERACTIONS.items():
             if cat in med.get("name", "").lower():
                 restrictions["warnings"].append(
-                    f"Medication: {med['name']} — {interaction['effect']}. "
-                    f"Adjustment: {interaction['adjustment']}"
+                    f"Medication: {med['name']} — {interaction['effect']}. Adjustment: {interaction['adjustment']}"
                 )
 
     # Deduplicate
@@ -340,7 +405,9 @@ async def get_health_profile_summary(user_id: str = Query("default")):
     elif len(active_conditions) >= 1:
         risk_level = "moderate"
 
-    recent_episodes = [e for e in episodes if e.get("start_date", "") >= (datetime.now(UTC) - timedelta(days=14)).isoformat()[:10]]
+    recent_episodes = [
+        e for e in episodes if e.get("start_date", "") >= (datetime.now(UTC) - timedelta(days=14)).isoformat()[:10]
+    ]
 
     return {
         "active_conditions": len(active_conditions),

@@ -46,29 +46,32 @@ async def create_recovery_log(req: RecoveryCalculationRequest):
         wd = req.wearable_data
         sc = req.subjective_checkin
         resting_hr = wd.resting_heart_rate if wd else None
-        await storage.add_recovery_log(req.user_id, {
-            "recovery_score": response.recovery_score,
-            "readiness_state": response.readiness_state.value,
-            "hrv_rmssd": wd.hrv_rmssd if wd else None,
-            "sleep_duration_hours": wd.sleep_duration_hours if wd else None,
-            "sleep_efficiency_pct": wd.sleep_efficiency_pct if wd else None,
-            "hrv_z_score": response.metrics_breakdown.hrv_z_score,
-            "sleep_score": response.metrics_breakdown.sleep_score,
-            "subjective_score": response.metrics_breakdown.subjective_score,
-            "resting_heart_rate": resting_hr,
-            # Stored rather than recomputed downstream: the decision rules read
-            # this field, and the baseline it was measured against moves.
-            "resting_hr_delta": (resting_hr - baseline.rhr_baseline) if resting_hr is not None else None,
-            "steps": wd.steps if wd else None,
-            "active_calories": wd.active_calories if wd else None,
-            "soreness_score": sc.soreness if sc else None,
-            "fatigue_score": sc.fatigue if sc else None,
-            "stress_score": sc.stress if sc else None,
-            "sore_muscle_groups": sc.sore_muscle_groups if sc else [],
-            "pain_flagged": getattr(sc, "pain_flagged", False) if sc else False,
-            "illness_flagged": getattr(sc, "illness_flagged", False) if sc else False,
-            "log_date": req.log_date,
-        })
+        await storage.add_recovery_log(
+            req.user_id,
+            {
+                "recovery_score": response.recovery_score,
+                "readiness_state": response.readiness_state.value,
+                "hrv_rmssd": wd.hrv_rmssd if wd else None,
+                "sleep_duration_hours": wd.sleep_duration_hours if wd else None,
+                "sleep_efficiency_pct": wd.sleep_efficiency_pct if wd else None,
+                "hrv_z_score": response.metrics_breakdown.hrv_z_score,
+                "sleep_score": response.metrics_breakdown.sleep_score,
+                "subjective_score": response.metrics_breakdown.subjective_score,
+                "resting_heart_rate": resting_hr,
+                # Stored rather than recomputed downstream: the decision rules read
+                # this field, and the baseline it was measured against moves.
+                "resting_hr_delta": (resting_hr - baseline.rhr_baseline) if resting_hr is not None else None,
+                "steps": wd.steps if wd else None,
+                "active_calories": wd.active_calories if wd else None,
+                "soreness_score": sc.soreness if sc else None,
+                "fatigue_score": sc.fatigue if sc else None,
+                "stress_score": sc.stress if sc else None,
+                "sore_muscle_groups": sc.sore_muscle_groups if sc else [],
+                "pain_flagged": getattr(sc, "pain_flagged", False) if sc else False,
+                "illness_flagged": getattr(sc, "illness_flagged", False) if sc else False,
+                "log_date": req.log_date,
+            },
+        )
 
         # Today's reading is part of tomorrow's normal.
         await personal_baseline.refresh(req.user_id)
@@ -94,9 +97,15 @@ async def list_recovery_logs(user_id: str, days: int = 28):
 
 def _domain(name: str, score, insight: str) -> dict:
     available = score is not None
-    return {"name": name, "score": round(score) if available else 0, "weight": 0, "weighted_score": 0,
-            "status": ("good" if score >= 70 else "moderate" if score >= 40 else "low") if available else "no_data",
-            "insight": insight, "data_available": available}
+    return {
+        "name": name,
+        "score": round(score) if available else 0,
+        "weight": 0,
+        "weighted_score": 0,
+        "status": ("good" if score >= 70 else "moderate" if score >= 40 else "low") if available else "no_data",
+        "insight": insight,
+        "data_available": available,
+    }
 
 
 @router.get("/today")
@@ -109,9 +118,17 @@ async def recovery_today(user_id: str, day: str | None = Query(None, pattern=r"^
 
     logs = await storage.get_recovery_logs(user_id, 1)
     if not logs or str(logs[-1].get("log_date", ""))[:10] != (day or date.today().isoformat()):
-        return {"overall_score": None, "recovery_level": "no_data", "domains": [], "cross_domain_insights": [],
-                "recommendations": [], "training_recommendation": "Complete a morning check-in to get today's recovery.",
-                "confidence": "low", "data_completeness": 0, "calculated_at": None}
+        return {
+            "overall_score": None,
+            "recovery_level": "no_data",
+            "domains": [],
+            "cross_domain_insights": [],
+            "recommendations": [],
+            "training_recommendation": "Complete a morning check-in to get today's recovery.",
+            "confidence": "low",
+            "data_completeness": 0,
+            "calculated_at": None,
+        }
     log = logs[-1]
     history = await storage.get_recovery_logs(user_id, personal_baseline.WINDOW_DAYS)
     workload = await storage.get_workload_history(user_id, HISTORY_ENTRIES)
@@ -122,32 +139,63 @@ async def recovery_today(user_id: str, day: str | None = Query(None, pattern=r"^
     hrv, z = log.get("hrv_rmssd"), log.get("hrv_z_score")
     rhr, rhr_delta = log.get("resting_heart_rate"), log.get("resting_hr_delta")
     domains = [
-        _domain("hrv", None if z is None else RecoveryEngine.hrv_score_from_z(z),
-                f"HRV {hrv:.0f} ms, {z:+.1f} SD from your normal of {base['hrv_mean_rmssd']:.0f} ms."
-                if hrv is not None and z is not None else "No HRV in today's check-in."),
-        _domain("sleep", log.get("sleep_score"),
-                f"{log['sleep_duration_hours']}h against your usual {base['sleep_target_hours']}h."
-                if log.get("sleep_duration_hours") is not None else "No sleep in today's check-in."),
-        _domain("subjective", log.get("subjective_score"),
-                "From your soreness, fatigue and stress ratings." if log.get("subjective_score") is not None
-                else "No soreness, fatigue or stress ratings today."),
-        _domain("heart_rate", None if rhr_delta is None else max(0, min(100, 70 - rhr_delta * 6)),
-                f"Resting HR {rhr:.0f} bpm, {rhr_delta:+.0f} from your normal." if rhr_delta is not None and rhr is not None
-                else "No resting heart rate today."),
-        _domain("training_load", None if acwr is None else max(0, 100 - abs(acwr - 1.05) * 120),
-                f"This week's load is {acwr:.2f}x your 4-week average." if acwr is not None
-                else "No training logged in the last 4 weeks."),
+        _domain(
+            "hrv",
+            None if z is None else RecoveryEngine.hrv_score_from_z(z),
+            f"HRV {hrv:.0f} ms, {z:+.1f} SD from your normal of {base['hrv_mean_rmssd']:.0f} ms."
+            if hrv is not None and z is not None
+            else "No HRV in today's check-in.",
+        ),
+        _domain(
+            "sleep",
+            log.get("sleep_score"),
+            f"{log['sleep_duration_hours']}h against your usual {base['sleep_target_hours']}h."
+            if log.get("sleep_duration_hours") is not None
+            else "No sleep in today's check-in.",
+        ),
+        _domain(
+            "subjective",
+            log.get("subjective_score"),
+            "From your soreness, fatigue and stress ratings."
+            if log.get("subjective_score") is not None
+            else "No soreness, fatigue or stress ratings today.",
+        ),
+        _domain(
+            "heart_rate",
+            None if rhr_delta is None else max(0, min(100, 70 - rhr_delta * 6)),
+            f"Resting HR {rhr:.0f} bpm, {rhr_delta:+.0f} from your normal."
+            if rhr_delta is not None and rhr is not None
+            else "No resting heart rate today.",
+        ),
+        _domain(
+            "training_load",
+            None if acwr is None else max(0, 100 - abs(acwr - 1.05) * 120),
+            f"This week's load is {acwr:.2f}x your 4-week average."
+            if acwr is not None
+            else "No training logged in the last 4 weeks.",
+        ),
     ]
     priority = {"REST": "high", "RECOVER": "high", "REDUCE": "medium", "TRAIN": "low"}[result.decision.value]
-    recommendations = [{"priority": priority, "category": "training", "message": result.headline,
-                        "rationale": "; ".join(result.reasons)}]
-    recommendations += [{"priority": "high", "category": "caution", "message": c, "rationale": ""} for c in result.cautions]
+    recommendations = [
+        {
+            "priority": priority,
+            "category": "training",
+            "message": result.headline,
+            "rationale": "; ".join(result.reasons),
+        }
+    ]
+    recommendations += [
+        {"priority": "high", "category": "caution", "message": c, "rationale": ""} for c in result.cautions
+    ]
     if base["confidence"] < 1:
-        recommendations.append({
-            "priority": "low", "category": "baseline",
-            "message": f"Your personal baseline is {round(base['confidence'] * 100)}% built.",
-            "rationale": f"It uses {base['sample_counts']['hrv']} HRV readings so far; 14 make it fully yours.",
-        })
+        recommendations.append(
+            {
+                "priority": "low",
+                "category": "baseline",
+                "message": f"Your personal baseline is {round(base['confidence'] * 100)}% built.",
+                "rationale": f"It uses {base['sample_counts']['hrv']} HRV readings so far; 14 make it fully yours.",
+            }
+        )
     score = log.get("recovery_score")
     return {
         "overall_score": score,

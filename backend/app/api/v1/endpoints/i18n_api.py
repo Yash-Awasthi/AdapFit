@@ -1,4 +1,5 @@
 """Internationalization — translation strings, RTL support, locale formatting."""
+
 from fastapi import APIRouter
 
 from app.services.i18n import (

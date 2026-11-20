@@ -7,6 +7,7 @@ caller's token before routing, so a request naming someone else reads and
 writes the caller's own record instead. These tests pin that down for every
 route template the app registers, not just a sampled few.
 """
+
 import json
 
 import pytest

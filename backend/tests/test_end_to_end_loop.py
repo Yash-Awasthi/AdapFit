@@ -9,6 +9,7 @@ The loop the product is built around, exercised the way the app drives it.
 Runs with the development auth bypass switched off, so it also proves that two
 accounts on the same server never see each other's numbers.
 """
+
 import pytest
 from fastapi.testclient import TestClient
 

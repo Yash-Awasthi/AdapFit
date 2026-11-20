@@ -1,4 +1,5 @@
 """ML, NLP, vector store, agent, workflow behavior contract."""
+
 import asyncio
 
 import pytest
@@ -15,6 +16,7 @@ from core_engine import (
 )
 
 # --- Core engine math ---
+
 
 def test_hrv_zscore():
     z, s = compute_hrv_zscore(55.0, 50.0, 10.0)
@@ -38,6 +40,7 @@ def test_injury_risk_extremes():
 
 # --- ML engine ---
 
+
 def test_hrv_forecast_trend():
     r = ml_engine.forecast_hrv([45, 48, 50, 52, 55, 58, 60], 7)
     assert r["trend"] == "improving" and len(r["forecast"]) == 7
@@ -48,14 +51,17 @@ def test_anomaly_detection_values():
     assert r["anomaly_count"] >= 1
 
 
-
 # --- NLP pipeline ---
 
-@pytest.mark.parametrize("text,expected", [
-    ("Great session, felt amazing!", "positive"),
-    ("Terrible workout, pain in shoulder", "negative"),
-    ("", "neutral"),
-])
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("Great session, felt amazing!", "positive"),
+        ("Terrible workout, pain in shoulder", "negative"),
+        ("", "neutral"),
+    ],
+)
 def test_sentiment(text, expected):
     assert nlp_pipeline.analyze_sentiment(text)["sentiment"] == expected
 
@@ -76,21 +82,39 @@ def test_goal_parsing():
 
 # --- Vector store ---
 
+
 def test_semantic_search():
     store = VectorStore()
-    store.initialize([
-        {"id": "bench", "name": "Bench Press", "primary_muscles": ["chest"],
-         "equipment": "barbell", "category": "strength", "mechanic": "compound",
-         "gif_url": "", "axial_loading_rating": 2},
-        {"id": "curl", "name": "Bicep Curl", "primary_muscles": ["biceps"],
-         "equipment": "dumbbells", "category": "strength", "mechanic": "isolation",
-         "gif_url": "", "axial_loading_rating": 1},
-    ])
+    store.initialize(
+        [
+            {
+                "id": "bench",
+                "name": "Bench Press",
+                "primary_muscles": ["chest"],
+                "equipment": "barbell",
+                "category": "strength",
+                "mechanic": "compound",
+                "gif_url": "",
+                "axial_loading_rating": 2,
+            },
+            {
+                "id": "curl",
+                "name": "Bicep Curl",
+                "primary_muscles": ["biceps"],
+                "equipment": "dumbbells",
+                "category": "strength",
+                "mechanic": "isolation",
+                "gif_url": "",
+                "axial_loading_rating": 1,
+            },
+        ]
+    )
     r = store.semantic_search("chest press", top_k=1)
     assert r[0]["id"] == "bench"
 
 
 # --- Agent ---
+
 
 def test_evolution_record_and_report():
     uid = "test-evo-" + str(id(evolution_engine))

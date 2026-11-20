@@ -27,10 +27,9 @@ class DeficitRequest(BaseModel):
 async def get_rehab_plan(request: RehabPlanRequest):
     """Generate personalized stroke rehabilitation plan"""
     from app.services.stroke_rehab import stroke_rehab_service
+
     plan = stroke_rehab_service.get_rehab_plan(
-        stroke_date=request.stroke_date,
-        affected_side=request.affected_side,
-        deficits=request.deficits
+        stroke_date=request.stroke_date, affected_side=request.affected_side, deficits=request.deficits
     )
     return {"success": True, "data": plan}
 
@@ -39,6 +38,7 @@ async def get_rehab_plan(request: RehabPlanRequest):
 async def assess_progress(request: ProgressRequest):
     """Analyze rehabilitation progress over time"""
     from app.services.stroke_rehab import stroke_rehab_service
+
     analysis = stroke_rehab_service.assess_progress(request.sessions)
     return {"success": True, "data": analysis}
 
@@ -47,9 +47,9 @@ async def assess_progress(request: ProgressRequest):
 async def get_exercises_for_deficit(request: DeficitRequest):
     """Get targeted exercises for specific deficit"""
     from app.services.stroke_rehab import stroke_rehab_service
+
     exercises = stroke_rehab_service.get_exercise_for_deficit(
-        deficit_type=request.deficit_type,
-        severity=request.severity
+        deficit_type=request.deficit_type, severity=request.severity
     )
     return {"success": True, "data": exercises, "count": len(exercises)}
 
@@ -58,6 +58,7 @@ async def get_exercises_for_deficit(request: DeficitRequest):
 async def get_motor_exercises(category: str | None = None):
     """Get motor rehabilitation exercises"""
     from app.services.stroke_rehab import stroke_rehab_service
+
     if category and category in stroke_rehab_service.motor_exercises:
         return {"success": True, "data": stroke_rehab_service.motor_exercises[category]}
     return {"success": True, "data": stroke_rehab_service.motor_exercises}
@@ -67,6 +68,7 @@ async def get_motor_exercises(category: str | None = None):
 async def get_cognitive_exercises(domain: str | None = None):
     """Get cognitive rehabilitation exercises"""
     from app.services.stroke_rehab import stroke_rehab_service
+
     if domain and domain in stroke_rehab_service.cognitive_exercises:
         return {"success": True, "data": stroke_rehab_service.cognitive_exercises[domain]}
     return {"success": True, "data": stroke_rehab_service.cognitive_exercises}
@@ -76,6 +78,7 @@ async def get_cognitive_exercises(domain: str | None = None):
 async def get_speech_exercises(type: str | None = None):
     """Get speech therapy exercises"""
     from app.services.stroke_rehab import stroke_rehab_service
+
     if type and type in stroke_rehab_service.speech_exercises:
         return {"success": True, "data": stroke_rehab_service.speech_exercises[type]}
     return {"success": True, "data": stroke_rehab_service.speech_exercises}
@@ -85,6 +88,7 @@ async def get_speech_exercises(type: str | None = None):
 async def get_fitness_program(phase: str | None = None):
     """Get fitness programs for stroke recovery"""
     from app.services.stroke_rehab import stroke_rehab_service
+
     return {"success": True, "data": stroke_rehab_service.fitness_programs}
 
 
@@ -92,6 +96,7 @@ async def get_fitness_program(phase: str | None = None):
 async def get_brain_exercises():
     """Get neuroplasticity-based brain exercises"""
     from app.services.stroke_rehab import stroke_rehab_service
+
     return {"success": True, "data": stroke_rehab_service.brain_exercises}
 
 
@@ -99,6 +104,7 @@ async def get_brain_exercises():
 async def get_neuroplasticity_tips():
     """Get evidence-based neuroplasticity optimization tips"""
     from app.services.stroke_rehab import stroke_rehab_service
+
     tips = stroke_rehab_service.get_neuroplasticity_tips()
     return {"success": True, "data": tips}
 
@@ -107,4 +113,5 @@ async def get_neuroplasticity_tips():
 async def get_rehab_phases():
     """Get information about rehabilitation phases"""
     from app.services.stroke_rehab import stroke_rehab_service
+
     return {"success": True, "data": stroke_rehab_service.rehab_phases}

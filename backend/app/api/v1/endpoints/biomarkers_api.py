@@ -30,7 +30,10 @@ async def add_reading(req: ReadingRequest):
 
 @router.get("/summary")
 async def summary():
-    return {"tests": lab_results.summary(), "note": "Ranges come from your report where you entered them. Only a doctor can interpret results."}
+    return {
+        "tests": lab_results.summary(),
+        "note": "Ranges come from your report where you entered them. Only a doctor can interpret results.",
+    }
 
 
 @router.delete("/readings/{reading_id}")

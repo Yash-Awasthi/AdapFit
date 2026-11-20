@@ -4,6 +4,7 @@ Accepts a base64 JPEG, runs MediaPipe Pose to extract landmarks, computes the
 exercise-relevant joint angle, and scores form using the existing rule-based
 scorer in app.services.pose_estimation.
 """
+
 from __future__ import annotations
 
 import base64
@@ -29,8 +30,12 @@ POSE_MODEL = Path(__file__).resolve().parents[3] / "data" / "pose_landmarker_ful
 try:
     import mediapipe as mp
     from mediapipe.tasks.python import BaseOptions, vision
-    _pose_model = vision.PoseLandmarker.create_from_options(vision.PoseLandmarkerOptions(
-        base_options=BaseOptions(model_asset_path=str(POSE_MODEL)), running_mode=vision.RunningMode.IMAGE))
+
+    _pose_model = vision.PoseLandmarker.create_from_options(
+        vision.PoseLandmarkerOptions(
+            base_options=BaseOptions(model_asset_path=str(POSE_MODEL)), running_mode=vision.RunningMode.IMAGE
+        )
+    )
 except Exception:
     _pose_model = None
 
@@ -149,7 +154,8 @@ async def analyze_form(req: FormCheckRequest):
 
     if not req.image_base64 or len(req.image_base64) < 100:
         return FormCheckResponse(
-            detected=False, exercise_id=req.exercise_id,
+            detected=False,
+            exercise_id=req.exercise_id,
             message="No image received — capture a full-body frame first.",
         )
 
@@ -162,28 +168,36 @@ async def analyze_form(req: FormCheckRequest):
         landmarks = _decode_landmarks(image_bytes)
     except Exception:
         return FormCheckResponse(
-            detected=False, exercise_id=req.exercise_id,
+            detected=False,
+            exercise_id=req.exercise_id,
             message="Couldn't read that image — try a clearer, well-lit frame.",
         )
     if landmarks is None:
         return FormCheckResponse(
-            detected=False, exercise_id=req.exercise_id,
+            detected=False,
+            exercise_id=req.exercise_id,
             message="No person detected in frame — step back so your full body is visible.",
         )
 
     angle_fn = EXERCISE_ANGLES.get(req.exercise_id)
     if angle_fn is None:
         return FormCheckResponse(
-            detected=True, exercise_id=req.exercise_id,
+            detected=True,
+            exercise_id=req.exercise_id,
             message=f"Form scoring isn't tuned for '{req.exercise_id}' yet.",
         )
 
     angle = angle_fn(landmarks)
 
-    joint_key = "elbow" if req.exercise_id in ("bench-press", "barbell-row", "push-up", "pull-up", "overhead-press", "bicep-curl") else (
-        "knee" if req.exercise_id in ("barbell-back-squat", "lunge") else (
-        "back" if req.exercise_id == "deadlift" else "elbow"
-    ))
+    joint_key = (
+        "elbow"
+        if req.exercise_id in ("bench-press", "barbell-row", "push-up", "pull-up", "overhead-press", "bicep-curl")
+        else (
+            "knee"
+            if req.exercise_id in ("barbell-back-squat", "lunge")
+            else ("back" if req.exercise_id == "deadlift" else "elbow")
+        )
+    )
     assessment = score_form(req.exercise_id, {joint_key: angle})
 
     return FormCheckResponse(
@@ -214,10 +228,15 @@ async def analyze_form_batch(req: BatchFormCheckRequest):
     if angle_fn is None:
         raise HTTPException(status_code=400, detail=f"Form scoring isn't tuned for '{req.exercise_id}'")
 
-    joint_key = "elbow" if req.exercise_id in ("bench-press", "barbell-row", "push-up", "pull-up", "overhead-press", "bicep-curl") else (
-        "knee" if req.exercise_id in ("barbell-back-squat", "lunge") else (
-        "back" if req.exercise_id == "deadlift" else "elbow"
-    ))
+    joint_key = (
+        "elbow"
+        if req.exercise_id in ("bench-press", "barbell-row", "push-up", "pull-up", "overhead-press", "bicep-curl")
+        else (
+            "knee"
+            if req.exercise_id in ("barbell-back-squat", "lunge")
+            else ("back" if req.exercise_id == "deadlift" else "elbow")
+        )
+    )
 
     # Squat/lunge count on knee flexion (bottom = ~90°); push/curl count on elbow extension
     machine = RepStateMachine(
@@ -254,15 +273,17 @@ async def analyze_form_batch(req: BatchFormCheckRequest):
             suggestions.extend(assessment.suggestions)
 
         step = machine.process(angle, grade)
-        results.append(BatchFrameResult(
-            frame_index=i,
-            detected=True,
-            angle=round(angle, 1),
-            grade=grade,
-            rep_count=step["count"],
-            rep_completed=step["rep_completed"],
-            rep_state=step["state"],
-        ))
+        results.append(
+            BatchFrameResult(
+                frame_index=i,
+                detected=True,
+                angle=round(angle, 1),
+                grade=grade,
+                rep_count=step["count"],
+                rep_completed=step["rep_completed"],
+                rep_state=step["state"],
+            )
+        )
 
     grade_dist: dict[str, int] = {}
     for g in all_grades:
@@ -272,7 +293,9 @@ async def analyze_form_batch(req: BatchFormCheckRequest):
     if all_grades:
         order = {"A": 5, "B": 4, "C": 3, "D": 2, "F": 1}
         avg = sum(order.get(g, 0) for g in all_grades) / len(all_grades)
-        avg_grade = min((g for g, v in order.items() if v <= round(avg)), key=lambda g: order[g]) if all_grades else None
+        avg_grade = (
+            min((g for g, v in order.items() if v <= round(avg)), key=lambda g: order[g]) if all_grades else None
+        )
 
     return BatchFormCheckResponse(
         exercise_id=req.exercise_id,

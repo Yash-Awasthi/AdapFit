@@ -1,4 +1,5 @@
 """Probe every endpoint the mobile frontend actually calls (exact paths/payloads)."""
+
 import json
 import sys
 import urllib.error
@@ -27,11 +28,16 @@ PROBES = [
     ("GET", "/api/v1/users/default", None),
     ("PATCH", "/api/v1/users/default", {"gender": "female", "age": 25, "height_cm": 165}),
     ("GET", f"/api/v1/recovery-logs?user_id={U}&days=1", None),
-    ("POST", "/api/v1/recovery-logs", {
-        "user_id": U, "log_date": "2026-08-28",
-        "subjective_checkin": {"soreness": 5, "fatigue": 5, "stress": 5, "sore_muscle_groups": []},
-        "wearable_data": {"sleep_duration_hours": 8},
-    }),
+    (
+        "POST",
+        "/api/v1/recovery-logs",
+        {
+            "user_id": U,
+            "log_date": "2026-08-28",
+            "subjective_checkin": {"soreness": 5, "fatigue": 5, "stress": 5, "sore_muscle_groups": []},
+            "wearable_data": {"sleep_duration_hours": 8},
+        },
+    ),
     ("GET", f"/api/v1/workouts?user_id={U}&days=14", None),
     ("POST", "/api/v1/workouts", {"user_id": U, "target_date": "2026-08-28", "target_duration_minutes": 45}),
     ("GET", "/api/v1/exercises?page_size=50", None),

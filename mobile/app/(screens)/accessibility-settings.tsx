@@ -1,15 +1,25 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Switch } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { useUserStore } from '../../src/stores';
+import { AccessibilityPrefs, DEFAULT_PREFS, cachedPrefs, loadPrefs, savePrefs, subscribePrefs } from '../../src/services/accessibilityPrefs';
 
 export default function AccessibilitySettingsScreen() {
-  const [fontScale, setFontScale] = useState(1.0);
-  const [highContrast, setHighContrast] = useState(false);
-  const [reduceMotion, setReduceMotion] = useState(false);
+  const userId = useUserStore((s) => s.userId);
+  const [prefs, setPrefs] = useState<AccessibilityPrefs>(cachedPrefs() ?? DEFAULT_PREFS);
   const [voiceControl, setVoiceControl] = useState(false);
-  const [largeTouch, setLargeTouch] = useState(false);
-  const [screenReader, setScreenReader] = useState(false);
-  const [captions, setCaptions] = useState(false);
+
+  // Read once on mount, then follow any change made elsewhere (the Today card reads the same state).
+  useEffect(() => { loadPrefs(userId || undefined).then(setPrefs); }, [userId]);
+  useEffect(() => subscribePrefs(setPrefs), []);
+
+  const update = (patch: Partial<AccessibilityPrefs>) => {
+    setPrefs((current) => ({ ...current, ...patch }));
+    void savePrefs(patch, userId || undefined);
+  };
+  const toggleLimit = (limit: string) => {
+    const limitations = prefs.limitations.includes(limit) ? prefs.limitations.filter((l) => l !== limit) : [...prefs.limitations, limit];
+    update({ limitations });
+  };
 
   const fontSizes = [
     { label: 'Small', value: 0.85 },
@@ -40,16 +50,15 @@ export default function AccessibilitySettingsScreen() {
             {fontSizes.map(fs => (
               <TouchableOpacity
                 key={fs.value}
-                style={[styles.fontBtn, fontScale === fs.value && styles.fontBtnActive]}
-                onPress={() => setFontScale(fs.value)}
+                style={[styles.fontBtn, prefs.fontScale === fs.value && styles.fontBtnActive]}
+                onPress={() => update({ fontScale: fs.value })}
               >
-                <Text style={[styles.fontBtnText, fontScale === fs.value && styles.fontBtnTextActive]}>
+                <Text style={[styles.fontBtnText, prefs.fontScale === fs.value && styles.fontBtnTextActive]}>
                   {fs.label}
                 </Text>
               </TouchableOpacity>
             ))}
           </View>
-        </View>
 
         <View style={styles.card}>
           <View style={styles.settingRow}>
@@ -57,7 +66,7 @@ export default function AccessibilitySettingsScreen() {
               <Text style={styles.settingLabel}>High Contrast Mode</Text>
               <Text style={styles.settingDesc}>Increase color contrast for better visibility</Text>
             </View>
-            <Switch value={highContrast} onValueChange={setHighContrast} trackColor={{ true: '#3B82F6' }} />
+            <Switch value={prefs.highContrast} onValueChange={(v) => update({ highContrast: v })} trackColor={{ true: '#3B82F6' }} />
           </View>
         </View>
 
@@ -69,7 +78,7 @@ export default function AccessibilitySettingsScreen() {
               <Text style={styles.settingLabel}>Reduce Motion</Text>
               <Text style={styles.settingDesc}>Minimize animations and transitions</Text>
             </View>
-            <Switch value={reduceMotion} onValueChange={setReduceMotion} trackColor={{ true: '#3B82F6' }} />
+            <Switch value={prefs.reducedMotion} onValueChange={(v) => update({ reducedMotion: v })} trackColor={{ true: '#3B82F6' }} />
           </View>
         </View>
 
@@ -79,7 +88,7 @@ export default function AccessibilitySettingsScreen() {
               <Text style={styles.settingLabel}>Large Touch Targets</Text>
               <Text style={styles.settingDesc}>Increase button and link sizes (WCAG 2.5.5)</Text>
             </View>
-            <Switch value={largeTouch} onValueChange={setLargeTouch} trackColor={{ true: '#3B82F6' }} />
+            <Switch value={prefs.largeTouchTargets} onValueChange={(v) => update({ largeTouchTargets: v })} trackColor={{ true: '#3B82F6' }} />
           </View>
         </View>
 
@@ -89,7 +98,7 @@ export default function AccessibilitySettingsScreen() {
           <View style={styles.settingRow}>
             <View style={styles.settingInfo}>
               <Text style={styles.settingLabel}>Voice Control</Text>
-              <Text style={styles.settingDesc}>Navigate and control the app with your voice</Text>
+              <Text style={styles.settingDesc}>Shows the commands the app understands. Listening itself is not in this build.</Text>
             </View>
             <Switch value={voiceControl} onValueChange={setVoiceControl} trackColor={{ true: '#3B82F6' }} />
           </View>
@@ -103,59 +112,30 @@ export default function AccessibilitySettingsScreen() {
           )}
         </View>
 
-        <View style={styles.card}>
-          <View style={styles.settingRow}>
-            <View style={styles.settingInfo}>
-              <Text style={styles.settingLabel}>Screen Reader Optimization</Text>
-              <Text style={styles.settingDesc}>Enhanced labels for TalkBack/VoiceOver</Text>
-            </View>
-            <Switch value={screenReader} onValueChange={setScreenReader} trackColor={{ true: '#3B82F6' }} />
-          </View>
         </View>
 
-        <View style={styles.card}>
-          <View style={styles.settingRow}>
-            <View style={styles.settingInfo}>
-              <Text style={styles.settingLabel}>Video Captions</Text>
-              <Text style={styles.settingDesc}>Auto-generated captions for video content</Text>
-            </View>
-            <Switch value={captions} onValueChange={setCaptions} trackColor={{ true: '#3B82F6' }} />
-          </View>
-        </View>
+        <Text style={styles.sectionTitle}>Movement limits</Text>
 
-        <Text style={styles.sectionTitle}>WCAG 2.1 Compliance</Text>
-        <View style={styles.complianceCard}>
-          <View style={styles.complianceRow}>
-            <Ionicons name="checkmark-circle" size={18} color="#10B981" />
-            <Text style={styles.complianceText}>1.1.1 Non-text Content — Alt text provided</Text>
+        <Text style={styles.note}>TalkBack and VoiceOver read every control here. Nothing claims a standard the app has not measured.</Text>
+
+        <View style={styles.card}>
+          <View style={styles.settingInfo}>
+            <Text style={styles.settingLabel}>What to work around</Text>
+            <Text style={styles.settingDesc}>Applied to today's plan and offered as swaps. Saved to your account.</Text>
           </View>
-          <View style={styles.complianceRow}>
-            <Ionicons name="checkmark-circle" size={18} color="#10B981" />
-            <Text style={styles.complianceText}>1.3.1 Info and Structure — Semantic headings</Text>
-          </View>
-          <View style={styles.complianceRow}>
-            <Ionicons name="checkmark-circle" size={18} color="#10B981" />
-            <Text style={styles.complianceText}>1.4.3 Contrast — 4.5:1 minimum ratio</Text>
-          </View>
-          <View style={styles.complianceRow}>
-            <Ionicons name="checkmark-circle" size={18} color="#10B981" />
-            <Text style={styles.complianceText}>2.1.1 Keyboard — Full keyboard navigation</Text>
-          </View>
-          <View style={styles.complianceRow}>
-            <Ionicons name="checkmark-circle" size={18} color="#10B981" />
-            <Text style={styles.complianceText}>2.4.7 Focus Visible — Clear focus indicators</Text>
-          </View>
-          <View style={styles.complianceRow}>
-            <Ionicons name="checkmark-circle" size={18} color="#10B981" />
-            <Text style={styles.complianceText}>2.5.5 Target Size — 44px minimum targets</Text>
-          </View>
-          <View style={styles.complianceRow}>
-            <Ionicons name="checkmark-circle" size={18} color="#10B981" />
-            <Text style={styles.complianceText}>3.1.1 Language — Screen reader labels</Text>
-          </View>
-          <View style={styles.complianceRow}>
-            <Ionicons name="checkmark-circle" size={18} color="#10B981" />
-            <Text style={styles.complianceText}>4.1.2 Name, Role, Value — ARIA attributes</Text>
+          <View style={styles.fontOptions}>
+            {['knee', 'lower_back', 'shoulder', 'wheelchair', 'pregnancy'].map((limit) => (
+              <TouchableOpacity
+                key={limit}
+                style={[styles.fontBtn, prefs.limitations.includes(limit) && styles.fontBtnActive]}
+                onPress={() => toggleLimit(limit)}
+                testID={`limit-${limit}`}
+              >
+                <Text style={[styles.fontBtnText, prefs.limitations.includes(limit) && styles.fontBtnTextActive]}>
+                  {limit.replace('_', ' ')}
+                </Text>
+              </TouchableOpacity>
+            ))}
           </View>
         </View>
 
@@ -188,4 +168,5 @@ const styles = StyleSheet.create({
   complianceCard: { backgroundColor: '#1E293B', borderRadius: 12, padding: 16 },
   complianceRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
   complianceText: { fontSize: 13, color: '#94A3B8', flex: 1 },
+  note: { fontSize: 12, color: '#64748B', marginBottom: 8 },
 });

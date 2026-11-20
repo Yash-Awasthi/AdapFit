@@ -1,4 +1,5 @@
 """Health Connect records: de-duplication, daily summaries, glucose fan-out and the rest-activity rhythm."""
+
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -21,7 +22,13 @@ def test_records_are_deduplicated_and_summarised_by_local_day():
         {"id": "s1", "type": "steps", "start": _ts(1, 9), "end": _ts(1, 10), "value": 1200},
         {"id": "s2", "type": "steps", "start": _ts(1, 18), "end": _ts(1, 19), "value": 3000},
         {"id": "sl", "type": "sleep", "start": _ts(2, 23), "end": _ts(1, 6, 30)},
-        {"id": "bp", "type": "blood_pressure", "start": _ts(1, 8), "end": _ts(1, 8), "data": {"systolic": 124, "diastolic": 82}},
+        {
+            "id": "bp",
+            "type": "blood_pressure",
+            "start": _ts(1, 8),
+            "end": _ts(1, 8),
+            "data": {"systolic": 124, "diastolic": 82},
+        },
         {"id": "g1", "type": "blood_glucose", "start": _ts(1, 7), "end": _ts(1, 7), "value": 96},
     ]
     first = c.post("/api/v1/device-data/import", json={"records": recs, "tz_offset_min": 330}).json()
@@ -46,12 +53,15 @@ def test_records_deleted_on_the_phone_leave_the_server():
     assert out["deleted"] == 2
     assert c.post("/api/v1/device-data/delete", json={"record_ids": ["del-s"]}).json()["deleted"] == 0
     from app.services.diabetes_manager import diabetes_manager_service
+
     assert all(r["timestamp"] != recs[1]["start"] for r in diabetes_manager_service._glucose_readings)
 
 
 def test_unknown_types_are_refused():
-    r = c.post("/api/v1/device-data/import", json={"records": [
-        {"id": "x", "type": "made_up", "start": time.time(), "end": time.time()}]})
+    r = c.post(
+        "/api/v1/device-data/import",
+        json={"records": [{"id": "x", "type": "made_up", "start": time.time(), "end": time.time()}]},
+    )
     assert r.status_code == 422
 
 
@@ -70,8 +80,11 @@ def test_rest_activity_endpoint_needs_three_whole_days():
 
 
 def test_sleep_audio_without_pause_detection_is_not_scored_as_low_apnea_risk():
-    night = {"duration_minutes": 420, "snoring_events": [{"start_min": 30, "duration_min": 12, "bursts": 150}],
-             "noise_events": []}
+    night = {
+        "duration_minutes": 420,
+        "snoring_events": [{"start_min": 30, "duration_min": 12, "bursts": 150}],
+        "noise_events": [],
+    }
     data = c.post("/api/v1/sleep-audio/analyze", json={"user_id": "x", "audio_data": night}).json()["data"]
     assert data["apnea_risk"]["risk_level"] == "not_assessed"
     assert data["snoring"]["total_duration_min"] == 12

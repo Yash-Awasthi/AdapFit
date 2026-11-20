@@ -1,4 +1,5 @@
 """Preventive check-ups due by age and sex, with when each was last done."""
+
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException

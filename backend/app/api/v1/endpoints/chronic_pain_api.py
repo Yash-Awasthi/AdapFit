@@ -1,7 +1,8 @@
 """Chronic Pain Management API endpoints."""
+
 from typing import Any
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from pydantic import BaseModel
 
 from app.services.chronic_pain import chronic_pain_service
@@ -32,7 +33,7 @@ async def log_pain(req: PainLogRequest):
 
 
 @router.get("/history/{user_id}")
-async def get_pain_history(user_id: str, limit: int = 30):
+async def get_pain_history(user_id: str, limit: int = Query(30, ge=1, le=200)):
     """The pain diary. Without it the diary tab has nothing to show."""
     return {"success": True, "data": chronic_pain_service.get_pain_history(user_id, limit)}
 
@@ -68,5 +69,8 @@ async def get_pain_scale():
 
 @router.get("/conditions")
 async def list_conditions():
-    conditions = [{"id": k, "name": v["name"], "symptoms": v["common_symptoms"]} for k, v in chronic_pain_service.pain_conditions.items()]
+    conditions = [
+        {"id": k, "name": v["name"], "symptoms": v["common_symptoms"]}
+        for k, v in chronic_pain_service.pain_conditions.items()
+    ]
     return {"success": True, "data": conditions}

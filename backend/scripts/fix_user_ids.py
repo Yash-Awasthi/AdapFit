@@ -2,6 +2,7 @@
 
 Run from repo root: python backend/scripts/fix_user_ids.py
 """
+
 import re
 from pathlib import Path
 
@@ -51,13 +52,13 @@ for rel, import_path in FILES:
     if "useUserStore((s) => s.userId)" not in src:
         m = re.search(r"(export default function \w+\([^)]*\) \{\n)", src)
         if m:
-            src = src[: m.end()] + "  const userId = useUserStore((s) => s.userId);\n" + src[m.end():]
+            src = src[: m.end()] + "  const userId = useUserStore((s) => s.userId);\n" + src[m.end() :]
             changed = True
 
     # 3. Targeted replacements (never touch function default params)
     src = src.replace("user_id=default", "user_id=${userId}")
     src = src.replace("user_id: 'default'", "user_id: userId")
-    src = src.replace("user_id: \"default\"", "user_id: userId")
+    src = src.replace('user_id: "default"', "user_id: userId")
     # api.xxx('default', ...) -> api.xxx(userId, ...)
     src = re.sub(r"(api\.\w+\()'default'", r"\1userId", src)
     # fetch(`...user_id=default...`) handled above; fetch('.../users', ...) not applicable

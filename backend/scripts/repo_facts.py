@@ -8,6 +8,7 @@ producing a diff. Deterministic by construction: no timestamps, sorted keys, so
     uv run python -m scripts.repo_facts            # human readable
     uv run python -m scripts.repo_facts --json     # what render_docs.py consumes
 """
+
 from __future__ import annotations
 
 import argparse
@@ -53,7 +54,8 @@ def _test_functions() -> tuple[int, int]:
         except SyntaxError:  # pragma: no cover
             continue
         functions += sum(
-            1 for node in ast.walk(tree)
+            1
+            for node in ast.walk(tree)
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith("test_")
         )
     return len(files), functions
@@ -148,9 +150,13 @@ def main(argv: list[str] | None = None) -> int:
         json.dump(facts, sys.stdout, indent=2, sort_keys=True)
         sys.stdout.write("\n")
     else:
-        print(f"{facts['backend']['name']} {facts['backend']['version']}"
-              f"  (python {facts['backend']['python_requires']}, ruff target {facts['backend']['ruff_target']})")
-        print(f"mobile {facts['mobile']['version']}  expo {facts['mobile']['expo']}  react-native {facts['mobile']['react_native']}")
+        print(
+            f"{facts['backend']['name']} {facts['backend']['version']}"
+            f"  (python {facts['backend']['python_requires']}, ruff target {facts['backend']['ruff_target']})"
+        )
+        print(
+            f"mobile {facts['mobile']['version']}  expo {facts['mobile']['expo']}  react-native {facts['mobile']['react_native']}"
+        )
         print(f"api: {facts['api']['operations']} operations on {facts['api']['paths']} paths")
         for key, value in facts["code"].items():
             print(f"  {key}: {value}")

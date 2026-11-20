@@ -183,7 +183,7 @@ export default function WorkoutComplete() {
         placeholderTextColor={theme.textMuted}
       />
 
-      <TouchableOpacity style={s.submitButton} onPress={submit}>
+      <TouchableOpacity testID="feedback-submit" style={s.submitButton} onPress={submit}>
         <Ionicons name="send" size={20} color="#fff" />
         <Text style={s.submitText}>Submit Feedback</Text>
       </TouchableOpacity>

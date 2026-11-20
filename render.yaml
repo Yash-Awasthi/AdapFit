@@ -8,7 +8,9 @@ services:
     plan: free
     region: singapore
     dockerfilePath: ./Dockerfile
-    healthCheckPath: /health
+    # Readiness, not liveness: DB reachable, migrations at head, keyring loaded.
+    # A deploy that is not ready stays out of rotation (503) instead of taking writes.
+    healthCheckPath: /health/ready
     envVars:
       - key: ENVIRONMENT
         value: production

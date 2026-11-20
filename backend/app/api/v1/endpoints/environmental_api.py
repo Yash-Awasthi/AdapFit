@@ -1,4 +1,5 @@
 """Environmental Health API endpoints."""
+
 from typing import Any
 
 from fastapi import APIRouter
@@ -11,6 +12,7 @@ router = APIRouter(prefix="/environmental", tags=["Environmental Health"])
 
 class AirQualityReading(BaseModel):
     """A measurement from an air quality provider or a monitor."""
+
     location: str
     aqi: int
     pollutants: dict[str, Any] | None = None
@@ -24,9 +26,7 @@ class UVReading(BaseModel):
 @router.post("/air-quality")
 async def record_air_quality(reading: AirQualityReading):
     """Record an air quality reading so advice for that location has a basis."""
-    result = environmental_health_service.record_air_quality(
-        reading.location, reading.aqi, reading.pollutants
-    )
+    result = environmental_health_service.record_air_quality(reading.location, reading.aqi, reading.pollutants)
     return {"success": True, "data": result}
 
 

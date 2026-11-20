@@ -6,6 +6,7 @@ against. The HRV mean, deviation and resting heart rate beside it are measured
 from the user's own readings, so a preference write has to merge rather than
 replace.
 """
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -23,12 +24,18 @@ def user_id():
 def test_setting_a_sleep_target_keeps_the_measured_values(user_id):
     # Give the user a measured baseline first.
     for day in range(1, 8):
-        assert c.post("/api/v1/recovery-logs", json={
-            "user_id": user_id,
-            "log_date": f"2026-06-{day:02d}",
-            "wearable_data": {"hrv_rmssd": 91, "sleep_duration_hours": 8.0, "resting_heart_rate": 48},
-            "subjective_checkin": {"soreness": 2, "fatigue": 2, "stress": 2},
-        }).status_code == 201
+        assert (
+            c.post(
+                "/api/v1/recovery-logs",
+                json={
+                    "user_id": user_id,
+                    "log_date": f"2026-06-{day:02d}",
+                    "wearable_data": {"hrv_rmssd": 91, "sleep_duration_hours": 8.0, "resting_heart_rate": 48},
+                    "subjective_checkin": {"soreness": 2, "fatigue": 2, "stress": 2},
+                },
+            ).status_code
+            == 201
+        )
 
     measured = c.get(f"/api/v1/users/{user_id}/baselines").json()
     assert measured["hrv_mean_rmssd"] > DEFAULTS["hrv_mean_rmssd"]

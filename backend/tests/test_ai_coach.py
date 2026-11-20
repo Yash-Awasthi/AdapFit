@@ -1,4 +1,5 @@
 """The coach speaks from the user's records or says what is missing."""
+
 from datetime import date
 
 import pytest
@@ -31,11 +32,21 @@ def test_a_new_user_gets_no_invented_insights():
 
 def test_a_checkin_produces_todays_call_with_its_score():
     h = _headers("coach-checkin")
-    r = c.post("/api/v1/recovery-logs", headers=h, json={
-        "user_id": "bound-by-server", "log_date": date.today().isoformat(),
-        "wearable_data": {"hrv_rmssd": 60, "sleep_duration_hours": 7.5, "sleep_efficiency_pct": 90, "resting_heart_rate": 55},
-        "subjective_checkin": {"soreness": 2, "fatigue": 2, "stress": 2},
-    })
+    r = c.post(
+        "/api/v1/recovery-logs",
+        headers=h,
+        json={
+            "user_id": "bound-by-server",
+            "log_date": date.today().isoformat(),
+            "wearable_data": {
+                "hrv_rmssd": 60,
+                "sleep_duration_hours": 7.5,
+                "sleep_efficiency_pct": 90,
+                "resting_heart_rate": 55,
+            },
+            "subjective_checkin": {"soreness": 2, "fatigue": 2, "stress": 2},
+        },
+    )
     assert r.status_code == 201, r.text
     score = r.json()["recovery_score"]
     b = c.get("/api/v1/ai-coach/briefing", headers=h).json()

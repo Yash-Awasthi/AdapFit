@@ -5,6 +5,7 @@ and tier limits (100/1,000/10,000 requests a minute) that do not exist, and
 "462+ endpoints" when the app serves 796 operations. Nothing here is typed —
 paths, methods, summaries, tags and schemas all come from `app.openapi()`.
 """
+
 from __future__ import annotations
 
 from typing import Any

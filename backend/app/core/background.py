@@ -3,6 +3,7 @@ AdapFit Background Task Queue
 Non-blocking background tasks using asyncio.create_task.
 For LLM calls, post-workout processing, and periodic maintenance.
 """
+
 import asyncio
 import logging
 from collections.abc import Callable
@@ -27,25 +28,29 @@ class BackgroundTaskManager:
             try:
                 result = await coro_fn(*args, **kwargs)
                 elapsed = (datetime.now(UTC) - start).total_seconds()
-                self._completed.append({
-                    "task_id": task_id,
-                    "name": name,
-                    "status": "completed",
-                    "elapsed_seconds": round(elapsed, 2),
-                    "completed_at": datetime.now(UTC).isoformat(),
-                })
+                self._completed.append(
+                    {
+                        "task_id": task_id,
+                        "name": name,
+                        "status": "completed",
+                        "elapsed_seconds": round(elapsed, 2),
+                        "completed_at": datetime.now(UTC).isoformat(),
+                    }
+                )
                 logger.info(f"Background task {task_id} completed in {elapsed:.2f}s")
                 return result
             except Exception as e:
                 elapsed = (datetime.now(UTC) - start).total_seconds()
-                self._completed.append({
-                    "task_id": task_id,
-                    "name": name,
-                    "status": "failed",
-                    "error": str(e),
-                    "elapsed_seconds": round(elapsed, 2),
-                    "completed_at": datetime.now(UTC).isoformat(),
-                })
+                self._completed.append(
+                    {
+                        "task_id": task_id,
+                        "name": name,
+                        "status": "failed",
+                        "error": str(e),
+                        "elapsed_seconds": round(elapsed, 2),
+                        "completed_at": datetime.now(UTC).isoformat(),
+                    }
+                )
                 logger.exception(f"Background task {task_id} failed")
                 return None
             finally:

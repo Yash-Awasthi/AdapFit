@@ -1,4 +1,5 @@
 """Hydration tracking: log water intake, daily goals, streaks, reminders."""
+
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -54,7 +55,9 @@ class HydrationStats(BaseModel):
 
 # In-memory storage
 hydration_logs = durable_dict("app.api.v1.endpoints.hydration.hydration_logs")  # user_id -> list of logs
-hydration_goals = durable_dict("app.api.v1.endpoints.hydration.hydration_goals")  # user_id -> {daily_goal_ml, reminder_interval_minutes}
+hydration_goals = durable_dict(
+    "app.api.v1.endpoints.hydration.hydration_goals"
+)  # user_id -> {daily_goal_ml, reminder_interval_minutes}
 
 
 def _today() -> str:
@@ -131,10 +134,14 @@ def _get_daily_summary(user_id: str, date: str) -> DailyHydration:
         hourly[hour] = hourly.get(hour, 0) + l["amount_ml"]
 
     return DailyHydration(
-        date=date, total_ml=total, daily_goal_ml=goal,
+        date=date,
+        total_ml=total,
+        daily_goal_ml=goal,
         progress_pct=round(min(100, (total / goal) * 100), 1) if goal else 0,
-        goal_met=total >= goal, log_count=len(day_logs),
-        drink_breakdown=breakdown, hourly_distribution=hourly,
+        goal_met=total >= goal,
+        log_count=len(day_logs),
+        drink_breakdown=breakdown,
+        hourly_distribution=hourly,
     )
 
 
@@ -165,7 +172,9 @@ async def delete_log(log_id: str, user_id: str = Query("default")):
 
 
 @router.get("/logs", response_model=list[HydrateLogResponse])
-async def list_logs(user_id: str = Query("default"), date: str | None = Query(None), limit: int = Query(50, ge=1, le=200)):
+async def list_logs(
+    user_id: str = Query("default"), date: str | None = Query(None), limit: int = Query(50, ge=1, le=200)
+):
     """List hydration logs."""
     logs = hydration_logs.get(user_id, [])
     if date:
@@ -206,9 +215,15 @@ async def get_stats(user_id: str = Query("default"), days: int = Query(30, ge=7,
 
     if not daily:
         return HydrationStats(
-            avg_daily_ml=0, avg_daily_goal_pct=0, total_logs=0,
-            goal_met_days=0, goal_met_rate=0, current_streak=0,
-            best_streak=0, favorite_drink="water", trend="stable",
+            avg_daily_ml=0,
+            avg_daily_goal_pct=0,
+            total_logs=0,
+            goal_met_days=0,
+            goal_met_rate=0,
+            current_streak=0,
+            best_streak=0,
+            favorite_drink="water",
+            trend="stable",
         )
 
     totals = list(daily.values())
@@ -242,8 +257,10 @@ async def get_stats(user_id: str = Query("default"), days: int = Query(30, ge=7,
         total_logs=len(recent),
         goal_met_days=met_days,
         goal_met_rate=round((met_days / len(daily) * 100) if daily else 0, 1),
-        current_streak=current, best_streak=best,
-        favorite_drink=fav, trend=trend,
+        current_streak=current,
+        best_streak=best,
+        favorite_drink=fav,
+        trend=trend,
     )
 
 

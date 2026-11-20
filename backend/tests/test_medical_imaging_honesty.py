@@ -6,6 +6,7 @@ measurements could come back "URGENT: High suspicion for melanoma" — or miss a
 real one — by chance, and the differential attached invented percentages to
 the word melanoma. These tests pin the measured behaviour.
 """
+
 import pytest
 
 from app.services.medical_imaging import MedicalImagingService
@@ -55,13 +56,15 @@ def test_a_benign_looking_lesion_scores_low(service):
 
 
 def test_a_lesion_meeting_every_criterion_scores_critical(service):
-    result = service.analyze_skin_lesion({
-        "asymmetry_score": 0.9,
-        "border_irregularity": 0.9,
-        "color_variation": 0.9,
-        "diameter_mm": 12.0,
-        "evolution_detected": True,
-    })
+    result = service.analyze_skin_lesion(
+        {
+            "asymmetry_score": 0.9,
+            "border_irregularity": 0.9,
+            "color_variation": 0.9,
+            "diameter_mm": 12.0,
+            "evolution_detected": True,
+        }
+    )
     assert result["abcde_score"] == 5
     assert result["risk_level"] == "critical"
     assert result["criteria_assessed"] == 5
@@ -83,7 +86,9 @@ def test_every_score_says_what_it_is_not(service):
 
 def test_rash_red_flags_go_straight_to_emergency(service):
     assert service.detect_rash({"pattern": "petechial", "symptoms": ["fever"]})["urgency"] == "emergency"
-    assert service.detect_rash({"pattern": "urticarial", "symptoms": ["lip_or_tongue_swelling"]})["urgency"] == "emergency"
+    assert (
+        service.detect_rash({"pattern": "urticarial", "symptoms": ["lip_or_tongue_swelling"]})["urgency"] == "emergency"
+    )
     assert service.detect_rash({"pattern": "maculopapular", "symptoms": ["fever"]})["urgency"] == "high"
 
 

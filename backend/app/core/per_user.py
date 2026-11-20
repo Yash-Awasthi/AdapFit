@@ -15,6 +15,7 @@ Reference services — the exercise catalogue, the drug database, the vector
 store — must stay shared; state there is the same for everyone and duplicating
 it per user wastes memory and loses whatever was loaded at startup.
 """
+
 from collections import OrderedDict
 from collections.abc import Callable
 from contextvars import ContextVar
@@ -55,6 +56,7 @@ class PerUserProxy:
         ns = object.__getattribute__(self, "_ns")
         if ns:
             from app.core import durable
+
             durable.ensure_user(ns, user_id)
             durable.touch(ns, user_id)
         with lock:

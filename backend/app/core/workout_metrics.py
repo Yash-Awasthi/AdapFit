@@ -7,6 +7,7 @@ field name nor the default can be assumed. A session without a recorded RPE
 or duration (a Health Connect session, a GPS run) has no measured load and is
 left out of every load figure rather than given an assumed one.
 """
+
 from collections.abc import Iterable, Mapping
 from datetime import UTC, date, datetime
 from typing import Any

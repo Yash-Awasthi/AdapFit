@@ -1,4 +1,5 @@
 """Telemedicine: real consultation services and NMC registration checks."""
+
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
@@ -35,8 +36,9 @@ async def save_doctor(request: SaveDoctorRequest):
     check = await telemedicine_service.verify_registration(request.registration_no, request.council_code, request.name)
     found = check.get("status") == "found" and not any(m["removed"] for m in check.get("matches", []))
     council = check["matches"][0]["council"] if found else request.council_code
-    doctor = telemedicine_service.save_doctor(request.name, request.registration_no, council or "",
-                                              request.specialty, found, request.notes)
+    doctor = telemedicine_service.save_doctor(
+        request.name, request.registration_no, council or "", request.specialty, found, request.notes
+    )
     return {"doctor": doctor, "check": check}
 
 

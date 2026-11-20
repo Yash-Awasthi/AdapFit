@@ -1,4 +1,5 @@
 """NEWS2 home check: bands, the single-parameter red score, and plain next steps."""
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -23,6 +24,14 @@ def test_new_confusion_scores():
 
 
 def test_high_band_says_call_112():
-    r = c.post("/api/v1/vitals/check", json={"respiratory_rate": 26, "oxygen_saturation": 90, "systolic_bp": 95,
-                                                  "pulse_rate": 125, "temperature": 39.5}).json()
+    r = c.post(
+        "/api/v1/vitals/check",
+        json={
+            "respiratory_rate": 26,
+            "oxygen_saturation": 90,
+            "systolic_bp": 95,
+            "pulse_rate": 125,
+            "temperature": 39.5,
+        },
+    ).json()
     assert r["band"] == "high" and "112" in r["next_step"]

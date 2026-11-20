@@ -1,4 +1,5 @@
 """Habit streaks come from completion dates, not a counter."""
+
 from datetime import date, timedelta
 
 from fastapi.testclient import TestClient

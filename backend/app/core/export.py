@@ -1,4 +1,5 @@
 """CSV and JSON rendering for data exports."""
+
 import csv
 import io
 import json
@@ -22,5 +23,10 @@ def to_csv(rows: list[dict[str, Any]]) -> str:
 
 
 def envelope(user_id: str, data: Any) -> dict[str, Any]:
-    return {"export_date": datetime.now(UTC).isoformat(), "app": "AdapFit",
-            "format_version": "3", "user_id": user_id, "data": data}
+    return {
+        "export_date": datetime.now(UTC).isoformat(),
+        "app": "AdapFit",
+        "format_version": "3",
+        "user_id": user_id,
+        "data": data,
+    }

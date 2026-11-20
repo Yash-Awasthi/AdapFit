@@ -111,11 +111,20 @@ async def finish_route(route_id: str, user_id: str = Query("default")):
     # Under 50 m is GPS drift or a stationary phone, not a workout.
     if first and stats["distance_m"] >= 50:
         from app.core.storage import storage
-        await storage.add_workout_log(user_id, {
-            "completed_at": route["started_at"], "actual_duration_minutes": stats["duration_minutes"],
-            "activity_type": route["workout_type"], "distance_km": stats["distance_km"],
-            "elevation_gain_m": stats["elevation_gain_m"], "avg_heart_rate": stats.get("avg_hr"),
-            "source": "gps", "external_id": f"gps:{route_id}"})
+
+        await storage.add_workout_log(
+            user_id,
+            {
+                "completed_at": route["started_at"],
+                "actual_duration_minutes": stats["duration_minutes"],
+                "activity_type": route["workout_type"],
+                "distance_km": stats["distance_km"],
+                "elevation_gain_m": stats["elevation_gain_m"],
+                "avg_heart_rate": stats.get("avg_hr"),
+                "source": "gps",
+                "external_id": f"gps:{route_id}",
+            },
+        )
         saved = True
     return {"route_id": route_id, "stats": stats, "saved_to_history": saved}
 
@@ -199,9 +208,16 @@ def _compute_route_stats(coords: list[dict], workout_type: str = "running") -> d
     raw_count = len(coords)
     coords = _clean(coords, workout_type)
     if len(coords) < 2:
-        return {"distance_m": 0, "distance_km": 0, "duration_seconds": 0, "duration_minutes": 0,
-                "avg_pace_seconds_per_km": 0, "elevation_gain_m": 0, "coordinates_count": raw_count,
-                "coordinates_used": len(coords)}
+        return {
+            "distance_m": 0,
+            "distance_km": 0,
+            "duration_seconds": 0,
+            "duration_minutes": 0,
+            "avg_pace_seconds_per_km": 0,
+            "elevation_gain_m": 0,
+            "coordinates_count": raw_count,
+            "coordinates_used": len(coords),
+        }
 
     total_distance = 0.0
     elevation_gain = 0.0
@@ -265,7 +281,7 @@ def _compute_splits(coords: list[dict], split_km: float = 1.0) -> list[dict]:
 
         if current_split_distance >= split_km * 1000:
             # Calculate split time
-            split_coords = coords[split_start_idx:i + 1]
+            split_coords = coords[split_start_idx : i + 1]
             duration = 0
             if split_coords[0].get("timestamp") and split_coords[-1].get("timestamp"):
                 try:
@@ -275,12 +291,14 @@ def _compute_splits(coords: list[dict], split_km: float = 1.0) -> list[dict]:
                 except Exception:
                     pass
 
-            splits.append({
-                "split_number": len(splits) + 1,
-                "distance_m": round(current_split_distance),
-                "duration_seconds": round(duration),
-                "avg_pace": f"{int(duration // 60)}:{int(duration % 60):02d}",
-            })
+            splits.append(
+                {
+                    "split_number": len(splits) + 1,
+                    "distance_m": round(current_split_distance),
+                    "duration_seconds": round(duration),
+                    "avg_pace": f"{int(duration // 60)}:{int(duration % 60):02d}",
+                }
+            )
 
             current_split_distance = 0
             split_start_idx = i

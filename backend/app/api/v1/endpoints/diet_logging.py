@@ -96,13 +96,18 @@ async def photo_log_meal(req: PhotoLogRequest, user_id: str = Query("default")):
     """Analyze a meal photo with Gemini Vision and log the result as today's meal."""
     # Without analysis the record would be a zero-calorie meal nobody measured.
     if not ai_call_allowed():
-        raise HTTPException(status_code=403, detail="Photo logging sends the photo to an AI service; turn on AI features in Privacy settings, or log the meal by hand")
+        raise HTTPException(
+            status_code=403,
+            detail="Photo logging sends the photo to an AI service; turn on AI features in Privacy settings, or log the meal by hand",
+        )
     if not settings.GEMINI_API_KEY:
         raise HTTPException(status_code=503, detail="Photo analysis is not available right now; log the meal by hand")
     # The vision call is a blocking HTTP request; off the event loop it cannot stall every other request.
     analysis = await asyncio.to_thread(analyze_food_from_gemini_vision, req.image_base64, settings.GEMINI_API_KEY)
     if not analysis.foods:
-        raise HTTPException(status_code=502, detail="Could not read the meal in this photo; try again or log it by hand")
+        raise HTTPException(
+            status_code=502, detail="Could not read the meal in this photo; try again or log it by hand"
+        )
     today = datetime.now(UTC).strftime("%Y-%m-%d")
     record = {
         "name": ", ".join(f.name for f in analysis.foods) or "Photo meal",
@@ -191,7 +196,10 @@ async def delete_meal(meal_id: str, user_id: str = Query("default")):
 @router.get("/targets")
 async def get_default_targets():
     return {
-        "calories": 2500, "protein_g": 150, "carbs_g": 300, "fat_g": 80,
+        "calories": 2500,
+        "protein_g": 150,
+        "carbs_g": 300,
+        "fat_g": 80,
         "note": "Defaults for active adult. Adjust based on goals.",
     }
 
@@ -206,11 +214,25 @@ async def get_meal_suggestions(user_id: str = Query("default")):
     suggestions = []
     if remaining_cal > 0:
         if remaining_protein > 30:
-            suggestions.append({"food": "Chicken Breast (150g + Greek Yogurt)", "calories": 366, "reason": f"Need {remaining_protein:.0f}g more protein"})
+            suggestions.append(
+                {
+                    "food": "Chicken Breast (150g + Greek Yogurt)",
+                    "calories": 366,
+                    "reason": f"Need {remaining_protein:.0f}g more protein",
+                }
+            )
         if remaining_cal > 500:
-            suggestions.append({"food": "Salmon + Sweet Potato + Broccoli", "calories": 420, "reason": "Balanced meal with protein, carbs, and micronutrients"})
+            suggestions.append(
+                {
+                    "food": "Salmon + Sweet Potato + Broccoli",
+                    "calories": 420,
+                    "reason": "Balanced meal with protein, carbs, and micronutrients",
+                }
+            )
         if remaining_cal < 300:
-            suggestions.append({"food": "Greek Yogurt + Almonds", "calories": 291, "reason": "Light snack to hit target"})
+            suggestions.append(
+                {"food": "Greek Yogurt + Almonds", "calories": 291, "reason": "Light snack to hit target"}
+            )
 
     if not suggestions:
         suggestions.append({"food": "You've hit your targets! Great job today.", "calories": 0, "reason": "Target met"})

@@ -1,4 +1,5 @@
 """Tests for Sleep Architecture Analysis."""
+
 import pytest
 
 from app.services.sleep_architecture import (

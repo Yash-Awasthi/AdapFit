@@ -1,0 +1,9 @@
+{
+  "group": "today",
+  "operations": {
+    "GET /api/v1/recovery-logs/today": {
+      "__schema": "any",
+      "body": null
+    }
+  }
+}

@@ -11,6 +11,7 @@ cannot be anyone else's.
 Routes that legitimately address another user are listed in CROSS_USER_PREFIXES
 and pass through untouched; each of those carries its own check.
 """
+
 import json
 import re
 from urllib.parse import parse_qsl, urlencode
@@ -25,9 +26,7 @@ API_PREFIX = "/api/v1/"
 # Prefixes where naming another user is the point of the endpoint. Each of
 # these enforces its own authorization (admin role, or an explicit
 # ensure_owner call), so rebinding their user_id would break the feature.
-CROSS_USER_PREFIXES = (
-    "/api/v1/admin/",
-)
+CROSS_USER_PREFIXES = ("/api/v1/admin/",)
 
 # Bodies larger than this are streamed through untouched. A user_id never
 # appears in a payload this size, and buffering an upload to look for one
@@ -38,8 +37,15 @@ MAX_REWRITABLE_BODY = 1 << 20  # 1 MiB
 # deletion scheduled): signing in, giving consent, exporting, cancelling.
 UNGATED_PREFIXES = ("/api/v1/auth/", "/api/v1/privacy/", "/api/v1/export/")
 # Writes that put the user in front of other people need the sharing consent.
-SHARING_PREFIXES = ("/api/v1/community/", "/api/v1/family-network/invite", "/api/v1/peer-support/",
-                    "/api/v1/challenges/", "/api/v1/encryption/share")
+# Matched without a trailing slash: `/api/v1/challenges` (no slash) is the create
+# route, and the old `/api/v1/challenges/` prefix let that write past the gate.
+SHARING_PREFIXES = (
+    "/api/v1/community",
+    "/api/v1/family-network",
+    "/api/v1/peer-support",
+    "/api/v1/challenges",
+    "/api/v1/encryption/share",
+)
 
 _PARAM = re.compile(r"\{([^}:]+)(?::[^}]+)?\}")
 
@@ -49,7 +55,7 @@ def _template_to_regex(template: str) -> re.Pattern:
     out = []
     last = 0
     for match in _PARAM.finditer(template):
-        out.append(re.escape(template[last:match.start()]))
+        out.append(re.escape(template[last : match.start()]))
         name = match.group(1)
         out.append("(?P<user_id>[^/]+)" if name == "user_id" else "[^/]+")
         last = match.end()
@@ -111,6 +117,7 @@ class IdentityMiddleware:
         CURRENT_USER.set(caller[0] if caller else None)
         if caller:
             from app.core import durable
+
             await durable.prefetch_user(caller[0])
 
         path = scope.get("path", "")
@@ -118,8 +125,10 @@ class IdentityMiddleware:
             target = self._named_user(scope, path)
             if target and target != caller[0]:
                 from app.core import audit
-                await audit.record("admin_access", user_id=target, actor_id=caller[0],
-                                   method=scope.get("method", ""), path=path)
+
+                await audit.record(
+                    "admin_access", user_id=target, actor_id=caller[0], method=scope.get("method", ""), path=path
+                )
         if path.startswith(CROSS_USER_PREFIXES):
             await self.app(scope, receive, send)
             return
@@ -249,15 +258,24 @@ def _gate(scope: Scope, path: str, user_id: str) -> str | None:
     reason = privacy.blocked(user_id)
     if reason:
         return reason
-    if scope.get("method") in ("POST", "PUT", "PATCH") and path.startswith(SHARING_PREFIXES)             and not privacy.allowed("sharing", user_id):
+    if (
+        scope.get("method") in ("POST", "PUT", "PATCH")
+        and path.startswith(SHARING_PREFIXES)
+        and not privacy.allowed("sharing", user_id)
+    ):
         return "sharing_consent_required"
     return None
 
 
 async def _refuse(send: Send, reason: str) -> None:
     body = json.dumps({"detail": reason}).encode()
-    await send({"type": "http.response.start", "status": 403,
-                "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())]})
+    await send(
+        {
+            "type": "http.response.start",
+            "status": 403,
+            "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())],
+        }
+    )
     await send({"type": "http.response.body", "body": body})
 
 
@@ -267,7 +285,7 @@ def _rebind_body(body: bytes, user_id: str) -> bytes:
         return body
     try:
         payload = json.loads(body)
-    except (ValueError, UnicodeDecodeError):
+    except ValueError, UnicodeDecodeError:
         return body
     if not isinstance(payload, dict) or payload.get("user_id") in (None, user_id):
         return body

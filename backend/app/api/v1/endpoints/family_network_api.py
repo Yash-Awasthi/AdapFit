@@ -5,7 +5,7 @@ Invite → Accept → Set Permissions → Share selectively → Audit everything
 All data is private by default. No auto-exposure.
 """
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 
 from app.core.dependencies import require_user
@@ -16,7 +16,9 @@ router = APIRouter()
 
 class InviteRequest(BaseModel):
     invitee: str = Field(min_length=3, max_length=254, description="Their email or username")
-    relationship: str = Field(default="custom", description="parent, child, spouse, sibling, caregiver, dependent, custom")
+    relationship: str = Field(
+        default="custom", description="parent, child, spouse, sibling, caregiver, dependent, custom"
+    )
     message: str = Field(default="", max_length=500)
 
 
@@ -80,13 +82,11 @@ async def get_connections(user: dict = Depends(require_user)):
 async def set_permissions(request: SetPermissionsRequest, user: dict = Depends(require_user)):
     """
     Set sharing permissions for a connection.
-    
+
     Permissions control what data YOU share with the connected person.
     All permissions default to False (no sharing).
     """
-    return family_network_service.set_permissions(
-        request.connection_id, user["id"], request.permissions
-    )
+    return family_network_service.set_permissions(request.connection_id, user["id"], request.permissions)
 
 
 @router.get("/permissions/{connection_id}")
@@ -98,9 +98,7 @@ async def get_permissions(connection_id: str, user: dict = Depends(require_user)
 @router.post("/permissions/revoke")
 async def revoke_permission(request: RevokePermissionRequest, user: dict = Depends(require_user)):
     """Revoke sharing of a specific data type."""
-    return family_network_service.revoke_permissions(
-        request.connection_id, user["id"], request.data_type
-    )
+    return family_network_service.revoke_permissions(request.connection_id, user["id"], request.data_type)
 
 
 @router.post("/permissions/check")
@@ -109,9 +107,7 @@ async def check_permission(request: CheckPermissionRequest, user: dict = Depends
     Check if the authenticated user has permission to view a specific data type
     through a family connection. Use this BEFORE returning health data.
     """
-    return family_network_service.check_permission(
-        request.connection_id, user["id"], request.permission
-    )
+    return family_network_service.check_permission(request.connection_id, user["id"], request.permission)
 
 
 @router.post("/connection/pause")
@@ -133,7 +129,7 @@ async def revoke_connection(connection_id: str, user: dict = Depends(require_use
 
 
 @router.get("/audit")
-async def get_audit_history(user: dict = Depends(require_user), limit: int = 50):
+async def get_audit_history(user: dict = Depends(require_user), limit: int = Query(50, ge=1, le=200)):
     """Get audit history of all sharing actions."""
     return {"audit": family_network_service.get_audit_history(user["id"], limit)}
 
@@ -145,14 +141,18 @@ async def member_summary(connection_id: str, user: dict = Depends(require_user))
     from app.services.emergency_sos import emergency_sos_service
     from app.services.sleep_tracker import sleep_journal
 
-    conn = next((c for c in family_network_service.get_connections(user["id"]) if c["connection_id"] == connection_id), None)
+    conn = next(
+        (c for c in family_network_service.get_connections(user["id"]) if c["connection_id"] == connection_id), None
+    )
     if not conn:
         return {"error": "Not connected"}
     other, shared = conn["other_user_id"], conn["they_share"]
     out: dict = {"relationship": conn["relationship"], "shared": [k for k, v in shared.items() if v]}
     if shared.get("view_recovery"):
         logs = await storage.get_recovery_logs(other, 1)
-        out["recovery"] = {k: logs[-1].get(k) for k in ("log_date", "recovery_score", "readiness_state")} if logs else None
+        out["recovery"] = (
+            {k: logs[-1].get(k) for k in ("log_date", "recovery_score", "readiness_state")} if logs else None
+        )
     if shared.get("view_sleep"):
         out["sleep"] = sleep_journal.instance_for(other).latest_summary()
     if shared.get("view_workouts"):

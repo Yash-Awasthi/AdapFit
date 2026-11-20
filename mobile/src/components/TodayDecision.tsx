@@ -5,7 +5,7 @@
  * reasons behind the decision, never as a wall of readings the user has to
  * interpret themselves.
  */
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,6 +13,7 @@ import { colors, spacing, radius } from '../theme';
 import { getJson, asArray } from '../services/http';
 import { useUserStore } from '../stores';
 import { localDay } from '../utils/date';
+import { cachedPrefs, loadPrefs, subscribePrefs } from '../services/accessibilityPrefs';
 
 type DecisionName = 'TRAIN' | 'REDUCE' | 'RECOVER' | 'REST';
 
@@ -39,6 +40,10 @@ export function TodayDecision() {
   const [data, setData] = useState<DecisionPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [showWhy, setShowWhy] = useState(false);
+  const [limits, setLimits] = useState<string[]>(cachedPrefs()?.limitations ?? []);
+
+  useEffect(() => { loadPrefs(userId || undefined); }, [userId]);
+  useEffect(() => subscribePrefs((prefs) => setLimits(prefs.limitations)), []);
 
   const load = useCallback(async () => {
     const result = await getJson<DecisionPayload>(`/decision/today?user_id=${userId}&day=${localDay()}`);
@@ -64,6 +69,7 @@ export function TodayDecision() {
         <Text style={styles.label}>TODAY</Text>
         <Text style={[styles.headline, { color: colors.text.primary }]}>{data.headline}</Text>
         <TouchableOpacity
+          testID="today-check-in"
           style={[styles.action, { backgroundColor: colors.primary }]}
           onPress={() => router.push('/checkin' as any)}
           accessibilityRole="button"
@@ -77,6 +83,10 @@ export function TodayDecision() {
 
   const style = STYLE[data.decision];
   const reasons = asArray<string>(data.reasons);
+  const extra = data as unknown as Record<string, unknown>;
+  const contributions = Array.isArray(extra.contributions)
+    ? (extra.contributions as Array<Record<string, unknown>>)
+    : [];
   const cautions = asArray<string>(data.cautions);
 
   return (
@@ -92,6 +102,13 @@ export function TodayDecision() {
           </Text>
         </View>
       </View>
+
+      {limits.length > 0 && (
+        <TouchableOpacity style={styles.adjust} onPress={() => router.push('/accessible-workouts' as any)} testID="today-adjustments" accessibilityRole="button">
+          <Ionicons name="accessibility-outline" size={14} color={colors.text.muted} />
+          <Text style={styles.adjustText}>Working around {limits.join(', ')} · swap a movement</Text>
+        </TouchableOpacity>
+      )}
 
       {data.decision === 'REST' && (
         <View style={styles.restNote}>
@@ -128,6 +145,14 @@ export function TodayDecision() {
               <Text style={[styles.reasonText, { color: colors.health.stress }]}>{c}</Text>
             </View>
           ))}
+          {contributions.map((row) => (
+            <View key={String(row.domain)} style={styles.reasonRow}>
+              <Ionicons name="analytics-outline" size={12} color={colors.text.muted} />
+              <Text style={styles.reasonText}>
+                {`${String(row.label)}: ${row.value ?? 'not enough data'} — ${String(row.threshold)}`}
+              </Text>
+            </View>
+          ))}
           <Text style={styles.confidence}>
             Confidence: {data.confidence}
           </Text>
@@ -135,6 +160,7 @@ export function TodayDecision() {
       )}
 
       <TouchableOpacity
+        testID="today-action"
         style={[styles.action, { backgroundColor: style.color }]}
         onPress={() => router.push((data?.decision === 'TRAIN' ? `${style.route}?auto=${Date.now()}` : style.route) as any)}
         accessibilityRole="button"
@@ -169,6 +195,8 @@ const styles = StyleSheet.create({
   restNoteText: { flex: 1, fontSize: 12, color: colors.text.secondary },
 
   whyToggle: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: spacing.md },
+  adjust: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
+  adjustText: { color: colors.text.muted, fontSize: 12, flex: 1 },
   whyText: { fontSize: 13, fontWeight: '700', color: colors.text.muted },
 
   reasons: { marginTop: spacing.sm, gap: spacing.sm },

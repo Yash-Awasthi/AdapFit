@@ -1,4 +1,5 @@
 """Consent gates, guardian consent, account erasure and export under the DPDP Act."""
+
 import asyncio
 import re
 import time
@@ -60,7 +61,9 @@ def test_withdrawing_ai_and_sharing_takes_effect():
     assert not privacy.allowed("ai", uid)
     r = c.post("/api/v1/community/share", headers=h, json={"title": "Hello"})
     assert r.status_code == 403 and r.json()["detail"] == "sharing_consent_required"
-    assert c.post("/api/v1/diet/photo-log", headers=h, json={"image_base64": "x", "meal_type": "lunch"}).status_code == 403
+    assert (
+        c.post("/api/v1/diet/photo-log", headers=h, json={"image_base64": "x", "meal_type": "lunch"}).status_code == 403
+    )
     events = c.get("/api/v1/privacy/consent/history", headers=h).json()["events"]
     assert [e["granted"] for e in events if e["purpose"] == "ai"] == [True, False]
 
@@ -75,8 +78,13 @@ def test_a_child_needs_a_guardian_who_can_agree(monkeypatch):
     monkeypatch.setattr("app.core.mailer.send_mail", fake_send)
     child_dob = f"{time.gmtime().tm_year - 14}-01-01"
     assert _signup("kid@example.com", "kiduser", birth_date=child_dob).status_code == 400  # no guardian email
-    r = _signup("kid@example.com", "kiduser", birth_date=child_dob, guardian_email="parent@example.com",
-                consent={"health_data": True, "ai": True, "analytics": True})
+    r = _signup(
+        "kid@example.com",
+        "kiduser",
+        birth_date=child_dob,
+        guardian_email="parent@example.com",
+        consent={"health_data": True, "ai": True, "analytics": True},
+    )
     assert r.status_code == 200 and r.json()["privacy"]["guardian_pending"]
     h = {"Authorization": f"Bearer {r.json()['tokens']['access_token']}"}
     assert c.get("/api/v1/goals", headers=h).json()["detail"] == "guardian_pending"
@@ -87,12 +95,22 @@ def test_a_child_needs_a_guardian_who_can_agree(monkeypatch):
     assert to == "parent@example.com"
     page = c.get(f"/api/v1/privacy/guardian/{token}")
     assert page.status_code == 200 and "name=analytics" not in page.text
-    refused = c.post(f"/api/v1/privacy/guardian/{token}", data={"decision": "agree", "name": "A Parent",
-                                                                 "relationship": "Mother", "health_data": "1"})
+    refused = c.post(
+        f"/api/v1/privacy/guardian/{token}",
+        data={"decision": "agree", "name": "A Parent", "relationship": "Mother", "health_data": "1"},
+    )
     assert "Not saved" in refused.text  # adulthood not declared
-    ok = c.post(f"/api/v1/privacy/guardian/{token}", data={"decision": "agree", "name": "A Parent",
-                                                            "relationship": "Mother", "declared_adult": "1",
-                                                            "health_data": "1", "ai": "1"})
+    ok = c.post(
+        f"/api/v1/privacy/guardian/{token}",
+        data={
+            "decision": "agree",
+            "name": "A Parent",
+            "relationship": "Mother",
+            "declared_adult": "1",
+            "health_data": "1",
+            "ai": "1",
+        },
+    )
     assert "Consent recorded" in ok.text
     state = c.get("/api/v1/privacy/consent", headers=h).json()
     assert state["guardian"]["relationship"] == "Mother"
@@ -109,8 +127,12 @@ def test_a_guardian_who_declines_deletes_the_account(monkeypatch):
         return True
 
     monkeypatch.setattr("app.core.mailer.send_mail", fake_send)
-    r = _signup("kid2@example.com", "kiduser2", birth_date=f"{time.gmtime().tm_year - 15}-06-01",
-                guardian_email="parent2@example.com")
+    r = _signup(
+        "kid2@example.com",
+        "kiduser2",
+        birth_date=f"{time.gmtime().tm_year - 15}-06-01",
+        guardian_email="parent2@example.com",
+    )
     uid = r.json()["user"]["id"]
     token = re.search(r"/privacy/guardian/(\S+)", sent[-1]).group(1)
     assert "deleted" in c.post(f"/api/v1/privacy/guardian/{token}", data={"decision": "decline"}).text
@@ -124,7 +146,9 @@ def test_deletion_waits_out_the_grace_period_then_erases_shared_records():
     reg = register_user("leaving@example.com", "leavinguser")
     uid, h = reg["user"]["id"], _h(reg)
     c.post("/api/v1/fertility/log", headers=h, json={"user_id": uid, "date": "2026-09-01", "data": {"bbt": 36.5}})
-    goal = c.post("/api/v1/goals", headers=h, json={"name": "Squat", "goal_type": "strength", "target_value": 100}).json()
+    goal = c.post(
+        "/api/v1/goals", headers=h, json={"name": "Squat", "goal_type": "strength", "target_value": 100}
+    ).json()
     c.post(f"/api/v1/goals/{goal['id']}/update", headers=h, json={"current_value": 60})
     c.post(f"/api/v1/community/{post['id']}/comments", headers=h, json={"text": "Nice"})
     c.post(f"/api/v1/community/{post['id']}/like", headers=h)
@@ -149,6 +173,7 @@ def test_deletion_waits_out_the_grace_period_then_erases_shared_records():
     assert uid not in held and "2026-09-01" not in held
     from app.api.v1.endpoints.community import community_comments, community_likes, shared_workouts
     from app.api.v1.endpoints.goals import goal_logs
+
     assert goal["id"] not in goal_logs
     assert post["id"] in shared_workouts and not community_comments.get(post["id"])
     assert uid not in community_likes.get(post["id"], set())
@@ -164,17 +189,25 @@ def test_retention_erases_unconfirmed_children_and_warns_the_long_inactive(monke
         return True
 
     monkeypatch.setattr("app.core.mailer.send_mail", fake_send)
-    kid = _signup("kid3@example.com", "kiduser3", birth_date=f"{time.gmtime().tm_year - 15}-01-01",
-                  guardian_email="parent3@example.com").json()["user"]["id"]
+    kid = _signup(
+        "kid3@example.com",
+        "kiduser3",
+        birth_date=f"{time.gmtime().tm_year - 15}-01-01",
+        guardian_email="parent3@example.com",
+    ).json()["user"]["id"]
     idle = register_user("idle@example.com", "idleuser")["user"]["id"]
     from app.core.accounts import account_store
+
     record = asyncio.run(account_store.get(idle))
     asyncio.run(account_store.save({**record, "created_at": time.time() - (privacy.INACTIVE_DAYS + 1) * 86400}))
 
     later = time.time() + privacy.GUARDIAN_WAIT_DAYS * 86400 + 60
     asyncio.run(privacy.run_due_deletions(later))
     assert asyncio.run(user_manager.get_user(kid)) is None
-    assert asyncio.run(user_manager.get_user(idle)) and ("idle@example.com", "Your AdapFit account will be deleted") in mails
+    assert (
+        asyncio.run(user_manager.get_user(idle))
+        and ("idle@example.com", "Your AdapFit account will be deleted") in mails
+    )
 
     asyncio.run(user_manager.login("idle@example.com", PASSWORD))
     asyncio.run(privacy.run_due_deletions(later + privacy.INACTIVE_NOTICE_HOURS * 3600))

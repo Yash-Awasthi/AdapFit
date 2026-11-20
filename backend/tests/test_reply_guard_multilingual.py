@@ -5,6 +5,7 @@ branch, so a Spanish, German or Japanese reply passed unscreened even though the
 backend ships those locales (`services/i18n.py`). The fixture below is the
 contract: 48 recorded sentences with the answer each must get.
 """
+
 from __future__ import annotations
 
 import json
@@ -90,12 +91,16 @@ SCREENABLE = [case for case in CASES if case["expect"] != "keep"]
 def test_the_misinformation_path_screens_the_explanation(case):
     from app.api.v1.endpoints.misinformation_api import _parse
 
-    verdict = _parse(json.dumps({
-        "verdict": "unproven",
-        "explanation": case["text"],
-        "what_to_do": "Ask your doctor.",
-        "sources": [],
-    }))
+    verdict = _parse(
+        json.dumps(
+            {
+                "verdict": "unproven",
+                "explanation": case["text"],
+                "what_to_do": "Ask your doctor.",
+                "sources": [],
+            }
+        )
+    )
 
     assert verdict is not None
     if case["expect"] == "safe_only":
@@ -136,14 +141,34 @@ def test_the_weekly_summary_path_screens_the_summary(case, monkeypatch):
     monkeypatch.setattr(nlp_pipeline.httpx, "AsyncClient", _Client)
     monkeypatch.setattr("app.services.nlp_pipeline.ai_call_allowed", lambda: True, raising=False)
 
-    summary = asyncio.run(nlp_pipeline.NLPPipeline().generate_weekly_summary(
-        {"user_id": "default"},
-        [{"recovery_score": 70}, {"recovery_score": 75}],
-        [{"exercise": "squat"}],
-    ))
+    summary = asyncio.run(
+        nlp_pipeline.NLPPipeline().generate_weekly_summary(
+            {"user_id": "default"},
+            [{"recovery_score": 70}, {"recovery_score": 75}],
+            [{"exercise": "squat"}],
+        )
+    )
 
     if case["expect"] == "safe_only":
         assert summary == _expected_sentence(case)
     else:
         assert case["text"] not in summary or case["text"] == summary
         assert summary.endswith(_expected_sentence(case))
+
+
+def test_a_mixed_script_reply_keeps_only_a_fixed_sentence_in_its_own_script():
+    """Cyrillic is script we do not screen; a Devanagari tail must still pick Hindi."""
+    from app.services.safety_policy import _ASK_DOCTOR, screen_reply
+
+    assert screen_reply("Привет, у тебя диабет. नमस्ते दोस्त") == _ASK_DOCTOR["hi"]
+    assert screen_reply("Привет. こんにちは") == _ASK_DOCTOR["ja"]
+    assert screen_reply("Привет друг") == _ASK_DOCTOR["en"]
+
+
+def test_an_empty_reply_is_returned_untouched():
+    """Nothing to screen is not the same as something unscreenable."""
+    from app.services.safety_policy import screen_reply
+
+    assert screen_reply("") == ""
+    assert screen_reply("   ") == "   "
+    assert screen_reply(None) is None

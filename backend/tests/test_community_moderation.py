@@ -1,4 +1,5 @@
 """Posts can be reported and authors blocked; both change what the reporter sees, and 3 reports hide a post."""
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -37,8 +38,17 @@ def test_block_hides_posts_and_comments_of_that_author():
 
 def test_sign_up_needs_age_13():
     from datetime import date
+
     young = date(date.today().year - 12, 1, 1).isoformat()
-    r = c.post("/api/v1/auth/register", json={"email": "kid@example.com", "username": "kid12", "password": "Str0ngPassw0rd9",
-                                              "birth_date": young, "guardian_email": "mum@example.com",
-                                              "consent": {"health_data": True}})
+    r = c.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "kid@example.com",
+            "username": "kid12",
+            "password": "Str0ngPassw0rd9",
+            "birth_date": young,
+            "guardian_email": "mum@example.com",
+            "consent": {"health_data": True},
+        },
+    )
     assert r.status_code == 400 and "13" in r.text

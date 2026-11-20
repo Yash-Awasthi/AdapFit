@@ -7,6 +7,7 @@ for 1 year, as the DPDP Rules and the privacy policy require. Entries carry
 account ids, never health records; an email that matches no account is stored
 only as a keyed hash so repeated attempts can still be grouped.
 """
+
 import hashlib
 import hmac
 import json
@@ -32,8 +33,10 @@ class _SQLite:
     def __init__(self, path: Path):
         path.parent.mkdir(parents=True, exist_ok=True)
         self._db = sqlite3.connect(str(path), check_same_thread=False)
-        self._db.execute("CREATE TABLE IF NOT EXISTS security_audit (at REAL, event TEXT, user_id TEXT, "
-                         "actor_id TEXT, ip TEXT, details TEXT)")
+        self._db.execute(
+            "CREATE TABLE IF NOT EXISTS security_audit (at REAL, event TEXT, user_id TEXT, "
+            "actor_id TEXT, ip TEXT, details TEXT)"
+        )
         self._db.execute("CREATE INDEX IF NOT EXISTS security_audit_user ON security_audit (user_id, at)")
         self._lock = threading.Lock()
 
@@ -58,21 +61,26 @@ class _SQLite:
 class _Postgres:
     async def _pool(self):
         from app.core.db import get_pool
+
         return await get_pool()
 
     async def add(self, row):
         pool = await self._pool()
         async with pool.acquire() as conn:
-            await conn.execute("INSERT INTO security_audit (at, event, user_id, actor_id, ip, details) "
-                               "VALUES (to_timestamp($1), $2, $3, $4, $5, $6)", *row)
+            await conn.execute(
+                "INSERT INTO security_audit (at, event, user_id, actor_id, ip, details) "
+                "VALUES (to_timestamp($1), $2, $3, $4, $5, $6)",
+                *row,
+            )
 
     async def query(self, user_id: str | None, limit: int):
         pool = await self._pool()
         sql = "SELECT extract(epoch FROM at) AS at, event, user_id, actor_id, ip, details FROM security_audit"
         async with pool.acquire() as conn:
             if user_id:
-                rows = await conn.fetch(sql + " WHERE user_id = $1 OR actor_id = $1 ORDER BY at DESC LIMIT $2",
-                                        user_id, limit)
+                rows = await conn.fetch(
+                    sql + " WHERE user_id = $1 OR actor_id = $1 ORDER BY at DESC LIMIT $2", user_id, limit
+                )
             else:
                 rows = await conn.fetch(sql + " ORDER BY at DESC LIMIT $1", limit)
         return [tuple(r.values()) for r in rows]
@@ -91,10 +99,12 @@ def _store():
     global _backend
     if _backend is None:
         from app.core.config import settings
+
         if settings.DATABASE_URL:
             _backend = _Postgres()
         else:
             from app.core.storage import DATA_DIR
+
             _backend = _SQLite(Path(os.getenv("ADAPFIT_DATA_DIR") or DATA_DIR) / "security_audit.sqlite3")
     return _backend
 
@@ -111,9 +121,17 @@ async def record(event: str, user_id: str = "", actor_id: str = "", ip: str = ""
 async def entries(user_id: str | None = None, limit: int = 100) -> list[dict]:
     """Newest first; with a user id, events about that account or done by it."""
     limit = max(1, min(int(limit), 1000))
-    return [{"at": float(at), "event": event, "user_id": uid, "actor_id": actor, "ip": ip,
-             "details": json.loads(details or "{}")}
-            for at, event, uid, actor, ip, details in await _store().query(user_id, limit)]
+    return [
+        {
+            "at": float(at),
+            "event": event,
+            "user_id": uid,
+            "actor_id": actor,
+            "ip": ip,
+            "details": json.loads(details or "{}"),
+        }
+        for at, event, uid, actor, ip, details in await _store().query(user_id, limit)
+    ]
 
 
 async def purge_expired(now: float | None = None) -> int:

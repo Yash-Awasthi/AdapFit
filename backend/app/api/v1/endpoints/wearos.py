@@ -1,4 +1,5 @@
 """Wearable device sync: ingest data from WearOS/HealthKit companion apps."""
+
 import uuid
 from datetime import UTC, datetime
 
@@ -14,6 +15,7 @@ router = APIRouter()
 
 class WearableDataBatch(BaseModel):
     """Batch of wearable data points from a companion device."""
+
     device_type: str = Field(examples=["wearos", "apple_watch", "garmin", "fitbit"])
     device_id: str | None = Field(None, examples=["Pixel Watch 3"])
     hrv_readings: list[dict] = Field(default_factory=list, description="[{timestamp, value_ms}]")
@@ -75,8 +77,12 @@ def _sleep_duration_hours(session: dict) -> float | None:
 
 
 def _ingest(
-    user_id: str, device_type: str, readings: list[dict],
-    value_key: str, physiological_type: str, storage_type: str,
+    user_id: str,
+    device_type: str,
+    readings: list[dict],
+    value_key: str,
+    physiological_type: str,
+    storage_type: str,
     timestamp_key: str = "timestamp",
 ) -> tuple[int, int]:
     """Validate each reading against its plausible physiological range, then
@@ -94,8 +100,12 @@ def _ingest(
             continue
         confidence = health_validation.compute_confidence(physiological_type, normalized, source="device").value
         result = health_data_store.add_record(
-            user_id=user_id, measurement_type=storage_type, value=normalized,
-            source="device", device=device_type, confidence=confidence,
+            user_id=user_id,
+            measurement_type=storage_type,
+            value=normalized,
+            source="device",
+            device=device_type,
+            confidence=confidence,
             timestamp=_parse_ts(item.get(timestamp_key)),
         )
         if result.get("error"):
@@ -114,8 +124,12 @@ def _ingest_stress(user_id: str, device_type: str, readings: list[dict]) -> tupl
             rejected += 1
             continue
         result = health_data_store.add_record(
-            user_id=user_id, measurement_type="stress_score", value=value,
-            source="device", device=device_type, confidence="medium",
+            user_id=user_id,
+            measurement_type="stress_score",
+            value=value,
+            source="device",
+            device=device_type,
+            confidence="medium",
             timestamp=_parse_ts(item.get("timestamp")),
         )
         if result.get("error"):
@@ -135,7 +149,9 @@ async def sync_wearable_data(batch: WearableDataBatch, user_id: str = Query("def
     hrv_ok, hrv_rej = _ingest(user_id, device_type, batch.hrv_readings, "value_ms", "hrv_rmssd", "hrv_rmssd")
     hr_ok, hr_rej = _ingest(user_id, device_type, batch.heart_rate_readings, "bpm", "heart_rate", "heart_rate")
     step_ok, step_rej = _ingest(user_id, device_type, batch.step_counts, "count", "steps", "steps")
-    weight_ok, weight_rej = _ingest(user_id, device_type, batch.body_measurements, "weight_kg", "weight_kg", "weight", timestamp_key="date")
+    weight_ok, weight_rej = _ingest(
+        user_id, device_type, batch.body_measurements, "weight_kg", "weight_kg", "weight", timestamp_key="date"
+    )
     stress_ok, stress_rej = _ingest_stress(user_id, device_type, batch.stress_readings)
 
     sleep_items = []
@@ -146,7 +162,9 @@ async def sync_wearable_data(batch: WearableDataBatch, user_id: str = Query("def
             sleep_rej += 1
             continue
         sleep_items.append({"duration_hours": hours, "timestamp": session.get("start")})
-    sleep_ok, extra_sleep_rej = _ingest(user_id, device_type, sleep_items, "duration_hours", "sleep_duration_hours", "sleep_duration")
+    sleep_ok, extra_sleep_rej = _ingest(
+        user_id, device_type, sleep_items, "duration_hours", "sleep_duration_hours", "sleep_duration"
+    )
     sleep_rej += extra_sleep_rej
 
     total_accepted = hrv_ok + hr_ok + step_ok + weight_ok + stress_ok + sleep_ok
@@ -175,10 +193,14 @@ async def sync_wearable_data(batch: WearableDataBatch, user_id: str = Query("def
         }
 
     return SyncResponse(
-        sync_id=sync_id, device_type=device_type,
-        records_ingested=total_accepted, records_rejected=total_rejected,
-        hrv_count=hrv_ok, sleep_count=sleep_ok,
-        hr_count=hr_ok, step_count=step_ok,
+        sync_id=sync_id,
+        device_type=device_type,
+        records_ingested=total_accepted,
+        records_rejected=total_rejected,
+        hrv_count=hrv_ok,
+        sleep_count=sleep_ok,
+        hr_count=hr_ok,
+        step_count=step_ok,
         synced_at=now.isoformat(),
     )
 

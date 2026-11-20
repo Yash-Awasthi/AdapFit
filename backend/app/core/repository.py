@@ -14,6 +14,7 @@ Every repository method raises if the pool is unavailable, instead of returning 
 caller's input unchanged, so a misconfigured backend surfaces as an error and never
 as silently dropped data.
 """
+
 import json
 import uuid
 from collections.abc import Sequence
@@ -153,8 +154,9 @@ async def _upsert(
     conflict = (conflict_cols,) if isinstance(conflict_cols, str) else tuple(conflict_cols)
     placeholders = ", ".join(f"${i + 1}" for i in range(len(cols)))
     # With nothing but the key to write, a no-op update still lets RETURNING yield the row.
-    update_clause = ", ".join(f"{c} = EXCLUDED.{c}" for c in cols if c not in conflict) \
-        or f"{conflict[0]} = EXCLUDED.{conflict[0]}"
+    update_clause = (
+        ", ".join(f"{c} = EXCLUDED.{c}" for c in cols if c not in conflict) or f"{conflict[0]} = EXCLUDED.{conflict[0]}"
+    )
     row = await conn.fetchrow(
         f"INSERT INTO {table} ({', '.join(cols)}) VALUES ({placeholders}) "
         f"ON CONFLICT ({', '.join(conflict)}) DO UPDATE SET {update_clause} RETURNING *",
@@ -165,9 +167,22 @@ async def _upsert(
 
 class UserRepository:
     _COLUMNS = (
-        "id", "email", "name", "age", "height_cm", "gender", "fitness_level", "primary_goal",
-        "preferred_days_per_week", "equipment_access", "health_connect_enabled",
-        "work_start", "work_end", "created_at", "updated_at", "onboarded_at",
+        "id",
+        "email",
+        "name",
+        "age",
+        "height_cm",
+        "gender",
+        "fitness_level",
+        "primary_goal",
+        "preferred_days_per_week",
+        "equipment_access",
+        "health_connect_enabled",
+        "work_start",
+        "work_end",
+        "created_at",
+        "updated_at",
+        "onboarded_at",
     )
 
     async def create(self, user_data: dict) -> dict:
@@ -209,10 +224,27 @@ class BaselineRepository:
 
 class RecoveryLogRepository:
     _COLUMNS = (
-        "user_id", "log_date", "hrv_rmssd", "hrv_z_score", "resting_heart_rate", "sleep_score",
-        "sleep_duration_hours", "sleep_efficiency_pct", "subjective_score", "soreness_score",
-        "fatigue_score", "stress_score", "sore_muscle_groups", "readiness_state", "recovery_score",
-        "steps", "active_calories", "water_intake_ml", "pain_flagged", "illness_flagged", "resting_hr_delta",
+        "user_id",
+        "log_date",
+        "hrv_rmssd",
+        "hrv_z_score",
+        "resting_heart_rate",
+        "sleep_score",
+        "sleep_duration_hours",
+        "sleep_efficiency_pct",
+        "subjective_score",
+        "soreness_score",
+        "fatigue_score",
+        "stress_score",
+        "sore_muscle_groups",
+        "readiness_state",
+        "recovery_score",
+        "steps",
+        "active_calories",
+        "water_intake_ml",
+        "pain_flagged",
+        "illness_flagged",
+        "resting_hr_delta",
     )
 
     async def add(self, user_id: str, log: dict) -> dict:
@@ -229,7 +261,8 @@ class RecoveryLogRepository:
         async with pool.acquire() as conn:
             rows = await conn.fetch(
                 "SELECT * FROM daily_recovery_logs WHERE user_id = $1 ORDER BY log_date DESC LIMIT $2",
-                user_id, days,
+                user_id,
+                days,
             )
         return list(reversed(_rows(rows)))
 
@@ -242,7 +275,8 @@ class RecoveryLogRepository:
                 "SELECT * FROM daily_recovery_logs WHERE user_id = $1 "
                 "AND (sleep_duration_hours IS NOT NULL OR sleep_score IS NOT NULL) "
                 "ORDER BY log_date DESC LIMIT $2",
-                user_id, days,
+                user_id,
+                days,
             )
         return list(reversed(_rows(rows)))
 
@@ -252,41 +286,69 @@ def _as_api_workout(w: dict) -> dict:
     _decode_json(w, WorkoutRepository._JSON_KEYS)
     w["workout_id"] = str(w["id"])
     for ex in w.get("exercises") or []:
-        ex["name"] = ex.get("name") or ex.get("exercise_name") or str(ex.get("exercise_id", "")).replace("-", " ").title()
+        ex["name"] = (
+            ex.get("name") or ex.get("exercise_name") or str(ex.get("exercise_id", "")).replace("-", " ").title()
+        )
     return w
 
 
 class WorkoutRepository:
     _COLUMNS = (
-        "user_id", "title", "target_date", "readiness_state", "recovery_score", "adaptation_rationale",
-        "target_duration_minutes", "actual_duration_minutes", "session_rpe", "acwr_before", "completed",
-        "warmup", "cooldown",
+        "user_id",
+        "title",
+        "target_date",
+        "readiness_state",
+        "recovery_score",
+        "adaptation_rationale",
+        "target_duration_minutes",
+        "actual_duration_minutes",
+        "session_rpe",
+        "acwr_before",
+        "completed",
+        "warmup",
+        "cooldown",
     )
     _JSON_KEYS = ("warmup", "cooldown")
     _EXERCISE_COLUMNS = (
-        "workout_id", "exercise_id", "exercise_name", "target_muscle", "sets", "target_reps",
-        "target_rpe", "actual_weight", "actual_reps", "actual_rpe", "axial_loading_rating", "order_index", "completed",
-        "rest_seconds", "gif_url", "notes",
+        "workout_id",
+        "exercise_id",
+        "exercise_name",
+        "target_muscle",
+        "sets",
+        "target_reps",
+        "target_rpe",
+        "actual_weight",
+        "actual_reps",
+        "actual_rpe",
+        "axial_loading_rating",
+        "order_index",
+        "completed",
+        "rest_seconds",
+        "gif_url",
+        "notes",
     )
 
     async def save(self, user_id: str, workout: dict) -> dict:
         user_id = _to_pg("user_id", normalize_user_id(user_id))
         exercises = workout.get("exercises") or []
         # Keep the id the app was given, so completing it names the same row.
-        workout = _encode_json({**workout, "user_id": user_id, "id": workout.get("workout_id") or workout.get("id")},
-                               self._JSON_KEYS)
+        workout = _encode_json(
+            {**workout, "user_id": user_id, "id": workout.get("workout_id") or workout.get("id")}, self._JSON_KEYS
+        )
         pool = await _pool()
         async with pool.acquire() as conn, conn.transaction():
-                saved = await _insert(conn, "workouts", ("id",) + self._COLUMNS if workout["id"] else self._COLUMNS, workout)
-                if exercises:
-                    rows = [
-                        {**ex, "workout_id": saved["id"], "exercise_name": ex.get("name"), "order_index": i}
-                        for i, ex in enumerate(exercises)
-                        if isinstance(ex, dict)
-                    ]
-                    for ex in rows:
-                        await _insert(conn, "workout_exercises", self._EXERCISE_COLUMNS, ex)
-                    saved["exercises"] = rows
+            saved = await _insert(
+                conn, "workouts", ("id",) + self._COLUMNS if workout["id"] else self._COLUMNS, workout
+            )
+            if exercises:
+                rows = [
+                    {**ex, "workout_id": saved["id"], "exercise_name": ex.get("name"), "order_index": i}
+                    for i, ex in enumerate(exercises)
+                    if isinstance(ex, dict)
+                ]
+                for ex in rows:
+                    await _insert(conn, "workout_exercises", self._EXERCISE_COLUMNS, ex)
+                saved["exercises"] = rows
         return _as_api_workout(saved)
 
     async def _attach_exercises(self, conn: asyncpg.Connection, workouts: list[dict]) -> list[dict]:
@@ -303,7 +365,8 @@ class WorkoutRepository:
         async with pool.acquire() as conn:
             rows = await conn.fetch(
                 "SELECT * FROM workouts WHERE user_id = $1 ORDER BY created_at DESC LIMIT $2",
-                user_id, days,
+                user_id,
+                days,
             )
             workouts = list(reversed(_rows(rows)))
             return await self._attach_exercises(conn, workouts)
@@ -314,7 +377,8 @@ class WorkoutRepository:
         async with pool.acquire() as conn:
             rows = await conn.fetch(
                 "SELECT * FROM workouts WHERE user_id = $1 ORDER BY created_at DESC LIMIT $2",
-                user_id, count,
+                user_id,
+                count,
             )
             workouts = list(reversed(_rows(rows)))
             return await self._attach_exercises(conn, workouts)
@@ -330,7 +394,9 @@ class WorkoutLogRepository:
             saved = await conn.fetchrow(
                 "INSERT INTO workout_logs (user_id, data, completed_at) "
                 "VALUES ($1, $2::jsonb, COALESCE($3, NOW())) RETURNING *",
-                user_id, json.dumps(log), _timestamp(log.get("completed_at")),
+                user_id,
+                json.dumps(log),
+                _timestamp(log.get("completed_at")),
             )
         result = _decode_json(_row(saved), self._JSON_KEYS)
         return {**result["data"], "id": result["id"], "completed_at": result["completed_at"]}
@@ -341,7 +407,8 @@ class WorkoutLogRepository:
         async with pool.acquire() as conn:
             rows = await conn.fetch(
                 "SELECT * FROM workout_logs WHERE user_id = $1 ORDER BY completed_at DESC LIMIT $2",
-                user_id, days,
+                user_id,
+                days,
             )
         out = []
         # Oldest first, like every other history here: callers read [-1] as the latest.
@@ -361,7 +428,9 @@ class WorkloadRepository:
             saved = await conn.fetchrow(
                 "INSERT INTO workload_history (user_id, data, recorded_at) "
                 "VALUES ($1, $2::jsonb, COALESCE($3, NOW())) RETURNING *",
-                user_id, json.dumps(entry), _timestamp(entry.get("recorded_at")),
+                user_id,
+                json.dumps(entry),
+                _timestamp(entry.get("recorded_at")),
             )
         result = _decode_json(_row(saved), self._JSON_KEYS)
         return {**result["data"], "recorded_at": result["recorded_at"]}
@@ -372,7 +441,8 @@ class WorkloadRepository:
         async with pool.acquire() as conn:
             rows = await conn.fetch(
                 "SELECT * FROM workload_history WHERE user_id = $1 ORDER BY recorded_at DESC LIMIT $2",
-                user_id, days,
+                user_id,
+                days,
             )
         out = []
         for r in reversed(_rows(rows)):
@@ -383,6 +453,7 @@ class WorkloadRepository:
 
 class HealthMetricRepository:
     """No health_metrics table exists yet; needs the same free-form-JSONB migration as diet_plans."""
+
     _JSON_KEYS = ("data",)
 
     async def add(self, user_id: str, metric: dict) -> dict:
@@ -391,7 +462,8 @@ class HealthMetricRepository:
         async with pool.acquire() as conn:
             saved = await conn.fetchrow(
                 "INSERT INTO health_metrics (user_id, data) VALUES ($1, $2::jsonb) RETURNING *",
-                user_id, json.dumps(metric),
+                user_id,
+                json.dumps(metric),
             )
         result = _decode_json(_row(saved), self._JSON_KEYS)
         return {**result["data"], "id": result["id"], "recorded_at": result["recorded_at"]}
@@ -404,12 +476,15 @@ class HealthMetricRepository:
                 rows = await conn.fetch(
                     "SELECT * FROM health_metrics WHERE user_id = $1 AND data->>'metric_type' = $2 "
                     "ORDER BY recorded_at DESC LIMIT $3",
-                    user_id, metric_type, days,
+                    user_id,
+                    metric_type,
+                    days,
                 )
             else:
                 rows = await conn.fetch(
                     "SELECT * FROM health_metrics WHERE user_id = $1 ORDER BY recorded_at DESC LIMIT $2",
-                    user_id, days,
+                    user_id,
+                    days,
                 )
         out = []
         for r in _rows(rows):
@@ -420,6 +495,7 @@ class HealthMetricRepository:
 
 class DietPlanRepository:
     """No diet_plans table exists yet; needs a migration (id, user_id, data jsonb, created_at, UNIQUE(user_id))."""
+
     _JSON_KEYS = ("data",)
 
     async def save(self, user_id: str, plan: dict) -> dict:
@@ -429,7 +505,8 @@ class DietPlanRepository:
             saved = await conn.fetchrow(
                 "INSERT INTO diet_plans (user_id, data) VALUES ($1, $2::jsonb) "
                 "ON CONFLICT (user_id) DO UPDATE SET data = EXCLUDED.data, created_at = NOW() RETURNING *",
-                user_id, json.dumps(plan),
+                user_id,
+                json.dumps(plan),
             )
         result = _decode_json(_row(saved), self._JSON_KEYS)
         return {**result["data"], "user_id": user_id}
@@ -445,11 +522,25 @@ class DietPlanRepository:
 
 class AgentMemoryRepository:
     _COLUMNS = (
-        "user_id", "exercise_preferences", "accepted_workouts", "rejected_workouts", "pain_flags",
-        "great_exercises", "adaptation_history", "nlp_feedback_history", "evolution_version", "extra",
+        "user_id",
+        "exercise_preferences",
+        "accepted_workouts",
+        "rejected_workouts",
+        "pain_flags",
+        "great_exercises",
+        "adaptation_history",
+        "nlp_feedback_history",
+        "evolution_version",
+        "extra",
     )
-    _JSON_KEYS = ("exercise_preferences", "pain_flags", "great_exercises", "adaptation_history",
-                  "nlp_feedback_history", "extra")
+    _JSON_KEYS = (
+        "exercise_preferences",
+        "pain_flags",
+        "great_exercises",
+        "adaptation_history",
+        "nlp_feedback_history",
+        "extra",
+    )
     # Row bookkeeping, never user data to carry in `extra`.
     _ROW_KEYS = {"id", "user_id", "created_at"}
     _DEFAULT = {
@@ -486,8 +577,7 @@ class AgentMemoryRepository:
         async with pool.acquire() as conn, conn.transaction():
             data = {k: v for k, v in updates.items() if k in self._COLUMNS}
             if others:
-                current = await conn.fetchval(
-                    "SELECT extra FROM agent_memory WHERE user_id = $1 FOR UPDATE", user_id)
+                current = await conn.fetchval("SELECT extra FROM agent_memory WHERE user_id = $1 FOR UPDATE", user_id)
                 current = json.loads(current) if isinstance(current, str) else (current or {})
                 data["extra"] = {**current, **others}
             data = _encode_json({**data, "user_id": user_id}, self._JSON_KEYS)

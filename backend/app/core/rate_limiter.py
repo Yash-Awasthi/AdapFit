@@ -9,6 +9,7 @@ Buckets live in Postgres (or a SQLite file without DATABASE_URL) and each take
 is one locked read-modify-write, so every worker draws from the same bucket and
 a limit means the same with one worker or ten.
 """
+
 import os
 import sqlite3
 import threading
@@ -25,13 +26,52 @@ from app.core.auth import decode_token
 RULES = (
     # Generous per address: carrier-grade NAT puts many phones behind one IP. The per-email
     # lockout in UserManager is what stops guessing one account's password.
-    (("/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/forgot-password", "/api/v1/auth/reset-password",
-      "/api/v1/privacy/guardian/"), 30, 30 / 300, "auth"),
+    (
+        (
+            "/api/v1/auth/login",
+            "/api/v1/auth/register",
+            "/api/v1/auth/forgot-password",
+            "/api/v1/auth/reset-password",
+            "/api/v1/privacy/guardian/",
+        ),
+        30,
+        30 / 300,
+        "auth",
+    ),
     (("/api/v1/auth/change-password", "/api/v1/auth/delete-account"), 10, 10 / 300, "account"),
-    (("/api/v1/chat", "/api/v1/ai-coach", "/api/v1/diet/photo-log", "/api/v1/voice-engine", "/api/v1/voice",
-      "/api/v1/memory", "/api/v1/misinformation", "/api/v1/meal-photo"), 20, 20 / 300, "ai"),
+    (
+        (
+            "/api/v1/chat",
+            "/api/v1/ai-coach",
+            "/api/v1/diet/photo-log",
+            "/api/v1/voice-engine",
+            "/api/v1/voice",
+            "/api/v1/memory",
+            "/api/v1/misinformation",
+            "/api/v1/meal-photo",
+        ),
+        20,
+        20 / 300,
+        "ai",
+    ),
     (("/api/v1/export", "/api/v1/encryption/key/rotate"), 5, 5 / 600, "export"),
     (("/api/v1/client-errors",), 10, 10 / 600, "crash"),
+    # Community posts, reports and invites are the write paths a spammer uses; 20 a
+    # minute per caller is far above a person typing and far below a script.
+    (
+        (
+            "/api/v1/peer-support/messages",
+            "/api/v1/peer-support/report",
+            "/api/v1/peer-support/circle",
+            "/api/v1/family-network/invite",
+            "/api/v1/community/post",
+            "/api/v1/community/comment",
+        ),
+        20,
+        20 / 60,
+        "community-write",
+        ("POST",),
+    ),
     (("/api/v1/mental-health$",), 20, 20 / 60, "mood", ("POST",)),
     (("/api/v1/trends/nlp/parse-goals",), 10, 10 / 60, "nlp-goals"),
     (("/api/v1/trends/nlp/sentiment",), 30, 30 / 60, "nlp-sentiment"),
@@ -69,20 +109,26 @@ class _SQLiteBuckets:
     def __init__(self, path: Path):
         path.parent.mkdir(parents=True, exist_ok=True)
         self._db = sqlite3.connect(str(path), check_same_thread=False, timeout=30, isolation_level=None)
-        self._db.execute("CREATE TABLE IF NOT EXISTS rate_limit_buckets "
-                         "(key TEXT PRIMARY KEY, tokens REAL NOT NULL, updated_at REAL NOT NULL)")
+        self._db.execute(
+            "CREATE TABLE IF NOT EXISTS rate_limit_buckets "
+            "(key TEXT PRIMARY KEY, tokens REAL NOT NULL, updated_at REAL NOT NULL)"
+        )
         self._lock = threading.Lock()
 
     async def take(self, key: str, capacity: int, rate: float, now: float) -> float:
         with self._lock:
             self._db.execute("BEGIN IMMEDIATE")
             try:
-                row = self._db.execute("SELECT tokens, updated_at FROM rate_limit_buckets WHERE key = ?",
-                                       (key,)).fetchone()
+                row = self._db.execute(
+                    "SELECT tokens, updated_at FROM rate_limit_buckets WHERE key = ?", (key,)
+                ).fetchone()
                 tokens, wait = _refill(*(row or (capacity, now)), capacity, rate, now)
-                self._db.execute("INSERT INTO rate_limit_buckets (key, tokens, updated_at) VALUES (?, ?, ?) "
-                                 "ON CONFLICT(key) DO UPDATE SET tokens = excluded.tokens, "
-                                 "updated_at = excluded.updated_at", (key, tokens, now))
+                self._db.execute(
+                    "INSERT INTO rate_limit_buckets (key, tokens, updated_at) VALUES (?, ?, ?) "
+                    "ON CONFLICT(key) DO UPDATE SET tokens = excluded.tokens, "
+                    "updated_at = excluded.updated_at",
+                    (key, tokens, now),
+                )
                 self._db.execute("COMMIT")
             except BaseException:
                 self._db.execute("ROLLBACK")
@@ -99,13 +145,20 @@ class _PostgresBuckets:
         from app.core.db import get_pool
 
         async with (await get_pool()).acquire() as conn, conn.transaction():
-            await conn.execute("INSERT INTO rate_limit_buckets (key, tokens, updated_at) VALUES ($1, $2, $3) "
-                               "ON CONFLICT (key) DO NOTHING", key, float(capacity), now)
-            row = await conn.fetchrow("SELECT tokens, updated_at FROM rate_limit_buckets WHERE key = $1 "
-                                      "FOR UPDATE", key)
+            await conn.execute(
+                "INSERT INTO rate_limit_buckets (key, tokens, updated_at) VALUES ($1, $2, $3) "
+                "ON CONFLICT (key) DO NOTHING",
+                key,
+                float(capacity),
+                now,
+            )
+            row = await conn.fetchrow(
+                "SELECT tokens, updated_at FROM rate_limit_buckets WHERE key = $1 FOR UPDATE", key
+            )
             tokens, wait = _refill(row["tokens"], row["updated_at"], capacity, rate, now)
-            await conn.execute("UPDATE rate_limit_buckets SET tokens = $2, updated_at = $3 WHERE key = $1",
-                               key, tokens, now)
+            await conn.execute(
+                "UPDATE rate_limit_buckets SET tokens = $2, updated_at = $3 WHERE key = $1", key, tokens, now
+            )
         return wait
 
     async def prune(self, before: float) -> None:
@@ -121,6 +174,7 @@ def _store():
     if settings.DATABASE_URL:
         return _PostgresBuckets()
     from app.core.storage import DATA_DIR
+
     return _SQLiteBuckets(Path(os.getenv("ADAPFIT_DATA_DIR") or DATA_DIR) / "rate_limits.sqlite3")
 
 
@@ -159,7 +213,10 @@ class RateLimitMiddleware:
             await self._buckets.prune(now - _IDLE_SECONDS)
         if wait:
             retry = str(max(1, int(wait + 0.999)))
-            await JSONResponse(status_code=429, content={"detail": "Too many requests", "retry_after_seconds": int(retry)},
-                               headers={"Retry-After": retry})(scope, receive, send)
+            await JSONResponse(
+                status_code=429,
+                content={"detail": "Too many requests", "retry_after_seconds": int(retry)},
+                headers={"Retry-After": retry},
+            )(scope, receive, send)
             return
         await self.app(scope, receive, send)

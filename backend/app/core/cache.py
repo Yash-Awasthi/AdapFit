@@ -98,6 +98,7 @@ def cached(ttl: float = 300, cache_key: str = ""):
         async def get_exercises(category: str):
             ...
     """
+
     def decorator(func):
         _cache = TTLCache(max_size=128, default_ttl=ttl)
 

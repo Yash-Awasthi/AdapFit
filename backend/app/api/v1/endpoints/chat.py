@@ -3,6 +3,7 @@ AdapFit AI Chat Coach v2
 Context-aware fitness coaching with intent classification, RAG knowledge,
 structured prompt templates, and multi-turn conversation memory.
 """
+
 import logging
 from typing import Any
 
@@ -10,12 +11,13 @@ import httpx
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
-from app.core import llm_quota
+from app.core import ai_budget, llm_quota
 from app.core.config import settings
 from app.core.gemini import DEFAULT_MODEL, extract_text, gemini_endpoint
 from app.core.llm_quota import ai_call_allowed
 from app.core.storage import storage
 from app.core.workout_metrics import HISTORY_ENTRIES, acwr_ratio, session_rpe
+from app.services.ai.citations import with_citation
 from app.services.chat_actions import maybe_execute_action
 from app.services.coach_prompts import coach_prompts
 from app.services.conversational_memory import conversational_memory
@@ -67,7 +69,9 @@ class ChatResponse(BaseModel):
     llm_system: str | None = None
 
 
-async def _call_gemini(prompt: str, history: list[dict], system: str = "", api_key: str | None = None, model: str | None = None) -> str | None:
+async def _call_gemini(
+    prompt: str, history: list[dict], system: str = "", api_key: str | None = None, model: str | None = None
+) -> str | None:
     """Call Google Gemini API for chat response."""
     key = api_key or settings.GEMINI_API_KEY
     if not key or not ai_call_allowed():
@@ -124,12 +128,17 @@ async def _call_groq(prompt: str, system: str = "", api_key: str | None = None, 
         messages.append({"role": "system", "content": system})
     messages.append({"role": "user", "content": prompt})
 
-    models = [model] if model else [settings.GROQ_MODEL, *filter(None, (m.strip() for m in settings.GROQ_FALLBACK_MODELS.split(",")))]
+    models = (
+        [model]
+        if model
+        else [settings.GROQ_MODEL, *filter(None, (m.strip() for m in settings.GROQ_FALLBACK_MODELS.split(",")))]
+    )
     async with httpx.AsyncClient(timeout=45.0) as client:
         for name in models:
             try:
                 resp = await client.post(
-                    url, headers={"Authorization": f"Bearer {key}"},
+                    url,
+                    headers={"Authorization": f"Bearer {key}"},
                     json={"model": name, "messages": messages, "temperature": 0.7, "max_tokens": 900},
                 )
                 if resp.status_code == 200:
@@ -144,7 +153,9 @@ async def _call_groq(prompt: str, system: str = "", api_key: str | None = None, 
     return None
 
 
-async def _call_custom(prompt: str, system: str = "", api_key: str = "", base_url: str = "", model: str = "") -> str | None:
+async def _call_custom(
+    prompt: str, system: str = "", api_key: str = "", base_url: str = "", model: str = ""
+) -> str | None:
     """Call a user-supplied OpenAI-compatible endpoint (local LLM, proxy, etc)."""
     if not api_key or not base_url or not ai_call_allowed():
         return None
@@ -164,8 +175,7 @@ async def _call_custom(prompt: str, system: str = "", api_key: str = "", base_ur
     try:
         async with httpx.AsyncClient(timeout=15.0) as client:
             resp = await client.post(
-                base_url.rstrip("/") + "/chat/completions", json=payload,
-                headers={"Authorization": f"Bearer {api_key}"}
+                base_url.rstrip("/") + "/chat/completions", json=payload, headers={"Authorization": f"Bearer {api_key}"}
             )
             if resp.status_code == 200:
                 return resp.json()["choices"][0]["message"]["content"]
@@ -190,7 +200,7 @@ def _rule_based_reply(message: str, context: dict, intent: str) -> tuple[str, st
             }
             return (
                 f"Your recovery score is {score}/100 ({state}). {advice.get(state, 'Check your data.')}",
-                "recovery_query"
+                "recovery_query",
             )
         return "I don't have your recovery data yet. Complete a morning check-in first!", "no_data"
 
@@ -203,36 +213,62 @@ def _rule_based_reply(message: str, context: dict, intent: str) -> tuple[str, st
         return "Check the Workout tab — it's already personalized to your current recovery state!", "workout_advice"
 
     if intent == "sleep_advice" or any(w in msg for w in ["sleep", "tired", "exhausted"]):
-        return "Sleep is the #1 recovery tool. Aim for 7-9 hours. Consistent sleep times matter more than total hours. Avoid screens 1hr before bed.", "sleep_advice"
+        return (
+            "Sleep is the #1 recovery tool. Aim for 7-9 hours. Consistent sleep times matter more than total hours. Avoid screens 1hr before bed.",
+            "sleep_advice",
+        )
 
     if intent == "pain_injury" or any(w in msg for w in ["pain", "hurt", "injury"]):
-        return "If you feel sharp or unusual pain, stop the exercise. Persistent pain needs professional evaluation. I'll flag this in your recovery assessment.", "pain_advice"
+        return (
+            "If you feel sharp or unusual pain, stop the exercise. Persistent pain needs professional evaluation. I'll flag this in your recovery assessment.",
+            "pain_advice",
+        )
 
     if intent == "acwr_workload":
         acwr = context.get("acwr")
         if acwr:
-            return f"Your ACWR is {acwr:.2f}. {'You\'re in the sweet spot.' if 0.8 <= acwr <= 1.3 else 'Consider adjusting volume.'}", "acwr_advice"
+            return (
+                f"Your ACWR is {acwr:.2f}. {"You're in the sweet spot." if 0.8 <= acwr <= 1.3 else 'Consider adjusting volume.'}",
+                "acwr_advice",
+            )
         return "I need your training history to calculate ACWR.", "acwr_advice"
 
     if intent == "greeting":
         return "Hey! How's your body feeling today? Any soreness or fatigue I should know about?", "greeting"
 
     if intent == "nutrition":
-        return "For nutrition basics: aim for 1.6-2.2g protein per kg bodyweight, stay hydrated (35ml/kg/day), and match calories to your goal (surplus for muscle, deficit for fat loss).", "nutrition_advice"
+        return (
+            "For nutrition basics: aim for 1.6-2.2g protein per kg bodyweight, stay hydrated (35ml/kg/day), and match calories to your goal (surplus for muscle, deficit for fat loss).",
+            "nutrition_advice",
+        )
 
     if intent == "motivation":
-        return "Consistency beats perfection. Even a 20-minute session beats skipping. Your data shows your body is capable — trust the process.", "motivation"
+        return (
+            "Consistency beats perfection. Even a 20-minute session beats skipping. Your data shows your body is capable — trust the process.",
+            "motivation",
+        )
 
-    return "I can help with recovery analysis, workout advice, sleep, workload monitoring, and nutrition. What's on your mind?", "default"
+    return (
+        "I can help with recovery analysis, workout advice, sleep, workload monitoring, and nutrition. What's on your mind?",
+        "default",
+    )
 
 
 def _generate_follow_ups(intent: str, context: dict) -> list[str]:
     """Generate contextual follow-up suggestions."""
     suggestions = {
         "recovery_query": ["Generate a workout for today", "How's my sleep been?", "Show my HRV trend"],
-        "workout_advice": ["Log my workout when I'm done", "Show my progress this week", "What muscles should I focus on?"],
+        "workout_advice": [
+            "Log my workout when I'm done",
+            "Show my progress this week",
+            "What muscles should I focus on?",
+        ],
         "sleep_advice": ["Show my sleep trend", "Log my sleep", "How does sleep affect my recovery?"],
-        "pain_injury": ["Suggest alternatives for that exercise", "Show my recovery history", "What are early warning signs?"],
+        "pain_injury": [
+            "Suggest alternatives for that exercise",
+            "Show my recovery history",
+            "What are early warning signs?",
+        ],
         "nutrition": ["How much protein do I need?", "Show my nutrition log", "What should I eat post-workout?"],
         "motivation": ["Show my workout streak", "What are my recent PRs?", "What's my goal progress?"],
     }
@@ -246,7 +282,9 @@ async def chat(request: Request, req: ChatRequest):
     flagged = triage(req.message)
     if flagged:
         return ChatResponse(
-            reply=flagged["reply"], intent=flagged["category"], confidence=1.0,
+            reply=flagged["reply"],
+            intent=flagged["category"],
+            confidence=1.0,
             safety={"category": flagged["category"], "resources": flagged["resources"]},
         )
 
@@ -261,8 +299,12 @@ async def chat(request: Request, req: ChatRequest):
     action_result = await maybe_execute_action(req.message, req.user_id)
     if action_result:
         return ChatResponse(
-            reply=action_result["reply"], intent=action_result["type"], confidence=confidence,
-            entities=None, context_used=None, action=action_result["data"],
+            reply=action_result["reply"],
+            intent=action_result["type"],
+            confidence=confidence,
+            entities=None,
+            context_used=None,
+            action=action_result["data"],
         )
 
     # 3. Check if this is a natural language workout log
@@ -270,8 +312,7 @@ async def chat(request: Request, req: ChatRequest):
         parsed = nl_workout_logger.parse(req.message)
         if parsed["parse_confidence"] >= 0.5:
             exercises_summary = ", ".join(
-                f"{e['name']} {e['sets']}x{e['reps']}" +
-                (f" @ {e['weight_kg']}kg" if e['weight_kg'] > 0 else "")
+                f"{e['name']} {e['sets']}x{e['reps']}" + (f" @ {e['weight_kg']}kg" if e["weight_kg"] > 0 else "")
                 for e in parsed["exercises"][:4]
             )
             reply = f"Parsed your workout: {exercises_summary or 'Cardio session'}. "
@@ -284,8 +325,11 @@ async def chat(request: Request, req: ChatRequest):
             else:
                 reply += "Can you clarify any details I might have missed?"
             return ChatResponse(
-                reply=reply, intent="workout_log", confidence=confidence,
-                entities={"parsed_workout": parsed}, context_used=None,
+                reply=reply,
+                intent="workout_log",
+                confidence=confidence,
+                entities={"parsed_workout": parsed},
+                context_used=None,
             )
 
     # 3. Gather user context from storage
@@ -294,15 +338,17 @@ async def chat(request: Request, req: ChatRequest):
         logs = await storage.get_recovery_logs(req.user_id, 1)
         if logs:
             last = logs[-1]
-            context.update({
-                "recovery_score": last.get("recovery_score"),
-                "readiness_state": last.get("readiness_state"),
-                "hrv_rmssd": last.get("hrv_rmssd"),
-                "hrv_z_score": last.get("hrv_z_score"),
-                "sleep_score": last.get("sleep_score"),
-                "sleep_hours": last.get("sleep_duration_hours"),
-                "sleep_efficiency": last.get("sleep_efficiency_pct"),
-            })
+            context.update(
+                {
+                    "recovery_score": last.get("recovery_score"),
+                    "readiness_state": last.get("readiness_state"),
+                    "hrv_rmssd": last.get("hrv_rmssd"),
+                    "hrv_z_score": last.get("hrv_z_score"),
+                    "sleep_score": last.get("sleep_score"),
+                    "sleep_hours": last.get("sleep_duration_hours"),
+                    "sleep_efficiency": last.get("sleep_efficiency_pct"),
+                }
+            )
     except Exception:
         pass
 
@@ -352,6 +398,13 @@ async def chat(request: Request, req: ChatRequest):
 
     # 8. If the client supplied its own key, use only that provider.
     #    Otherwise try server defaults in order: Gemini → Groq → Rule-based.
+    async def _server_reply() -> str | None:
+        """Gemini, then Groq, inside one chat budget: the pair is one user-visible wait."""
+        first = await _call_gemini(full_prompt, history_dicts, system=system_prompt)
+        if first:
+            return first
+        return await _call_groq(full_prompt, system=system_prompt)
+
     reply = None
     if req.client_reply is not None:
         reply, _llm_source = req.client_reply, "client"
@@ -362,18 +415,27 @@ async def chat(request: Request, req: ChatRequest):
         ov = req.llm_override
         override_system = coach_prompts.MINIMAL_SYSTEM
         if ov.provider == "gemini":
-            reply = await _call_gemini(full_prompt, history_dicts, system=override_system, api_key=ov.api_key, model=ov.model)
+            reply = await _call_gemini(
+                full_prompt, history_dicts, system=override_system, api_key=ov.api_key, model=ov.model
+            )
         elif ov.provider == "groq":
             reply = await _call_groq(full_prompt, system=override_system, api_key=ov.api_key, model=ov.model)
         elif ov.provider == "custom":
-            reply = await _call_custom(full_prompt, system=override_system, api_key=ov.api_key, base_url=ov.base_url or "", model=ov.model or "")
+            reply = await _call_custom(
+                full_prompt,
+                system=override_system,
+                api_key=ov.api_key,
+                base_url=ov.base_url or "",
+                model=ov.model or "",
+            )
     else:
-        reply = await _call_gemini(full_prompt, history_dicts, system=system_prompt)
-
-        if not reply:
-            reply = await _call_groq(full_prompt, system=system_prompt)
+        reply = await ai_budget.run("chat", _server_reply)
 
     reply = screen_reply(reply)
+    # Cite only what this user stored; the fixed safety reply never gets a line
+    # tacked on, because it must read the same every time it is shown.
+    if reply and not triage(req.message):
+        reply = with_citation(reply, context)
     if not reply:
         # An unclassified message only loosely matches a knowledge entry; a dump of it reads as an answer to something else.
         if knowledge and primary_intent != "default":
@@ -381,8 +443,10 @@ async def chat(request: Request, req: ChatRequest):
         else:
             reply, _ = _rule_based_reply(req.message, context, primary_intent)
         if llm_quota.remaining() <= 0:
-            reply += ("\n\nYou've used today's AI coach replies, so this answer comes from the built-in guide. "
-                      "Full replies return tomorrow.")
+            reply += (
+                "\n\nYou've used today's AI coach replies, so this answer comes from the built-in guide. "
+                "Full replies return tomorrow."
+            )
 
     # 9. NLP side-effects: pain detection
     nlp_result = nlp_pipeline.extract_exercise_feedback(req.message)
@@ -396,9 +460,7 @@ async def chat(request: Request, req: ChatRequest):
 
     # 11. Record prediction for learning loop
     if context.get("recovery_score"):
-        learning_loop.record_prediction(
-            req.user_id, "recovery_score", context["recovery_score"], context
-        )
+        learning_loop.record_prediction(req.user_id, "recovery_score", context["recovery_score"], context)
 
     # 12. Generate follow-up suggestions
     follow_ups = _generate_follow_ups(primary_intent, context)

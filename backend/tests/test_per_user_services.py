@@ -6,6 +6,7 @@ medication list, a hydration total or a sleep log was shared by every account
 on the server. `per_user` gives each caller their own instance; these tests
 pin that to the request path, not just the proxy.
 """
+
 import pytest
 from fastapi.testclient import TestClient
 

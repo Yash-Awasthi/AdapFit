@@ -1,5 +1,5 @@
 {
- "operations": 796,
+ "operations": 812,
  "routes": {
   "DELETE /api/v1/admin/users/{user_id}": {
    "required_body_fields": [],
@@ -18,6 +18,10 @@
    "response": "any"
   },
   "DELETE /api/v1/community/block/{blocked_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "DELETE /api/v1/community/mute/{muted_id}": {
    "required_body_fields": [],
    "response": "any"
   },
@@ -57,6 +61,10 @@
    "required_body_fields": [],
    "response": "any"
   },
+  "DELETE /api/v1/memory/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
   "DELETE /api/v1/notepad/note/{user_id}/{note_id}": {
    "required_body_fields": [],
    "response": "any"
@@ -66,6 +74,10 @@
    "response": "any"
   },
   "DELETE /api/v1/nutrition/meals/{meal_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "DELETE /api/v1/passport/vaccinations/{user_id}/{record_id}": {
    "required_body_fields": [],
    "response": "any"
   },
@@ -198,6 +210,10 @@
    "response": "any"
   },
   "GET /api/v1/auth/validate": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/billing/entitlements": {
    "required_body_fields": [],
    "response": "any"
   },
@@ -418,6 +434,10 @@
    "response": "any"
   },
   "GET /api/v1/decision/today": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/decision/{day}": {
    "required_body_fields": [],
    "response": "any"
   },
@@ -1029,6 +1049,10 @@
    "required_body_fields": [],
    "response": "any"
   },
+  "GET /api/v1/memory/retention": {
+   "required_body_fields": [],
+   "response": "any"
+  },
   "GET /api/v1/memory/status": {
    "required_body_fields": [],
    "response": "any"
@@ -1141,11 +1165,23 @@
    "required_body_fields": [],
    "response": "any"
   },
+  "GET /api/v1/passport/vaccinations/{user_id}/records": {
+   "required_body_fields": [],
+   "response": "any"
+  },
   "GET /api/v1/passport/vaccines": {
    "required_body_fields": [],
    "response": "any"
   },
   "GET /api/v1/passport/{user_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/peer-support/circles": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /api/v1/peer-support/circles/{circle_id}/messages": {
    "required_body_fields": [],
    "response": "any"
   },
@@ -1813,6 +1849,14 @@
    "required_body_fields": [],
    "response": "any"
   },
+  "GET /health/live": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "GET /health/ready": {
+   "required_body_fields": [],
+   "response": "any"
+  },
   "GET /metrics": {
    "required_body_fields": [],
    "response": "any"
@@ -1834,6 +1878,10 @@
    "response": "WorkoutCompleteResponse"
   },
   "POST /api/v1/accessibility/preferences": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/admin/demo/{user_id}": {
    "required_body_fields": [],
    "response": "any"
   },
@@ -1898,6 +1946,10 @@
    "response": "any"
   },
   "POST /api/v1/auth/reset-password/{token}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/billing/restore": {
    "required_body_fields": [],
    "response": "any"
   },
@@ -2022,6 +2074,10 @@
    "response": "any"
   },
   "POST /api/v1/community/block/{blocked_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/community/mute/{muted_id}": {
    "required_body_fields": [],
    "response": "any"
   },
@@ -2673,7 +2729,15 @@
    "required_body_fields": [],
    "response": "any"
   },
+  "POST /api/v1/peer-support/messages": {
+   "required_body_fields": [],
+   "response": "any"
+  },
   "POST /api/v1/peer-support/profile": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/peer-support/report": {
    "required_body_fields": [],
    "response": "any"
   },

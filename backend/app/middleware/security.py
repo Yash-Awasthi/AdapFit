@@ -8,8 +8,10 @@ Features:
 - Request logging with timing
 - IP blocking for abuse
 """
+
 import re
 import time
+import uuid
 from collections.abc import Callable
 
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -98,6 +100,42 @@ class InputSanitizationMiddleware(BaseHTTPMiddleware):
         return response
 
 
+class RequestIdMiddleware(BaseHTTPMiddleware):
+    """One id for the response, the logs and Sentry (plan m2.5.3).
+
+    An id supplied by the client is honoured when it is short and printable, so a
+    mobile crash report can be joined to the server log line. Anything else is
+    replaced with a generated id: the header is an untrusted input and ends up in
+    logs.
+    """
+
+    HEADER = "X-Request-ID"
+    _SAFE = re.compile(r"^[A-Za-z0-9._:-]{8,64}$")
+
+    @classmethod
+    def resolve(cls, supplied: str) -> str:
+        """The client's id when it is safe to log, otherwise a fresh one."""
+        return supplied if cls._SAFE.match(supplied or "") else uuid.uuid4().hex
+
+    async def dispatch(self, request: Request, call_next: Callable):
+        from app.core.logging_config import set_correlation_id
+
+        request_id = self.resolve(request.headers.get(self.HEADER, ""))
+        set_correlation_id(request_id)
+        request.state.request_id = request_id
+
+        try:
+            import sentry_sdk
+
+            sentry_sdk.set_tag("request_id", request_id)
+        except Exception:
+            pass  # Sentry is optional; the header and the log line do not depend on it
+
+        response = await call_next(request)
+        response.headers[self.HEADER] = request_id
+        return response
+
+
 class RequestLoggingMiddleware(BaseHTTPMiddleware):
     """Log all requests with timing."""
 
@@ -110,14 +148,17 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
         duration = time.time() - start
         # Store in request state for metrics
         if hasattr(request.app.state, "request_log"):
-            request.app.state.request_log.append({
-                "method": request.method,
-                "path": request.url.path,
-                "status": response.status_code,
-                "duration_ms": round(duration * 1000, 2),
-                "ip": client_ip,
-                "timestamp": time.time(),
-            })
+            request.app.state.request_log.append(
+                {
+                    "method": request.method,
+                    "path": request.url.path,
+                    "status": response.status_code,
+                    "duration_ms": round(duration * 1000, 2),
+                    "ip": client_ip,
+                    "request_id": getattr(request.state, "request_id", ""),
+                    "timestamp": time.time(),
+                }
+            )
             # Keep only last 1000 entries
             if len(request.app.state.request_log) > 1000:
                 request.app.state.request_log = request.app.state.request_log[-500:]
@@ -126,6 +167,7 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
 
 
 # === Input Validation Helpers ===
+
 
 def sanitize_string(value: str, max_length: int = 1000) -> str:
     """Strip HTML tags and dangerous characters."""

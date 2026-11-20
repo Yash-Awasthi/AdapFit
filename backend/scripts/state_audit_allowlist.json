@@ -200,7 +200,9 @@
       "check_ins": "durable",
       "circles": "durable",
       "matches": "durable",
-      "profiles": "durable"
+      "messages": "durable",
+      "profiles": "durable",
+      "reports": "durable"
     },
     "pose_estimation": {
       "angle_history": "cache-safe"

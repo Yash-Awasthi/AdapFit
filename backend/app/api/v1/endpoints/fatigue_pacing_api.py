@@ -1,4 +1,5 @@
 """ME/CFS activity pacing: resting-heart-rate ceiling, daily log and crash log."""
+
 from typing import Literal
 
 from fastapi import APIRouter

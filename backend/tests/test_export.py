@@ -1,4 +1,5 @@
 """Exports contain the caller's real records, including per-user feature data."""
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -17,11 +18,21 @@ def _auth_enforced(monkeypatch):
 def test_sleep_and_checkins_are_in_the_export():
     h = {"Authorization": f"Bearer {register_user('export@example.com', 'exporter')['tokens']['access_token']}"}
     c.post("/api/v1/sleep/logs", headers=h, json={"bedtime": "23:00", "wake_time": "06:30"})
-    c.post("/api/v1/recovery-logs", headers=h, json={
-        "user_id": "bound", "log_date": "2026-06-01",
-        "wearable_data": {"hrv_rmssd": 55, "sleep_duration_hours": 7.5, "sleep_efficiency_pct": 90, "resting_heart_rate": 58},
-        "subjective_checkin": {"soreness": 3, "fatigue": 3, "stress": 3},
-    })
+    c.post(
+        "/api/v1/recovery-logs",
+        headers=h,
+        json={
+            "user_id": "bound",
+            "log_date": "2026-06-01",
+            "wearable_data": {
+                "hrv_rmssd": 55,
+                "sleep_duration_hours": 7.5,
+                "sleep_efficiency_pct": 90,
+                "resting_heart_rate": 58,
+            },
+            "subjective_checkin": {"soreness": 3, "fatigue": 3, "stress": 3},
+        },
+    )
     everything = c.get("/api/v1/export/all", headers=h).json()["data"]
     assert len(everything["sleep"]) == 1 and len(everything["recovery"]) == 1
     assert "sleep_tracker.sleep_journal" in everything["feature_data"]

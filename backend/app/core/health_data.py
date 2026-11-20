@@ -1,6 +1,7 @@
 """
 Health Data Model — Normalized health records with source attribution.
 """
+
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -66,30 +67,48 @@ class HealthDataStore:
     def __init__(self):
         self._records: dict[str, list[HealthRecord]] = {}
 
-    def add_record(self, user_id: str, measurement_type: str, value: float,
-                   source: str = "manual", device: str = "", confidence: str = "medium",
-                   timestamp: float | None = None, privacy_level: str = "private",
-                   metadata: dict | None = None) -> dict:
+    def add_record(
+        self,
+        user_id: str,
+        measurement_type: str,
+        value: float,
+        source: str = "manual",
+        device: str = "",
+        confidence: str = "medium",
+        timestamp: float | None = None,
+        privacy_level: str = "private",
+        metadata: dict | None = None,
+    ) -> dict:
         if measurement_type not in MEASUREMENT_TYPES:
             return {"error": f"Unknown type: {measurement_type}"}
         mt = MEASUREMENT_TYPES[measurement_type]
         record = HealthRecord(
-            id=f"hr_{uuid.uuid4().hex[:12]}", user_id=user_id,
-            measurement_type=measurement_type, value=value, unit=mt["unit"],
-            source=DataSource(source), confidence=DataConfidence(confidence),
-            timestamp=timestamp or time.time(), recorded_at=time.time(),
-            device=device, privacy_level=PrivacyLevel(privacy_level),
+            id=f"hr_{uuid.uuid4().hex[:12]}",
+            user_id=user_id,
+            measurement_type=measurement_type,
+            value=value,
+            unit=mt["unit"],
+            source=DataSource(source),
+            confidence=DataConfidence(confidence),
+            timestamp=timestamp or time.time(),
+            recorded_at=time.time(),
+            device=device,
+            privacy_level=PrivacyLevel(privacy_level),
             metadata=metadata or {},
         )
         self._records.setdefault(user_id, []).append(record)
         return {"recorded": True, "record_id": record.id, "type": measurement_type, "value": value}
 
-    def get_records(self, user_id: str, measurement_type: str | None = None,
-                    days: int = 30, limit: int = 100) -> list[dict]:
+    def get_records(
+        self, user_id: str, measurement_type: str | None = None, days: int = 30, limit: int = 100
+    ) -> list[dict]:
         records = self._records.get(user_id, [])
         cutoff = time.time() - days * 86400
-        filtered = [r for r in records if r.recorded_at > cutoff
-                    and (measurement_type is None or r.measurement_type == measurement_type)]
+        filtered = [
+            r
+            for r in records
+            if r.recorded_at > cutoff and (measurement_type is None or r.measurement_type == measurement_type)
+        ]
         filtered.sort(key=lambda r: r.recorded_at, reverse=True)
         return [self._to_dict(r) for r in filtered[:limit]]
 
@@ -122,11 +141,18 @@ class HealthDataStore:
 
     def _to_dict(self, r: HealthRecord) -> dict:
         return {
-            "id": r.id, "user_id": r.user_id, "measurement_type": r.measurement_type,
-            "value": r.value, "unit": r.unit, "source": r.source.value,
-            "confidence": r.confidence.value, "timestamp": r.timestamp,
-            "recorded_at": r.recorded_at, "device": r.device,
-            "privacy_level": r.privacy_level.value, "metadata": r.metadata,
+            "id": r.id,
+            "user_id": r.user_id,
+            "measurement_type": r.measurement_type,
+            "value": r.value,
+            "unit": r.unit,
+            "source": r.source.value,
+            "confidence": r.confidence.value,
+            "timestamp": r.timestamp,
+            "recorded_at": r.recorded_at,
+            "device": r.device,
+            "privacy_level": r.privacy_level.value,
+            "metadata": r.metadata,
         }
 
 

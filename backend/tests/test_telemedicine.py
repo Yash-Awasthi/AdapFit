@@ -1,13 +1,21 @@
 """Registration checks trust only the NMC register, and nothing lists invented doctors."""
+
 import asyncio
 
 import httpx
 
 from app.services.telemedicine import SERVICES, TelemedicineService
 
-ROW = {"name": "ASHA   RAO", "registration_no": "DMC/R/12345", "state_medical_council": "Delhi Medical Council",
-       "registration_date": "06-04-2015", "qualification": "MBBS", "removed_status": None,
-       "dob": "1985-08-24", "permanent_address": "private"}
+ROW = {
+    "name": "ASHA   RAO",
+    "registration_no": "DMC/R/12345",
+    "state_medical_council": "Delhi Medical Council",
+    "registration_date": "06-04-2015",
+    "qualification": "MBBS",
+    "removed_status": None,
+    "dob": "1985-08-24",
+    "permanent_address": "private",
+}
 
 
 def _client(payload=None, fail=False):
@@ -15,6 +23,7 @@ def _client(payload=None, fail=False):
         if fail:
             raise httpx.ConnectError("down")
         return httpx.Response(200, json=payload)
+
     return httpx.AsyncClient(transport=httpx.MockTransport(handler))
 
 
@@ -36,7 +45,9 @@ def test_name_mismatch_is_not_found():
 
 
 def test_removed_registration_is_flagged():
-    out = _verify(registration_no="12345", client=_client({"success": True, "data": [{**ROW, "removed_status": "Removed"}]}))
+    out = _verify(
+        registration_no="12345", client=_client({"success": True, "data": [{**ROW, "removed_status": "Removed"}]})
+    )
     assert out["matches"][0]["removed"] and "removed" in out["message"]
 
 

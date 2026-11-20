@@ -7,6 +7,7 @@ get_stats reports the right backend label.
 
 Run: python scripts/verify_storage.py
 """
+
 import asyncio
 import os
 import sys

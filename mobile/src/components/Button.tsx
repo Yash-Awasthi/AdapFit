@@ -16,6 +16,8 @@ interface Props {
   disabled?: boolean;
   accessibilityLabel?: string;
   accessibilityHint?: string;
+  /** Stable target for Maestro (e2e/) — text changes, this does not. */
+  testID?: string;
 }
 
 export function Button({
@@ -27,6 +29,7 @@ export function Button({
   disabled,
   accessibilityLabel,
   accessibilityHint,
+  testID,
 }: Props) {
   const { reduceMotion } = useDevSettings();
   const { theme } = useTheme();
@@ -83,6 +86,7 @@ export function Button({
   return (
     <GestureDetector gesture={tapGesture}>
       <Animated.View
+        testID={testID}
         accessible
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel ?? title}

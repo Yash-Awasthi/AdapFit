@@ -47,3 +47,8 @@ backend/app/data/pose_landmarker_full.task
 .neon
 neon.ts
 mobile/apk/
+
+# Coverage reports (the floors live in backend/scripts/coverage_floor.json)
+coverage.json
+coverage-summary.json
+.coverage

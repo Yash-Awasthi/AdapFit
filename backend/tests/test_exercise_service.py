@@ -1,4 +1,5 @@
 """Exercise service behavior contract."""
+
 from app.models.schemas import ReadinessState
 from app.services.exercise_service import exercise_service
 

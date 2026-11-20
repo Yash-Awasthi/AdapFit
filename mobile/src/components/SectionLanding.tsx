@@ -10,6 +10,7 @@ import { useDevSettings } from '../services/devSettings';
 import { useFemaleFeatures } from '../services/gender';
 import { useGrid } from '../theme/layout';
 import { SECTIONS, type Section, type SectionItem } from '../navigation/sections';
+import { searchItems } from '../navigation/search';
 
 export function useVisibleItems(items: SectionItem[]): SectionItem[] {
   const showFemale = useFemaleFeatures();
@@ -76,8 +77,8 @@ export function SectionLanding({ sectionKey }: { sectionKey: Section['key'] }) {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
   const visible = useVisibleItems(section.items);
-  const q = query.trim().toLowerCase();
-  const items = q ? visible.filter((i) => `${i.label} ${i.sub}`.toLowerCase().includes(q)) : visible;
+  // Typo-tolerant: "diabtes" and "fertlity" must find their program (scripts/check-search.mjs).
+  const items = searchItems(visible, query);
 
   return (
     <ScrollView

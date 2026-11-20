@@ -40,7 +40,9 @@ async def get_recipe(recipe_id: str):
 
 @router.post("/meal-plan")
 async def generate_meal_plan(request: MealPlanRequest):
-    return recipe_generator_service.generate_meal_plan(request.target_calories, request.target_protein, request.diet, request.days)
+    return recipe_generator_service.generate_meal_plan(
+        request.target_calories, request.target_protein, request.diet, request.days
+    )
 
 
 @router.post("/grocery-list")

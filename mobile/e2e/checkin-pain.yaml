@@ -3,9 +3,11 @@ appId: com.adapfit.app
 ---
 - runFlow: subflows/signup.yaml
 - extendedWaitUntil:
-    visible: Check in
+    visible:
+      id: today-check-in
     timeout: 30000
-- tapOn: Check in
+- tapOn:
+    id: today-check-in
 - tapOn: Sleep Hours 7
 - scrollUntilVisible:
     element: legs
@@ -14,8 +16,10 @@ appId: com.adapfit.app
     element: I have pain \(not just soreness\)
 - tapOn: I have pain \(not just soreness\)
 - scrollUntilVisible:
-    element: Submit Check-in
-- tapOn: Submit Check-in
+    element:
+      id: checkin-submit
+- tapOn:
+    id: checkin-submit
 - extendedWaitUntil:
     visible: Rest today
     timeout: 30000

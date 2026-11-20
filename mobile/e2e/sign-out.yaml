@@ -3,15 +3,18 @@ appId: com.adapfit.app
 ---
 - runFlow: subflows/signup.yaml
 - extendedWaitUntil:
-    visible: Check in
+    visible:
+      id: today-check-in
     timeout: 30000
 - tapOn: More
 - scrollUntilVisible:
     element: Privacy
 - tapOn: Privacy
 - scrollUntilVisible:
-    element: Sign out and clear this device
-- tapOn: Sign out and clear this device
+    element:
+      id: sign-out
+- tapOn:
+    id: sign-out
 - extendedWaitUntil:
     visible: Create Account
     timeout: 15000

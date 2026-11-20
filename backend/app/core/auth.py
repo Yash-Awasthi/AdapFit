@@ -6,6 +6,7 @@ every refresh. Presenting a refresh token that was already rotated means a copy
 was stolen, so every session of that account ends. Changing or resetting the
 password, suspension and erasure end every session too.
 """
+
 # JWT handling — pure Python implementation (no external deps needed)
 import base64
 import hashlib
@@ -27,6 +28,7 @@ if not _env_key:
             "Generate one with: python -c 'import secrets; print(secrets.token_hex(64))'"
         )
     import logging as _logging
+
     _logging.warning("JWT_SECRET_KEY not set — using random key for this session. Tokens will NOT survive restart.")
     _env_key = secrets.token_hex(64)
 SECRET_KEY = _env_key
@@ -96,6 +98,7 @@ def _verify(token: str, secret: str) -> dict | None:
 
 # === Password Hashing (bcrypt-like using PBKDF2) ===
 
+
 def hash_password(password: str) -> str:
     """Hash password with PBKDF2-HMAC-SHA256."""
     salt = secrets.token_hex(16)
@@ -136,6 +139,7 @@ def validate_password_strength(password: str) -> dict:
 
 
 # === Token Management ===
+
 
 def create_access_token(user_id: str, role: str = "user", extra: dict | None = None) -> str:
     """Create JWT access token."""
@@ -190,6 +194,7 @@ def create_token_pair(user_id: str, role: str = "user") -> dict:
 
 # === Accounts ===
 
+
 @dataclass
 class User:
     id: str
@@ -211,12 +216,21 @@ class User:
 
     def to_dict(self) -> dict:
         return {
-            "id": self.id, "email": self.email, "username": self.username,
-            "password_hash": self.password_hash, "display_name": self.display_name,
-            "avatar_url": self.avatar_url, "date_of_birth": self.date_of_birth,
-            "gender": self.gender, "height": self.height, "weight": self.weight,
-            "units": self.units, "role": self.role, "is_active": self.is_active,
-            "created_at": self.created_at, "last_login": self.last_login,
+            "id": self.id,
+            "email": self.email,
+            "username": self.username,
+            "password_hash": self.password_hash,
+            "display_name": self.display_name,
+            "avatar_url": self.avatar_url,
+            "date_of_birth": self.date_of_birth,
+            "gender": self.gender,
+            "height": self.height,
+            "weight": self.weight,
+            "units": self.units,
+            "role": self.role,
+            "is_active": self.is_active,
+            "created_at": self.created_at,
+            "last_login": self.last_login,
             "sessions_revoked_at": self.sessions_revoked_at,
         }
 
@@ -232,8 +246,11 @@ def _token_hash(token: str) -> str:
 
 def _public(user: User) -> dict:
     return {
-        "id": user.id, "email": user.email, "username": user.username,
-        "display_name": user.display_name, "role": user.role,
+        "id": user.id,
+        "email": user.email,
+        "username": user.username,
+        "display_name": user.display_name,
+        "role": user.role,
     }
 
 
@@ -290,9 +307,17 @@ class UserManager:
         await session_store.remove_user(user_id)
         await _log_audit_event("sessions_revoked", user_id=user_id, details={"reason": reason})
 
-    async def register(self, email: str, username: str, password: str, display_name: str = "",
-                       birth_date: str = "", consent: dict | None = None, guardian_email: str = "",
-                       ip: str = "") -> dict:
+    async def register(
+        self,
+        email: str,
+        username: str,
+        password: str,
+        display_name: str = "",
+        birth_date: str = "",
+        consent: dict | None = None,
+        guardian_email: str = "",
+        ip: str = "",
+    ) -> dict:
         from app.core import privacy
 
         if await self.find(email):
@@ -310,9 +335,12 @@ class UserManager:
         # primary key of the profile row every personalization feature reads.
         user_id = str(uuid.uuid4())
         user = User(
-            id=user_id, email=email.lower(), username=username.lower(),
+            id=user_id,
+            email=email.lower(),
+            username=username.lower(),
             password_hash=hash_password(password),
-            display_name=display_name or username, date_of_birth=birth_date,
+            display_name=display_name or username,
+            date_of_birth=birth_date,
         )
         await self._persist(user)
         consent_state = privacy.start(user_id, birth_date, consent or {}, guardian_email)
@@ -331,8 +359,13 @@ class UserManager:
         if lockout_until > now:
             remaining = int((lockout_until - now) / 60) + 1
             locked = await self.find(email_lower)
-            await _log_audit_event("login_locked", user_id=locked.id if locked else "",
-                                   email=email_lower, details={"minutes_remaining": remaining}, ip=ip)
+            await _log_audit_event(
+                "login_locked",
+                user_id=locked.id if locked else "",
+                email=email_lower,
+                details={"minutes_remaining": remaining},
+                ip=ip,
+            )
             return {"error": f"Account locked. Try again in {remaining} minutes."}
         if lockout_until:
             _login_failures.pop(email_lower, None)
@@ -348,12 +381,12 @@ class UserManager:
             cutoff = now - LOCKOUT_DURATION_MINUTES * 60
             attempts = [t for t in failures.get("attempts", []) if t > cutoff] + [now]
             failures = {"attempts": attempts}
-            await _log_audit_event("login_failed_bad_password", user_id=user.id, ip=ip,
-                                   details={"attempts": len(attempts)})
+            await _log_audit_event(
+                "login_failed_bad_password", user_id=user.id, ip=ip, details={"attempts": len(attempts)}
+            )
             if len(attempts) >= MAX_FAILED_ATTEMPTS:
                 failures["locked_until"] = now + LOCKOUT_DURATION_MINUTES * 60
-                await _log_audit_event("account_locked", user_id=user.id, ip=ip,
-                                       details={"attempts": len(attempts)})
+                await _log_audit_event("account_locked", user_id=user.id, ip=ip, details={"attempts": len(attempts)})
             _login_failures[email_lower] = failures
             return {"error": "Invalid credentials"}
         if not user.is_active:
@@ -364,6 +397,7 @@ class UserManager:
         user.last_login = now
         await self._persist(user)
         from app.core import privacy
+
         privacy.on_login(user.id)
         tokens = await self._issue(user)
 
@@ -446,14 +480,18 @@ class UserManager:
         for key in [k for k, v in _reset_tokens.peek_items() if v["user_id"] == user.id]:
             del _reset_tokens[key]
         token = secrets.token_urlsafe(32)
-        _reset_tokens[_token_hash(token)] = {"user_id": user.id,
-                                             "expires_at": time.time() + RESET_TOKEN_MINUTES * 60}
+        _reset_tokens[_token_hash(token)] = {"user_id": user.id, "expires_at": time.time() + RESET_TOKEN_MINUTES * 60}
         link = f"{settings.PUBLIC_BASE_URL.rstrip('/')}{settings.API_V1_STR}/auth/reset-password/{token}"
         await _log_audit_event("password_reset_requested", user_id=user.id, ip=ip)
-        return await send_mail(user.email, "Reset your AdapFit password", (
-            "Someone asked to reset the password of your AdapFit account. If it was you, open this link within "
-            f"{RESET_TOKEN_MINUTES} minutes:\n\n{link}\n\nIf it was not you, ignore this email; your password "
-            "has not changed."))
+        return await send_mail(
+            user.email,
+            "Reset your AdapFit password",
+            (
+                "Someone asked to reset the password of your AdapFit account. If it was you, open this link within "
+                f"{RESET_TOKEN_MINUTES} minutes:\n\n{link}\n\nIf it was not you, ignore this email; your password "
+                "has not changed."
+            ),
+        )
 
     def reset_link_valid(self, token: str) -> bool:
         link = _reset_tokens.peek(_token_hash(token))
@@ -506,6 +544,7 @@ class UserManager:
         await account_store.delete(user_id)
         from app.core import durable
         from app.core.storage import storage
+
         await storage.erase_user(user_id)
         await durable.erase_user(user_id)
         await _log_audit_event("account_erased", user_id=user_id)

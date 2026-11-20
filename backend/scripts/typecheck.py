@@ -10,6 +10,7 @@ go up.
 Run with no arguments to check the list, or `--status` to print the current
 per-file error counts so the next file to pay off is visible.
 """
+
 import json
 import subprocess
 import sys

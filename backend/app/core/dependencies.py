@@ -118,6 +118,7 @@ def require_owner_or_owner_id(user_id: str):
         async def get_item(item_id: str, user: dict = Depends(require_owner_or_owner_id("me"))):
             ...
     """
+
     async def _check(authorization: str | None = Header(None)) -> dict:
         user = await require_user(authorization)
         if user["id"] == user_id or user.get("role") in ("admin", "superadmin"):
@@ -126,6 +127,7 @@ def require_owner_or_owner_id(user_id: str):
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Access denied: not resource owner",
         )
+
     return _check
 
 

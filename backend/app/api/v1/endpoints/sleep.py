@@ -1,4 +1,5 @@
 """Sleep: the journal, its analysis, and the sensor-based tools built on it."""
+
 from datetime import datetime
 from typing import Literal
 
@@ -92,6 +93,7 @@ async def set_profile(req: ProfileRequest):
 
 # --- Sensor tools -----------------------------------------------------------
 
+
 class SensorSample(BaseModel):
     timestamp: datetime
     movement: float = Field(ge=0, description="Accelerometer magnitude")
@@ -126,8 +128,9 @@ async def smart_alarm_check(req: SmartAlarmRequest):
 
 
 class HypnogramRequest(BaseModel):
-    stages: list[int] = Field(min_length=10, max_length=4000,
-                              description="30-second epochs: 0 wake, 1 N1, 2 N2, 3 N3, 4 REM")
+    stages: list[int] = Field(
+        min_length=10, max_length=4000, description="30-second epochs: 0 wake, 1 N1, 2 N2, 3 N3, 4 REM"
+    )
 
 
 @router.post("/architecture")
@@ -219,8 +222,11 @@ async def alertness_today():
 
     nights = sleep_journal.nights(14)
     if len(nights) < 3:
-        return {"status": "insufficient_data", "nights_needed": 3 - len(nights),
-                "message": "Log at least 3 nights to see your personal alertness curve."}
+        return {
+            "status": "insufficient_data",
+            "nights_needed": 3 - len(nights),
+            "message": "Log at least 3 nights to see your personal alertness curve.",
+        }
     periods = []
     for n in nights:
         wake = dt.strptime(f"{n['date']} {n['wake_time']}", "%Y-%m-%d %H:%M")

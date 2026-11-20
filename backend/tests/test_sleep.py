@@ -1,4 +1,5 @@
 """The merged sleep API scores only what was measured."""
+
 from datetime import datetime, timedelta
 
 from fastapi.testclient import TestClient
@@ -26,8 +27,9 @@ def test_a_manual_night_invents_no_stages():
 
 def test_wearable_stages_are_scored():
     journal = SleepJournal()
-    journal.log("23:00", "07:00", source="wearable", deep_minutes=90, rem_minutes=110,
-                light_minutes=240, awake_minutes=40)
+    journal.log(
+        "23:00", "07:00", source="wearable", deep_minutes=90, rem_minutes=110, light_minutes=240, awake_minutes=40
+    )
     result = journal.analysis()
     assert {"deep_sleep", "rem_sleep"} <= set(result["measured"])
     assert len(result["stage_breakdown"]) == 4
@@ -71,8 +73,10 @@ def test_bad_clock_time_is_rejected():
 
 def test_smart_alarm_wakes_in_light_sleep():
     target = datetime(2026, 1, 1, 7, 0)
-    samples = [{"timestamp": (target - timedelta(minutes=m)).isoformat(), "movement": 0.02, "heart_rate": 52}
-               for m in range(40, 10, -1)]
+    samples = [
+        {"timestamp": (target - timedelta(minutes=m)).isoformat(), "movement": 0.02, "heart_rate": 52}
+        for m in range(40, 10, -1)
+    ]
     samples.append({"timestamp": (target - timedelta(minutes=8)).isoformat(), "movement": 0.3, "heart_rate": 64})
     r = client.post("/api/v1/sleep/smart-alarm", json={"target_time": target.isoformat(), "samples": samples})
     assert r.status_code == 200

@@ -118,10 +118,14 @@ async def chat_websocket(websocket: WebSocket, user_id: str):
             if flagged:
                 history.append({"role": "assistant", "content": flagged["reply"]})
                 await websocket.send_json({"type": "chunk", "content": flagged["reply"]})
-                await websocket.send_json({
-                    "type": "done", "model": "safety", "full_response": flagged["reply"],
-                    "safety": {"category": flagged["category"], "resources": flagged["resources"]},
-                })
+                await websocket.send_json(
+                    {
+                        "type": "done",
+                        "model": "safety",
+                        "full_response": flagged["reply"],
+                        "safety": {"category": flagged["category"], "resources": flagged["resources"]},
+                    }
+                )
                 continue
 
             # Send typing indicator
@@ -135,10 +139,14 @@ async def chat_websocket(websocket: WebSocket, user_id: str):
                 for i in range(0, len(response), chunk_size):
                     await websocket.send_json({"type": "chunk", "content": response[i : i + chunk_size]})
                     await asyncio.sleep(0.02)
-                await websocket.send_json({
-                    "type": "done", "model": "action", "full_response": response,
-                    "action": action_result["data"],
-                })
+                await websocket.send_json(
+                    {
+                        "type": "done",
+                        "model": "action",
+                        "full_response": response,
+                        "action": action_result["data"],
+                    }
+                )
                 continue
 
             knowledge_context = rag_retriever.build_context_string(message, max_tokens=600)
@@ -178,11 +186,13 @@ async def chat_websocket(websocket: WebSocket, user_id: str):
                 await asyncio.sleep(0.02)  # 20ms between chunks for smooth streaming
 
             # Send completion signal
-            await websocket.send_json({
-                "type": "done",
-                "model": model_used,
-                "full_response": response,
-            })
+            await websocket.send_json(
+                {
+                    "type": "done",
+                    "model": model_used,
+                    "full_response": response,
+                }
+            )
 
     except WebSocketDisconnect:
         # Store conversation summary for memory

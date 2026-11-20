@@ -3,6 +3,7 @@ Check a forward: paste a health message (often a WhatsApp forward) and get a
 plain-language verdict with who to trust. The model may only point to named
 public-health bodies; with no model available the answer is "unverified".
 """
+
 import json
 import re
 from typing import Literal
@@ -14,7 +15,16 @@ from app.services.safety_policy import SAFETY_RULES, screen_reply, triage
 
 router = APIRouter()
 
-TRUSTED = ["WHO", "ICMR", "Ministry of Health and Family Welfare (MoHFW)", "FSSAI", "AIIMS", "PIB Fact Check", "NHS", "CDC"]
+TRUSTED = [
+    "WHO",
+    "ICMR",
+    "Ministry of Health and Family Welfare (MoHFW)",
+    "FSSAI",
+    "AIIMS",
+    "PIB Fact Check",
+    "NHS",
+    "CDC",
+]
 PROMPT = f"""You check health claims that circulate in India, often as WhatsApp forwards.
 Reply with JSON only: {{"verdict": "supported|misleading|false|unproven", "explanation": "2-3 plain sentences",
 "what_to_do": "one safe, practical sentence", "sources": ["organisation names"]}}.
@@ -52,7 +62,7 @@ def _parse(reply: str) -> dict | None:
         if isinstance(data.get("explanation"), str):
             data["explanation"] = screen_reply(data["explanation"])
         return Verdict(**data).model_dump()
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         return None
 
 
@@ -63,6 +73,6 @@ async def check_forward(req: ForwardCheck):
         return {**UNVERIFIED, "explanation": flagged["reply"], "safety": flagged}
     from app.api.v1.endpoints.chat import _call_gemini, _call_groq
 
-    prompt = f"Claim to check:\n\"\"\"{req.text}\"\"\""
+    prompt = f'Claim to check:\n"""{req.text}"""'
     reply = await _call_gemini(prompt, [], system=PROMPT) or await _call_groq(prompt, system=PROMPT)
     return _parse(reply) or UNVERIFIED

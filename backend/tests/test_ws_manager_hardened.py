@@ -7,12 +7,14 @@ Tests for the hardened WebSocketManager:
 Uses asyncio.run() directly so no pytest-asyncio plugin is needed
 (matching the rest of the ZFIT test suite, which is fully synchronous).
 """
+
 import asyncio
 import json
 
 
 class FakeWebSocket:
     """Minimal async websocket stub for testing the manager."""
+
     def __init__(self):
         self.sent = []
         self.closed = False
@@ -32,6 +34,7 @@ class FakeWebSocket:
 def _fresh_manager():
     """Fresh WebSocketManager with a controllable time source."""
     from app.services.websocket_manager import WebSocketManager
+
     mgr = WebSocketManager()
     mgr._time = type("fake_time", (), {"time": staticmethod(lambda: 1000.0)})()
     return mgr
@@ -50,6 +53,7 @@ def test_push_health_update_sends_to_connected_user():
             source="garmin",
             confidence="high",
         )
+
     asyncio.run(run())
 
     # First message is the connected greeting; second is the health update.
@@ -66,6 +70,7 @@ def test_push_health_update_noop_when_user_not_connected():
 
     async def run():
         await mgr.push_health_update("nope", "heart_rate", 72.0)
+
     asyncio.run(run())
 
     assert mgr.get_status()["total_connections"] == 0
@@ -83,6 +88,7 @@ def test_sweep_stale_closes_idle_connections():
         mgr._time = type("t", (), {"time": staticmethod(lambda: 1000.0 + 200.0)})()
         swept = await mgr.sweep_stale(max_idle_seconds=120)
         return swept
+
     swept = asyncio.run(run())
 
     assert swept == 2
@@ -101,6 +107,7 @@ def test_sweep_stale_keeps_active_connections():
         mgr._time = type("t", (), {"time": staticmethod(lambda: 1000.0 + 30.0)})()
         swept = await mgr.sweep_stale(max_idle_seconds=120)
         return swept
+
     swept = asyncio.run(run())
 
     assert swept == 0
@@ -115,6 +122,7 @@ def test_connection_cap_evicts_oldest():
     async def run():
         for ws in sockets:
             await mgr.connect(ws, "user-1")
+
     asyncio.run(run())
 
     assert mgr.get_status()["total_connections"] == 5

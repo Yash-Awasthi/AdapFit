@@ -13,13 +13,26 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { useTheme, type AccentName } from '../../src/services/theme';
 import { NotificationSetup } from '../../src/components/NotificationSetup';
 import { ChangePassword } from '../../src/components/ChangePassword';
+import { LANGUAGES, loadLanguage, saveLanguage, type LanguageOption } from '../../src/services/languagePref';
 
 export default function SettingsScreen() {
   const router = useRouter();
   const { theme, isDark, toggle, accent, setAccent, accents } = useTheme();
+  const [language, setLanguage] = useState<LanguageOption['code']>('en');
+  useEffect(() => {
+    loadLanguage().then((option) => setLanguage(option.code));
+  }, []);
+
+  async function pickLanguage(code: LanguageOption['code']) {
+    Haptics.selectionAsync();
+    setLanguage(code);
+    await saveLanguage(code);
+  }
+
   function toggleDarkMode() {
     Haptics.selectionAsync();
     toggle();
@@ -74,6 +87,43 @@ export default function SettingsScreen() {
                   accent === name && { borderWidth: 3, borderColor: theme.text },
                 ]}
               />
+            ))}
+          </View>
+        </View>
+      </View>
+
+      {/* Language: only the languages the safety screening covers */}
+      <View style={s.section}>
+        <Text style={s.sectionTitle}>Language</Text>
+        <View style={[s.card, { flexDirection: 'column', alignItems: 'stretch' }]}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
+            <Ionicons name="language-outline" size={20} color={theme.primaryLight} />
+            <View style={s.cardContent}>
+              <Text style={s.cardTitle}>What the coach writes in</Text>
+              <Text style={s.cardDesc}>
+                Only languages where an emergency phrase is recognised are listed.
+              </Text>
+            </View>
+          </View>
+          <View style={{ flexDirection: 'row', gap: 8, paddingLeft: 4, flexWrap: 'wrap' }}>
+            {LANGUAGES.map((option) => (
+              <TouchableOpacity
+                key={option.code}
+                onPress={() => pickLanguage(option.code)}
+                accessibilityRole="radio"
+                accessibilityLabel={`${option.label}, ${option.note}`}
+                accessibilityState={{ selected: language === option.code }}
+                style={{
+                  paddingHorizontal: 14,
+                  paddingVertical: 10,
+                  borderRadius: 999,
+                  backgroundColor: language === option.code ? theme.primary : theme.surface,
+                }}
+              >
+                <Text style={{ color: language === option.code ? '#fff' : theme.text, fontWeight: '600' }}>
+                  {option.label}
+                </Text>
+              </TouchableOpacity>
             ))}
           </View>
         </View>

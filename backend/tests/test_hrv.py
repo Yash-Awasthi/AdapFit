@@ -1,4 +1,5 @@
 """One HRV API: trend from check-ins, analysis of a cleaned RR recording, biofeedback."""
+
 import math
 
 from fastapi.testclient import TestClient

@@ -1,0 +1,9 @@
+{
+  "group": "body",
+  "operations": {
+    "GET /api/v1/workouts": {
+      "__schema": "any",
+      "body": null
+    }
+  }
+}

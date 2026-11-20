@@ -7,15 +7,23 @@ of "frequent breathing pauses", a voice screening
 for depression. The rule these tests hold is the same one the health bridge
 in the mobile app already follows: never return a fabricated reading.
 """
+
 import pytest
 
 from app.services.sleep_audio_analyzer import SleepAudioAnalyzerService
 from app.services.voice_biomarker import VoiceBiomarkerService
 
 FEATURES = {
-    "speech_rate": 0.5, "pitch_variability": 0.5, "energy": 0.5, "pause_rate": 0.5,
-    "articulation": 0.5, "tremor": 0.1, "breath_support": 0.6, "spectral": 0.5,
-    "jitter": 0.1, "shimmer": 0.1,
+    "speech_rate": 0.5,
+    "pitch_variability": 0.5,
+    "energy": 0.5,
+    "pause_rate": 0.5,
+    "articulation": 0.5,
+    "tremor": 0.1,
+    "breath_support": 0.6,
+    "spectral": 0.5,
+    "jitter": 0.1,
+    "shimmer": 0.1,
 }
 
 
@@ -70,20 +78,28 @@ class TestSleepAudio:
 
     def test_a_reported_quiet_night_scores_as_quiet(self):
         """An empty list is a measurement: nothing was detected."""
-        result = SleepAudioAnalyzerService().analyze_night_audio("u", {
-            "duration_minutes": 480, "snoring_events": [], "breathing_pauses": [],
-        })
+        result = SleepAudioAnalyzerService().analyze_night_audio(
+            "u",
+            {
+                "duration_minutes": 480,
+                "snoring_events": [],
+                "breathing_pauses": [],
+            },
+        )
         assert result["status"] == "scored"
         assert result["snoring"]["severity"] == "none"
         assert result["apnea_risk"]["risk_level"] == "low"
 
     def test_the_score_follows_the_events_reported(self):
         service = SleepAudioAnalyzerService()
-        result = service.analyze_night_audio("u", {
-            "duration_minutes": 480,
-            "snoring_events": [{"start_minute": i, "duration_min": 2} for i in range(20)],
-            "breathing_pauses": [{"start_minute": i, "duration_seconds": 20, "gasping": True} for i in range(8)],
-        })
+        result = service.analyze_night_audio(
+            "u",
+            {
+                "duration_minutes": 480,
+                "snoring_events": [{"start_minute": i, "duration_min": 2} for i in range(20)],
+                "breathing_pauses": [{"start_minute": i, "duration_seconds": 20, "gasping": True} for i in range(8)],
+            },
+        )
         assert result["apnea_risk"]["risk_level"] == "high"
         assert "Gasping during sleep" in result["apnea_risk"]["risk_factors"]
 
@@ -96,7 +112,11 @@ class TestSleepAudio:
         assert first["apnea_risk"] == second["apnea_risk"]
 
     def test_an_unmeasured_noise_floor_stays_absent(self):
-        result = SleepAudioAnalyzerService().analyze_night_audio("u", {
-            "duration_minutes": 480, "noise_events": [],
-        })
+        result = SleepAudioAnalyzerService().analyze_night_audio(
+            "u",
+            {
+                "duration_minutes": 480,
+                "noise_events": [],
+            },
+        )
         assert result["environment"]["avg_noise_db"] is None

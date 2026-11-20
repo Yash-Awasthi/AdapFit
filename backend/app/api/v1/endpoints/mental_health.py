@@ -2,11 +2,12 @@
 AdapFit Mental Health Module
 Mood tracking, breathing exercises, stress visualization.
 """
+
 import uuid
 from datetime import UTC, datetime
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from app.core.cache import api_response_cache as cache
@@ -16,6 +17,7 @@ router = APIRouter()
 
 
 # --- Schemas ---
+
 
 class MoodLogRequest(BaseModel):
     user_id: str
@@ -114,6 +116,7 @@ BREATHING_EXERCISES = [
 
 
 # --- Endpoints ---
+
 
 @router.post("", response_model=MoodLogResponse, status_code=201)
 async def log_mood(request: Request, req: MoodLogRequest):
@@ -245,6 +248,7 @@ async def questionnaire_history(user_id: str):
 
 # --- CBT thought records ---
 
+
 class ThoughtRecordRequest(BaseModel):
     user_id: str
     situation: str = Field(min_length=1, max_length=500)
@@ -259,8 +263,11 @@ class ThoughtRecordRequest(BaseModel):
 
 @router.post("/thought-records", status_code=201)
 async def add_thought_record(req: ThoughtRecordRequest):
-    record = {"id": str(uuid.uuid4()), **req.model_dump(exclude={"user_id"}),
-              "created_at": datetime.now(UTC).isoformat()}
+    record = {
+        "id": str(uuid.uuid4()),
+        **req.model_dump(exclude={"user_id"}),
+        "created_at": datetime.now(UTC).isoformat(),
+    }
     memory = await storage.get_agent_memory(req.user_id)
     records = (memory.get("thought_records", []) + [record])[-200:]
     await storage.update_agent_memory(req.user_id, {"thought_records": records})
@@ -268,5 +275,5 @@ async def add_thought_record(req: ThoughtRecordRequest):
 
 
 @router.get("/thought-records")
-async def list_thought_records(user_id: str, limit: int = 20):
+async def list_thought_records(user_id: str, limit: int = Query(20, ge=1, le=200)):
     return list(reversed((await storage.get_agent_memory(user_id)).get("thought_records", [])))[:limit]

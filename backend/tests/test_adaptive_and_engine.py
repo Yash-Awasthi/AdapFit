@@ -1,4 +1,5 @@
 """Adaptive limitation filtering, the alternatives leak, and duration-aware plan generation."""
+
 from app.services.adaptive_workouts import (
     ACCESSIBILITY_ALTERNATIVES,
     Exercise,
@@ -10,8 +11,7 @@ from app.services.workout_engine import WorkoutEngineService
 
 
 def _ex(id, name, muscle, diff=5):
-    return Exercise(id=id, name=name, muscle_group=muscle, difficulty=diff,
-                    equipment=[], accessibility=["standing"])
+    return Exercise(id=id, name=name, muscle_group=muscle, difficulty=diff, equipment=[], accessibility=["standing"])
 
 
 def test_limitations_exclude_by_name_not_only_canonical_id():
@@ -39,7 +39,11 @@ def test_accessible_alternatives_does_not_grow_the_shared_table():
 
 def test_alternatives_match_a_real_name():
     ex = [_ex("push_ups", "Push Ups", "chest")]
-    out = get_accessible_alternatives("ex_001", ["lower_back"], ex, )
+    out = get_accessible_alternatives(
+        "ex_001",
+        ["lower_back"],
+        ex,
+    )
     # 'ex_001' named nothing here, but a direct canonical id still resolves its list.
     assert out["original_exercise"] == "ex_001"
 

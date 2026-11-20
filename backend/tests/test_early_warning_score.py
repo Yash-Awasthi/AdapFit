@@ -1,4 +1,5 @@
 """Tests for Early Warning Score System (NEWS2)."""
+
 import pytest
 
 from app.services.early_warning_score import (
@@ -81,9 +82,12 @@ class TestIndividualScores:
 class TestCalculateNEWS2:
     def test_normal_vitals(self):
         vitals = VitalSigns(
-            respiratory_rate=16, oxygen_saturation=98,
-            systolic_bp=120, pulse_rate=72,
-            consciousness="alert", temperature=36.5,
+            respiratory_rate=16,
+            oxygen_saturation=98,
+            systolic_bp=120,
+            pulse_rate=72,
+            consciousness="alert",
+            temperature=36.5,
         )
         score = calculate_news2(vitals)
         assert score.total == 0
@@ -92,9 +96,12 @@ class TestCalculateNEWS2:
 
     def test_elevated_score(self):
         vitals = VitalSigns(
-            respiratory_rate=22, oxygen_saturation=93,
-            systolic_bp=95, pulse_rate=115,
-            consciousness="alert", temperature=38.5,
+            respiratory_rate=22,
+            oxygen_saturation=93,
+            systolic_bp=95,
+            pulse_rate=115,
+            consciousness="alert",
+            temperature=38.5,
         )
         score = calculate_news2(vitals)
         assert score.total >= 5
@@ -102,9 +109,12 @@ class TestCalculateNEWS2:
 
     def test_critical_score(self):
         vitals = VitalSigns(
-            respiratory_rate=7, oxygen_saturation=85,
-            systolic_bp=80, pulse_rate=35,
-            consciousness="unresponsive", temperature=34.0,
+            respiratory_rate=7,
+            oxygen_saturation=85,
+            systolic_bp=80,
+            pulse_rate=35,
+            consciousness="unresponsive",
+            temperature=34.0,
         )
         score = calculate_news2(vitals)
         assert score.total >= 12
@@ -113,15 +123,21 @@ class TestCalculateNEWS2:
 
     def test_supplemental_oxygen_adds_2(self):
         vitals_no_o2 = VitalSigns(
-            respiratory_rate=16, oxygen_saturation=98,
-            systolic_bp=120, pulse_rate=72,
-            consciousness="alert", temperature=36.5,
+            respiratory_rate=16,
+            oxygen_saturation=98,
+            systolic_bp=120,
+            pulse_rate=72,
+            consciousness="alert",
+            temperature=36.5,
             supplemental_oxygen=False,
         )
         vitals_o2 = VitalSigns(
-            respiratory_rate=16, oxygen_saturation=98,
-            systolic_bp=120, pulse_rate=72,
-            consciousness="alert", temperature=36.5,
+            respiratory_rate=16,
+            oxygen_saturation=98,
+            systolic_bp=120,
+            pulse_rate=72,
+            consciousness="alert",
+            temperature=36.5,
             supplemental_oxygen=True,
         )
         score_no = calculate_news2(vitals_no_o2)
@@ -132,53 +148,79 @@ class TestCalculateNEWS2:
 
 class TestNews2Recommendation:
     def test_no_concerns(self):
-        score = NEWSScore(total=0, respiratory_score=0, oxygen_sat_score=0,
-                          systolic_bp_score=0, pulse_score=0,
-                          consciousness_score=0, temp_score=0,
-                          supplemental_o2_score=0, alert_level=AlertLevel.NONE,
-                          trigger=None)
+        score = NEWSScore(
+            total=0,
+            respiratory_score=0,
+            oxygen_sat_score=0,
+            systolic_bp_score=0,
+            pulse_score=0,
+            consciousness_score=0,
+            temp_score=0,
+            supplemental_o2_score=0,
+            alert_level=AlertLevel.NONE,
+            trigger=None,
+        )
         rec = news2_recommendation(score)
         assert "routine" in rec.lower()
 
     def test_low_risk(self):
-        score = NEWSScore(total=2, respiratory_score=1, oxygen_sat_score=1,
-                          systolic_bp_score=0, pulse_score=0,
-                          consciousness_score=0, temp_score=0,
-                          supplemental_o2_score=0, alert_level=AlertLevel.LOW,
-                          trigger="low")
+        score = NEWSScore(
+            total=2,
+            respiratory_score=1,
+            oxygen_sat_score=1,
+            systolic_bp_score=0,
+            pulse_score=0,
+            consciousness_score=0,
+            temp_score=0,
+            supplemental_o2_score=0,
+            alert_level=AlertLevel.LOW,
+            trigger="low",
+        )
         rec = news2_recommendation(score)
         assert "monitor" in rec.lower()
 
     def test_moderate_risk(self):
-        score = NEWSScore(total=6, respiratory_score=2, oxygen_sat_score=1,
-                          systolic_bp_score=1, pulse_score=1,
-                          consciousness_score=0, temp_score=1,
-                          supplemental_o2_score=0, alert_level=AlertLevel.MODERATE,
-                          trigger="medium")
+        score = NEWSScore(
+            total=6,
+            respiratory_score=2,
+            oxygen_sat_score=1,
+            systolic_bp_score=1,
+            pulse_score=1,
+            consciousness_score=0,
+            temp_score=1,
+            supplemental_o2_score=0,
+            alert_level=AlertLevel.MODERATE,
+            trigger="medium",
+        )
         rec = news2_recommendation(score)
         assert "urgent" in rec.lower()
 
     def test_high_risk(self):
-        score = NEWSScore(total=10, respiratory_score=3, oxygen_sat_score=3,
-                          systolic_bp_score=3, pulse_score=1,
-                          consciousness_score=0, temp_score=0,
-                          supplemental_o2_score=0, alert_level=AlertLevel.HIGH,
-                          trigger="high")
+        score = NEWSScore(
+            total=10,
+            respiratory_score=3,
+            oxygen_sat_score=3,
+            systolic_bp_score=3,
+            pulse_score=1,
+            consciousness_score=0,
+            temp_score=0,
+            supplemental_o2_score=0,
+            alert_level=AlertLevel.HIGH,
+            trigger="high",
+        )
         rec = news2_recommendation(score)
         assert "emergency" in rec.lower()
 
 
 class TestVitalSignsDefaults:
     def test_defaults(self):
-        vitals = VitalSigns(respiratory_rate=16, oxygen_saturation=98,
-                            systolic_bp=120, pulse_rate=72)
+        vitals = VitalSigns(respiratory_rate=16, oxygen_saturation=98, systolic_bp=120, pulse_rate=72)
         assert vitals.consciousness == "alert"
         assert vitals.temperature == 37.0
         assert vitals.supplemental_oxygen is False
         assert vitals.hypercapnic_scale is False
 
     def test_frozen(self):
-        vitals = VitalSigns(respiratory_rate=16, oxygen_saturation=98,
-                            systolic_bp=120, pulse_rate=72)
+        vitals = VitalSigns(respiratory_rate=16, oxygen_saturation=98, systolic_bp=120, pulse_rate=72)
         with pytest.raises(AttributeError):
             vitals.temperature = 38.0

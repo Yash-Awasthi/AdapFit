@@ -5,9 +5,10 @@ Users keep records here, optionally under a passphrase the server never stores,
 and can share one with another account for a limited time and number of reads.
 Admins generate keys for the at-rest keyring and re-encrypt stored data after a rotation.
 """
+
 import time
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from app.core import audit, crypto, durable, encryption
@@ -57,8 +58,13 @@ async def decrypt_data(req: DecryptDataRequest, request: Request, user: dict = D
     except PermissionError as exc:
         raise HTTPException(status_code=403, detail=str(exc)) from exc
     if result["via_share"]:
-        await audit.record("vault_share_read", user_id=result["owner_id"], actor_id=user["id"],
-                           ip=request.client.host if request.client else "", share_id=result["via_share"])
+        await audit.record(
+            "vault_share_read",
+            user_id=result["owner_id"],
+            actor_id=user["id"],
+            ip=request.client.host if request.client else "",
+            share_id=result["via_share"],
+        )
     return result
 
 
@@ -108,9 +114,12 @@ async def generate_master_key(admin: dict = Depends(require_admin)):
     """A fresh at-rest key to put first in DATA_ENCRYPTION_KEYS. It is shown once and not stored here."""
     key_id = f"k{int(time.time())}"
     await audit.record("encryption_key_generated", actor_id=admin["id"], key_id=key_id)
-    return {"key": f"{key_id}:{crypto.new_key()}", "active_key_id": crypto.active_key_id(),
-            "next_steps": "Prepend to DATA_ENCRYPTION_KEYS and restart (startup re-encrypts every row), "
-                          "then remove the old key."}
+    return {
+        "key": f"{key_id}:{crypto.new_key()}",
+        "active_key_id": crypto.active_key_id(),
+        "next_steps": "Prepend to DATA_ENCRYPTION_KEYS and restart (startup re-encrypts every row), "
+        "then remove the old key.",
+    }
 
 
 @router.post("/key/rotate")
@@ -118,20 +127,24 @@ async def rotate_key(admin: dict = Depends(require_admin)):
     """Re-encrypt every stored row that is not under the active key."""
     await durable.flush()
     rewritten = await durable.reseal_all()
-    await audit.record("encryption_key_rotated", actor_id=admin["id"], active_key_id=crypto.active_key_id(),
-                       rows=rewritten)
+    await audit.record(
+        "encryption_key_rotated", actor_id=admin["id"], active_key_id=crypto.active_key_id(), rows=rewritten
+    )
     return {"active_key_id": crypto.active_key_id(), "rows_reencrypted": rewritten}
 
 
 @router.get("/audit/{user_id}")
-async def get_audit_trail(user_id: str, limit: int = 100, user: dict = Depends(require_user)):
+async def get_audit_trail(user_id: str, limit: int = Query(100, ge=1, le=200), user: dict = Depends(require_user)):
     return {"entries": await audit.entries(user["id"], limit)}
 
 
 @router.get("/compliance")
 async def get_compliance_status():
-    return {"controls": controls.control_status(), "active_key_id": crypto.active_key_id(),
-            "note": "Self-check of technical controls, not a certification."}
+    return {
+        "controls": controls.control_status(),
+        "active_key_id": crypto.active_key_id(),
+        "note": "Self-check of technical controls, not a certification.",
+    }
 
 
 @router.get("/algorithms")

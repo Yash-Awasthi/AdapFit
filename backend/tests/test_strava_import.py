@@ -1,4 +1,5 @@
 """Tests for Strava data import service."""
+
 from app.services.strava_import import (
     STRAVA_TYPE_MAP,
     aggregate_weekly,
@@ -118,7 +119,13 @@ class TestImportActivities:
 
     def test_weekly_aggregation(self):
         records = [
-            {"id": str(i), "type": "Run", "start_date": f"2026-01-{i:02d}T07:00:00Z", "distance": 10000, "moving_time": 3000}
+            {
+                "id": str(i),
+                "type": "Run",
+                "start_date": f"2026-01-{i:02d}T07:00:00Z",
+                "distance": 10000,
+                "moving_time": 3000,
+            }
             for i in range(1, 15)  # 2 weeks
         ]
         r = import_activities(records)
@@ -127,8 +134,22 @@ class TestImportActivities:
 
     def test_type_summary(self):
         records = [
-            {"id": "1", "type": "Run", "start_date": "2026-01-01T07:00:00Z", "distance": 10000, "moving_time": 3000, "calories": 650},
-            {"id": "2", "type": "Ride", "start_date": "2026-01-01T14:00:00Z", "distance": 50000, "moving_time": 5400, "calories": 1200},
+            {
+                "id": "1",
+                "type": "Run",
+                "start_date": "2026-01-01T07:00:00Z",
+                "distance": 10000,
+                "moving_time": 3000,
+                "calories": 650,
+            },
+            {
+                "id": "2",
+                "type": "Ride",
+                "start_date": "2026-01-01T14:00:00Z",
+                "distance": 50000,
+                "moving_time": 5400,
+                "calories": 1200,
+            },
         ]
         r = import_activities(records)
         assert "run" in r["type_summary"]
@@ -158,11 +179,26 @@ class TestAggregateWeekly:
 
     def test_same_week(self):
         from app.services.strava_import import StravaActivity
+
         activities = [
-            StravaActivity(id="1", name="Run 1", activity_type="Run", zfit_type="run",
-                          start_date="2026-01-12T07:00:00Z", distance_meters=10000, moving_time_seconds=3000),
-            StravaActivity(id="2", name="Run 2", activity_type="Run", zfit_type="run",
-                          start_date="2026-01-14T07:00:00Z", distance_meters=12000, moving_time_seconds=3600),
+            StravaActivity(
+                id="1",
+                name="Run 1",
+                activity_type="Run",
+                zfit_type="run",
+                start_date="2026-01-12T07:00:00Z",
+                distance_meters=10000,
+                moving_time_seconds=3000,
+            ),
+            StravaActivity(
+                id="2",
+                name="Run 2",
+                activity_type="Run",
+                zfit_type="run",
+                start_date="2026-01-14T07:00:00Z",
+                distance_meters=12000,
+                moving_time_seconds=3600,
+            ),
         ]
         result = aggregate_weekly(activities)
         assert len(result) == 1

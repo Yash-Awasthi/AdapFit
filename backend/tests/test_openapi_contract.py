@@ -6,6 +6,7 @@ differs from `tests/snapshots/openapi_contract.json`. An intended change is made
 by running `uv run python -m scripts.openapi_contract --write` in the same PR,
 which puts the whole contract change in front of a reviewer.
 """
+
 from __future__ import annotations
 
 from scripts.openapi_contract import contract, differences, load

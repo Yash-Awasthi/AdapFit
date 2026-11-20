@@ -9,6 +9,7 @@ Verifies:
   - AUTH_DISABLED=True is an error in production
   - Missing DATABASE_URL is an error in production
 """
+
 import os
 import sys
 from unittest.mock import patch
@@ -25,6 +26,7 @@ def _reload_settings(**env_overrides):
             if "config" in mod or "startup_checks" in mod:
                 del sys.modules[mod]
         from app.core.startup_checks import validate_startup
+
         return validate_startup()
     finally:
         os.environ.clear()
@@ -159,6 +161,7 @@ def test_run_startup_checks_dev_mode_does_not_exit():
             if "config" in mod or "startup_checks" in mod:
                 del sys.modules[mod]
         from app.core.startup_checks import run_startup_checks
+
         # Should not raise SystemExit in dev mode
         try:
             run_startup_checks()

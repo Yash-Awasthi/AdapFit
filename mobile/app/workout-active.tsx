@@ -236,7 +236,7 @@ export default function WorkoutActive() {
           </TouchableOpacity>
         </View>
       ) : (
-        <TouchableOpacity style={s.completeButton} onPress={() => completeSet()}>
+        <TouchableOpacity testID="set-complete" style={s.completeButton} onPress={() => completeSet()}>
           <Ionicons name="checkmark" size={24} color={theme.background} />
           <Text style={s.completeText}>Complete Set</Text>
         </TouchableOpacity>
@@ -246,7 +246,7 @@ export default function WorkoutActive() {
       <SmartMusicPlayer compact currentSet={completedSets + 1} totalSets={totalSets} />
 
       {/* Finish Workout early */}
-      <TouchableOpacity style={s.finishButton} onPress={finishWorkout} disabled={finishing}>
+      <TouchableOpacity testID="workout-finish" style={s.finishButton} onPress={finishWorkout} disabled={finishing}>
         <Text style={s.finishText}>{finishing ? 'Saving…' : 'Finish Workout'}</Text>
         <Ionicons name="arrow-forward" size={16} color={theme.textSecondary} />
       </TouchableOpacity>

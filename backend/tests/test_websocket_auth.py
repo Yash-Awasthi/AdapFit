@@ -9,6 +9,7 @@ connect, and that another user cannot connect to their socket.
 Tokens are only accepted for accounts that exist, so the users here are
 registered for real rather than having a token minted for a made-up id.
 """
+
 import pytest
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect

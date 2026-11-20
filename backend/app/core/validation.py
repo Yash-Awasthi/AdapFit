@@ -11,6 +11,7 @@ Features:
 - API key rotation support
 - CORS hardening
 """
+
 import hashlib
 import re
 import time
@@ -81,6 +82,7 @@ class ValidationMiddleware(BaseHTTPMiddleware):
         # 2. Rate limiting (skip for /auth/ — per-email lockout is the protection there)
         #    Also skip when RATE_LIMITING_ENABLED=false (tests, dev)
         from app.core.config import settings
+
         client_ip = request.client.host if request.client else "unknown"
         category = self._get_category(request.url.path)
         if settings.RATE_LIMITING_ENABLED and category != "auth" and self._is_rate_limited(client_ip, category):
@@ -139,9 +141,7 @@ class ValidationMiddleware(BaseHTTPMiddleware):
             self._request_counts[key] = []
 
         # Clean old entries
-        self._request_counts[key] = [
-            t for t in self._request_counts[key] if now - t < window
-        ]
+        self._request_counts[key] = [t for t in self._request_counts[key] if now - t < window]
 
         limit = self.RATE_LIMITS.get(category, self.RATE_LIMITS["default"])
         if len(self._request_counts[key]) >= limit:
@@ -165,7 +165,7 @@ def sanitize_input(text: str) -> str:
     # Remove null bytes
     text = text.replace("\x00", "")
     # Trim excessive whitespace
-    text = re.sub(r'\s+', ' ', text).strip()
+    text = re.sub(r"\s+", " ", text).strip()
     return text
 
 
@@ -182,5 +182,6 @@ def validate_coordinates(lat: float, lng: float) -> tuple[float, float]:
 def generate_request_hash(data: dict[str, Any]) -> str:
     """Generate a hash for request deduplication."""
     import json
+
     serialized = json.dumps(data, sort_keys=True, default=str)
     return hashlib.sha256(serialized.encode()).hexdigest()[:16]

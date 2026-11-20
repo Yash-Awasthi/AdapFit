@@ -1,6 +1,7 @@
 """
 Content Hub API — YouTube-like Health Video/GIF Feed
 """
+
 from urllib.parse import quote_plus
 
 from fastapi import APIRouter, Query
@@ -51,8 +52,11 @@ async def get_content_feed(
 ):
     """Get personalized content feed with filtering."""
     feed = content_platform_service.get_content_feed(
-        category=category, content_type=content_type,
-        page=page, page_size=page_size, difficulty=difficulty,
+        category=category,
+        content_type=content_type,
+        page=page,
+        page_size=page_size,
+        difficulty=difficulty,
     )
     return {
         "items": [
@@ -119,13 +123,13 @@ async def get_content_item(content_id: str):
 
 
 @router.get("/search")
-async def search_content(q: str, limit: int = 20):
+async def search_content(q: str, limit: int = Query(20, ge=1, le=200)):
     """Search content by keyword."""
     return {"results": content_platform_service.search_content(q, limit)}
 
 
 @router.get("/trending")
-async def get_trending(limit: int = 20):
+async def get_trending(limit: int = Query(20, ge=1, le=200)):
     """Get trending health content."""
     return {"trending": content_platform_service.get_trending(limit)}
 
@@ -166,7 +170,9 @@ async def get_recommendations(request: RecommendationRequest):
     """Get personalized content recommendations."""
     return {
         "recommendations": content_platform_service.get_personalized_recommendations(
-            request.user_goals, request.fitness_level, request.health_conditions,
+            request.user_goals,
+            request.fitness_level,
+            request.health_conditions,
         )
     }
 

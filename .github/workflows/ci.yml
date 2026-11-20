@@ -6,6 +6,27 @@ on:
   pull_request:
 
 jobs:
+  commits:
+    # The changelog is generated from these subjects, so a free-form message is a
+    # missing changelog entry (plan m6.6).
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Every commit in the PR is conventional
+        run: |
+          node scripts/check-commit-msg.mjs --self-test
+          git log --no-merges --pretty=%s "origin/${{ github.base_ref }}..HEAD" > /tmp/subjects
+          while IFS= read -r subject; do
+            printf '%s\n' "$subject" > /tmp/one
+            node scripts/check-commit-msg.mjs /tmp/one || exit 1
+          done < /tmp/subjects
+
   backend:
     runs-on: ubuntu-latest
     defaults:
@@ -19,19 +40,57 @@ jobs:
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
       - run: uv sync --frozen
+      # A lock file that drifted from pyproject.toml would install something other
+      # than what was reviewed (plan m2.4.1).
+      - run: uv lock --check
+      # Render and the image must run the same minor as the lock file (plan m3.1.2).
+      - run: python -V && python -c "import sys; assert sys.version_info[:2] == (3, 14), sys.version"
       # MediaPipe's native libraries and the pose model, so the pose fixture test runs.
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libegl1 libgles2
       - run: curl -fsSL -o app/data/pose_landmarker_full.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task
       # The rule set lives in pyproject.toml [tool.ruff.lint]: unused names, real bugs,
       # import order, dead simplifications, blocking calls in async code, stale annotations.
       - run: uv run ruff check app scripts tests
+      # Formatting is a separate gate from the rules: a reformat is one commit, never mixed into a fix.
+      - run: uv run ruff format --check app scripts tests
       # mypy --strict over the files that already pass it (backend/scripts/typecheck_files.json).
       # The list only grows: a file is added at zero errors and never removed.
       - run: uv run python -m scripts.typecheck
       # Every service attribute holding records must be durable or an explicit decision (docs/STATE-AUDIT.md).
       - run: uv run python -m scripts.audit_service_state --check
-      - run: uv run python -m pytest tests -q -p no:warnings
+      # Branch coverage plus the ratchet: the floors in scripts/coverage_floor.json may only rise.
+      - run: uv run python -m pytest tests -q -p no:warnings --cov=app --cov-branch --cov-report=json:coverage-summary.json
+      - run: uv run python -m scripts.coverage_gate coverage-summary.json
       - run: uv export --frozen --no-dev --no-emit-project -o "$RUNNER_TEMP/requirements.txt" && uv run pip-audit --disable-pip -r "$RUNNER_TEMP/requirements.txt"
+
+  # Secrets never reach the repository (plan m2.4.3). Runs on the diff in a PR and
+  # on the full history for a push; the allowlist is limited to test fixtures.
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # The shipped dependency set's licences (plan m2.4.4).
+  licenses:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: license
+          format: json
+          output: license.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - run: python scripts/check_license_report.py license.json
 
   # A number the docs quote must come from scripts/repo_facts.py, not a keyboard.
   docs-drift:
@@ -66,14 +125,23 @@ jobs:
       - run: npm ci
       # tsc -> biome (errors) -> section map -> *.check.ts logic -> dependency audit gate.
       # Same command a developer runs locally, so CI cannot drift from it.
+      # One package manager: a stray pnpm lockfile means two resolutions of the
+      # same tree (plan m2.4.1).
+      - run: |
+          test -f package-lock.json
+          test ! -f pnpm-lock.yaml
+          test ! -f yarn.lock
       - run: npm run verify
+      # A release bundle, measured against the budget in scripts/bundle-budget.mjs.
+      - run: npm run bundle:budget
 
   image:
     runs-on: ubuntu-latest
     needs: backend
     steps:
       - uses: actions/checkout@v7.0.1
-      - run: docker build -t adapfit:ci .
+      # --pull: a cached base layer must not hide a security update to the base image.
+      - run: docker build --pull -t adapfit:ci .
       - uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: adapfit:ci
@@ -82,3 +150,126 @@ jobs:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: 1
+      # The image must actually be able to load its own vision stack; a missing
+      # native library only shows up when cv2/mediapipe import (plan m2.4.4).
+      - name: Smoke-test the vision stack inside the image
+        run: >-
+          docker run --rm adapfit:ci python -c
+          "import cv2, mediapipe, pathlib;
+          m = pathlib.Path('app/data/pose_landmarker_full.task');
+          assert m.is_file() and m.stat().st_size > 1000000, 'pose model missing';
+          import sys; assert sys.version_info[:2] == (3, 14), sys.version;
+          print('cv2', cv2.__version__, 'mediapipe', mediapipe.__version__, 'py', sys.version)"
+
+  # The core loops on a real Android system image (plan m2.3.1). A green tsc run
+  # says nothing about a tap that lands under the keyboard or a screen that needs
+  # the API; this job runs the flows in e2e/ against a live backend.
+  #
+  # The APK is a release build signed with the standard debug key: it bundles JS,
+  # so it needs no Metro, and it installs on an emulator. A store-signed APK needs
+  # the release keystore, which stays a person's job (see plan.md).
+  mobile-e2e:
+    # Too slow for every PR: runs on master and on a PR labelled `e2e`.
+    if: >
+      github.event_name == 'push' ||
+      contains(github.event.pull_request.labels.*.name, 'e2e')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: adapfit
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          # Maestro flows and screens change together; a diff-only checkout is enough.
+          fetch-depth: 1
+
+      - name: Apply the schema
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends postgresql-client
+          for f in backend/supabase/migrations/*.sql; do
+            echo "applying $f"
+            PGPASSWORD=postgres psql -h localhost -U postgres -d adapfit -v ON_ERROR_STOP=1 -f "$f" >/dev/null
+          done
+
+      - uses: astral-sh/setup-uv@v10.3.0
+        with:
+          python-version: '3.14'
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Start the backend
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/adapfit
+          JWT_SECRET: e2e-only-not-a-real-secret
+          ENVIRONMENT: development
+        run: |
+          uv sync --frozen
+          # No AI key: the app must degrade, not fail, and the flows never need one.
+          nohup uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 > /tmp/backend.log 2>&1 &
+          for _ in $(seq 1 60); do
+            curl -fsS http://localhost:8000/health/ready && break || sleep 2
+          done
+          curl -fsS http://localhost:8000/health/ready
+
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build the APK
+        working-directory: mobile
+        env:
+          EXPO_PUBLIC_API_URL: http://10.0.2.2:8000
+        run: |
+          npm ci
+          npx expo prebuild --platform android --no-install
+          cd android && ./gradlew assembleRelease --no-daemon
+
+      - name: Run the flows
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb install -r mobile/android/app/build/outputs/apk/release/app-release.apk
+            # Cold-start budget (m2.3.3) measured on the emulator, not a phone: it is a
+            # floor for the real thing, and a check that nothing pathological landed.
+            adb shell am force-stop com.adapfit.app
+            TOTAL=$(adb shell am start -W -n com.adapfit.app/.MainActivity | awk '/TotalTime/ {print $2}')
+            echo "cold start: ${TOTAL} ms (budget 2500 ms)"
+            [ "${TOTAL:-0}" -le 2500 ] || { echo "cold start over budget"; exit 1; }
+            curl -Ls "https://get.maestro.mobile.dev" | bash
+            export PATH="$PATH:$HOME/.maestro/bin"
+            maestro test mobile/e2e/core-journey.yaml
+            maestro test mobile/e2e/checkin-pain.yaml
+            maestro test mobile/e2e/sign-out.yaml
+            maestro test mobile/e2e/screenshots.yaml
+
+      - name: Upload the screenshots
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: screenshots
+          path: |
+            **/*.png
+            !**/node_modules/**/*.png
+          if-no-files-found: ignore
+
+      - name: Backend log on failure
+        if: failure()
+        run: tail -200 /tmp/backend.log || true

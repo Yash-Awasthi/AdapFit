@@ -3,6 +3,7 @@
 A screen that calls a path the server does not have renders as empty, not as
 an error, so the break is invisible until someone notices missing data.
 """
+
 import pathlib
 import re
 
@@ -12,7 +13,9 @@ from app.main import app
 from tests.conftest import iter_api_routes
 
 MOBILE = pathlib.Path(__file__).resolve().parents[2] / "mobile"
-CALLER = re.compile(r"\b(getJson|postJson|patchJson|putJson|deleteJson|request|authedFetch|fetch|api|get|post)\s*(?=[<(])")
+CALLER = re.compile(
+    r"\b(getJson|postJson|patchJson|putJson|deleteJson|request|authedFetch|fetch|api|get|post)\s*(?=[<(])"
+)
 FIRST_ARG = re.compile(r"""\(\s*[`'"]([^`'"]*)[`'"]""")
 TABLE_ENTRY = re.compile(r"""^\s*[a-zA-Z_]+:\s*[`'"](/[a-z][^`'"]*)[`'"],?\s*$""")
 # Paths built at run time that a static scan cannot resolve, and the server's root health check.
@@ -33,8 +36,15 @@ def _skip_generic(text: str, i: int) -> int:
     return i
 
 
-HELPER_METHOD = {"getJson": "GET", "postJson": "POST", "patchJson": "PATCH", "putJson": "PUT",
-                 "deleteJson": "DELETE", "get": "GET", "post": "POST"}
+HELPER_METHOD = {
+    "getJson": "GET",
+    "postJson": "POST",
+    "patchJson": "PATCH",
+    "putJson": "PUT",
+    "deleteJson": "DELETE",
+    "get": "GET",
+    "post": "POST",
+}
 OPTION_METHOD = re.compile(r"""method:\s*['"](\w+)['"]""")
 
 
@@ -97,8 +107,16 @@ def test_calls_with_nested_and_multiline_generics_are_seen():
 
 @pytest.mark.skipif(not MOBILE.exists(), reason="mobile app not in this checkout")
 def test_every_mobile_api_call_has_a_route():
-    routes = [(re.compile("^" + re.sub(r"\{[^}]+\}", "[^/]+", path) + "$"), methods)
-              for path, methods, _e in iter_api_routes(app) if path.startswith("/api/v1")]
-    missing = sorted({f"{f}: {raw}" for f, raw, p, method in _called_paths()
-                      if p not in KNOWN and not any(rx.match(p) and method in methods for rx, methods in routes)})
+    routes = [
+        (re.compile("^" + re.sub(r"\{[^}]+\}", "[^/]+", path) + "$"), methods)
+        for path, methods, _e in iter_api_routes(app)
+        if path.startswith("/api/v1")
+    ]
+    missing = sorted(
+        {
+            f"{f}: {raw}"
+            for f, raw, p, method in _called_paths()
+            if p not in KNOWN and not any(rx.match(p) and method in methods for rx, methods in routes)
+        }
+    )
     assert missing == [], "Mobile calls with no server route for that method:\n  " + "\n  ".join(missing)

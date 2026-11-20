@@ -1,4 +1,5 @@
 """Tests for exercise form analyzer"""
+
 from app.services.exercise_form_analyzer import (
     EXERCISE_CONFIGS,
     Keypoint,

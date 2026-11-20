@@ -1,4 +1,5 @@
 """The MediaPipe pose model finds a person in a saved frame (needs the model file the Dockerfile downloads)."""
+
 from pathlib import Path
 
 import pytest

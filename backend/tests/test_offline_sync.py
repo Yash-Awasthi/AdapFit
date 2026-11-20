@@ -1,4 +1,5 @@
 """Offline queue replay: a workout finished offline is logged once, and the queue id comes back so it clears."""
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -16,6 +17,7 @@ WORKOUT = {
 
 def test_a_queued_workout_is_logged_once_and_acknowledged_by_queue_id(monkeypatch):
     from app.api.v1.endpoints import workouts
+
     calls = []
     real = workouts.complete_workout
 
@@ -32,5 +34,7 @@ def test_a_queued_workout_is_logged_once_and_acknowledged_by_queue_id(monkeypatc
 
 
 def test_an_unsupported_mutation_is_an_error_not_silently_dropped():
-    r = c.post("/api/v1/tasks/sync/batch", json={"mutations": [{**WORKOUT, "id": "sync_2", "operation": "delete"}]}).json()
+    r = c.post(
+        "/api/v1/tasks/sync/batch", json={"mutations": [{**WORKOUT, "id": "sync_2", "operation": "delete"}]}
+    ).json()
     assert r["synced_ids"] == [] and r["errors"][0]["id"] == "sync_2"

@@ -47,8 +47,14 @@ everything: `docker compose down -v`.
    an LLM key when asked.
 3. Point the app at it: `EXPO_PUBLIC_API_URL=https://<service>.onrender.com`
    when building (see below).
-4. Uptime: a free UptimeRobot monitor on `/health` every 5 minutes also keeps
-   the free instance from sleeping during a test.
+4. Apply the schema before the first deploy is routed traffic:
+   `cd backend && DATABASE_URL=... python -m scripts.apply_migrations`.
+   `/health/ready` answers 503 until the newest migration in
+   `backend/supabase/migrations` is recorded in `schema_migrations`, so a deploy
+   with a pending migration never takes writes.
+5. Uptime: a free UptimeRobot monitor on `/health/ready` every 5 minutes also
+   keeps the free instance from sleeping during a test. `/health` stays the
+   public status-only endpoint, `/health/live` answers for the process alone.
 
 The free instance has 512 MB; the API idles at about 220 MB.
 

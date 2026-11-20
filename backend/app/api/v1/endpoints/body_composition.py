@@ -1,4 +1,5 @@
 """Body composition tracking: weight, measurements, body fat, and trends."""
+
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -68,8 +69,10 @@ async def list_measurements(user_id: str = Query("default"), days: int = Query(3
     entries = measurements.get(user_id, [])[-days:]
     return [
         MeasurementResponse(
-            id=e["id"], date=e["date"],
-            weight_kg=e.get("weight_kg"), body_fat_pct=e.get("body_fat_pct"),
+            id=e["id"],
+            date=e["date"],
+            weight_kg=e.get("weight_kg"),
+            body_fat_pct=e.get("body_fat_pct"),
             muscle_mass_kg=e.get("muscle_mass_kg"),
             measurements=e.get("measurements", {}),
             logged_at=e["logged_at"],
@@ -92,20 +95,28 @@ async def log_measurement(m: BodyMeasurement, user_id: str = Query("default")):
         "body_fat_pct": m.body_fat_pct,
         "muscle_mass_kg": m.muscle_mass_kg,
         "measurements": {
-            k: v for k, v in {
-                "chest": m.chest_cm, "waist": m.waist_cm, "hips": m.hips_cm,
-                "bicep": m.bicep_cm, "thigh": m.thigh_cm,
-            }.items() if v is not None
+            k: v
+            for k, v in {
+                "chest": m.chest_cm,
+                "waist": m.waist_cm,
+                "hips": m.hips_cm,
+                "bicep": m.bicep_cm,
+                "thigh": m.thigh_cm,
+            }.items()
+            if v is not None
         },
         "notes": m.notes,
         "logged_at": datetime.now(UTC).isoformat(),
     }
     measurements.setdefault(user_id, []).append(entry)
     return MeasurementResponse(
-        id=entry["id"], date=today,
-        weight_kg=entry["weight_kg"], body_fat_pct=entry["body_fat_pct"],
+        id=entry["id"],
+        date=today,
+        weight_kg=entry["weight_kg"],
+        body_fat_pct=entry["body_fat_pct"],
         muscle_mass_kg=entry["muscle_mass_kg"],
-        measurements=entry["measurements"], logged_at=entry["logged_at"],
+        measurements=entry["measurements"],
+        logged_at=entry["logged_at"],
     )
 
 

@@ -223,11 +223,13 @@ async def get_cycle_calendar(user_id: str = Query("default"), months: int = Quer
                 if day_date < now - timedelta(days=1):
                     continue
                 phase_info = _get_phase(day + 1, cycle_len, period_len)
-                calendar.append({
-                    "date": day_date.strftime("%Y-%m-%d"),
-                    "phase": phase_info["phase"],
-                    "day_in_cycle": day + 1,
-                })
+                calendar.append(
+                    {
+                        "date": day_date.strftime("%Y-%m-%d"),
+                        "phase": phase_info["phase"],
+                        "day_in_cycle": day + 1,
+                    }
+                )
 
     return {"calendar": calendar[:100]}  # Cap at 100 entries
 

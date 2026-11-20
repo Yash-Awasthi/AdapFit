@@ -44,7 +44,9 @@ class MedicationRequest(BaseModel):
 
 @router.post("/cycle/log")
 async def log_period(request: LogPeriodRequest):
-    return health_calendar_service.log_period(request.start_date, request.end_date, request.flow, request.symptoms, request.mood, request.notes)
+    return health_calendar_service.log_period(
+        request.start_date, request.end_date, request.flow, request.symptoms, request.mood, request.notes
+    )
 
 
 @router.get("/cycle/predictions")
@@ -59,7 +61,9 @@ async def get_cycle_summary():
 
 @router.post("/symptoms")
 async def log_symptoms(request: LogSymptomsRequest):
-    return health_calendar_service.log_symptoms(request.date, request.symptoms, request.mood, request.energy, request.pain_level, request.notes)
+    return health_calendar_service.log_symptoms(
+        request.date, request.symptoms, request.mood, request.energy, request.pain_level, request.notes
+    )
 
 
 @router.get("/symptoms")
@@ -69,7 +73,9 @@ async def get_symptoms(days: int = 30):
 
 @router.post("/appointment")
 async def add_appointment(request: AppointmentRequest):
-    return health_calendar_service.add_appointment(request.title, request.date, request.time, request.doctor, request.location, request.notes)
+    return health_calendar_service.add_appointment(
+        request.title, request.date, request.time, request.doctor, request.location, request.notes
+    )
 
 
 @router.get("/appointments")

@@ -6,6 +6,7 @@ Reduces bandwidth usage and improves response times, especially for:
 - Health data exports
 - API responses with repeated patterns
 """
+
 import gzip
 from collections.abc import Awaitable, Callable
 from typing import cast
@@ -31,8 +32,7 @@ COMPRESSIBLE_TYPES = {
 class CompressionMiddleware(BaseHTTPMiddleware):
     """Gzip compression for compressible API responses."""
 
-    async def dispatch(self, request: Request,
-                       call_next: Callable[[Request], Awaitable[Response]]) -> Response:
+    async def dispatch(self, request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
         response = await call_next(request)
 
         # Check if client accepts gzip

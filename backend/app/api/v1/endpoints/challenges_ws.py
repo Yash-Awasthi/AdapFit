@@ -3,6 +3,7 @@
 When a user joins, logs progress, or completes a milestone,
 all connected clients in that challenge see the update instantly.
 """
+
 from __future__ import annotations
 
 import json
@@ -71,20 +72,25 @@ async def challenge_websocket(websocket: WebSocket, challenge_id: str, token: st
 
     # Send current leaderboard snapshot on connect
     snapshot = _leaderboards.get(challenge_id, [])
-    await websocket.send_json({
-        "type": "snapshot",
-        "challenge_id": challenge_id,
-        "leaderboard": snapshot,
-        "connected_users": len(_connections[challenge_id]),
-        "user_id": user_id,
-    })
+    await websocket.send_json(
+        {
+            "type": "snapshot",
+            "challenge_id": challenge_id,
+            "leaderboard": snapshot,
+            "connected_users": len(_connections[challenge_id]),
+            "user_id": user_id,
+        }
+    )
 
     # Notify others
-    await broadcast_to_challenge(challenge_id, {
-        "type": "user_joined",
-        "user_id": user_id,
-        "connected_users": len(_connections[challenge_id]),
-    })
+    await broadcast_to_challenge(
+        challenge_id,
+        {
+            "type": "user_joined",
+            "user_id": user_id,
+            "connected_users": len(_connections[challenge_id]),
+        },
+    )
 
     try:
         while True:
@@ -103,36 +109,48 @@ async def challenge_websocket(websocket: WebSocket, challenge_id: str, token: st
             msg_type = data.get("type", "")
 
             if msg_type == "progress_update":
-                await broadcast_to_challenge(challenge_id, {
-                    "type": "progress_update",
-                    "user_id": user_id,
-                    "progress": data.get("progress", 0),
-                    "value": data.get("value", 0),
-                    "notes": data.get("notes", ""),
-                })
+                await broadcast_to_challenge(
+                    challenge_id,
+                    {
+                        "type": "progress_update",
+                        "user_id": user_id,
+                        "progress": data.get("progress", 0),
+                        "value": data.get("value", 0),
+                        "notes": data.get("notes", ""),
+                    },
+                )
 
             elif msg_type == "milestone":
-                await broadcast_to_challenge(challenge_id, {
-                    "type": "milestone",
-                    "user_id": user_id,
-                    "milestone_pct": data.get("milestone_pct", 0),
-                    "badge": data.get("badge", ""),
-                })
+                await broadcast_to_challenge(
+                    challenge_id,
+                    {
+                        "type": "milestone",
+                        "user_id": user_id,
+                        "milestone_pct": data.get("milestone_pct", 0),
+                        "badge": data.get("badge", ""),
+                    },
+                )
 
             elif msg_type == "chat":
-                await broadcast_to_challenge(challenge_id, {
-                    "type": "chat",
-                    "user_id": user_id,
-                    "message": data.get("message", "")[:500],
-                })
+                await broadcast_to_challenge(
+                    challenge_id,
+                    {
+                        "type": "chat",
+                        "user_id": user_id,
+                        "message": data.get("message", "")[:500],
+                    },
+                )
 
     except WebSocketDisconnect:
         _connections[challenge_id].discard(websocket)
         _rate_limits.pop(websocket, None)
         if not _connections[challenge_id]:
             _connections.pop(challenge_id, None)
-        await broadcast_to_challenge(challenge_id, {
-            "type": "user_left",
-            "user_id": user_id,
-            "connected_users": len(_connections.get(challenge_id, set())),
-        })
+        await broadcast_to_challenge(
+            challenge_id,
+            {
+                "type": "user_left",
+                "user_id": user_id,
+                "connected_users": len(_connections.get(challenge_id, set())),
+            },
+        )

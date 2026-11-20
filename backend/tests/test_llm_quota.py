@@ -1,4 +1,5 @@
 """Each account gets a daily number of model calls; after that callers take their rule-based answer."""
+
 from app.core import llm_quota
 from tests.conftest import register_user
 

@@ -1,4 +1,5 @@
 """Triage uses the reported severity and red flags; it never names a cause."""
+
 from fastapi.testclient import TestClient
 
 from app.main import app

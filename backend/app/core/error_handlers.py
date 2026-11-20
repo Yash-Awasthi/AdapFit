@@ -5,8 +5,8 @@ Provides consistent error responses across all endpoints.
 
 from __future__ import annotations
 
+import logging
 import time
-import traceback
 import uuid
 from collections.abc import Awaitable, Callable
 
@@ -20,7 +20,10 @@ class ErrorHandlingMiddleware(BaseHTTPMiddleware):
     """Global error handler that returns structured JSON errors."""
 
     async def dispatch(self, request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
-        request_id = str(uuid.uuid4())[:8]
+        # Reuse the id the request-id middleware put on the request when it is there,
+        # so the header, the body and the log line carry one value.
+        request_id = getattr(request.state, "request_id", "") or str(uuid.uuid4())[:8]
+        request.state.request_id = request_id
         start = time.perf_counter()
 
         try:
@@ -62,8 +65,10 @@ class ErrorHandlingMiddleware(BaseHTTPMiddleware):
             )
 
         except Exception:
-            # Log the full traceback but don't expose internals
-            traceback.format_exc()
+            # Log the full traceback with the same id, but don't expose internals.
+            logging.getLogger("adapfit.errors").exception(
+                "unhandled error on %s %s (request_id=%s)", request.method, request.url.path, request_id
+            )
             return JSONResponse(
                 status_code=500,
                 content={

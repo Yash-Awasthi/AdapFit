@@ -6,6 +6,7 @@ red-flag replies, so the app can show them with no connection.
 
 tests/test_offline_safety_copy.py fails when the bundled copy drifts.
 """
+
 import json
 import sys
 from pathlib import Path

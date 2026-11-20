@@ -4,6 +4,7 @@ Postgres connection pool (asyncpg), with pgvector codec registration.
 When DATABASE_URL is unset, every function is a no-op returning None — the
 in-memory store in app.core.database stays the working fallback.
 """
+
 import logging
 
 import asyncpg  # type: ignore[import-untyped]

@@ -4,6 +4,7 @@ Lightweight async task queue for background ML computations.
 Tasks run in the event loop via asyncio.create_task.
 Status is tracked in-memory with a simple dict.
 """
+
 import asyncio
 import uuid
 from collections.abc import Callable, Coroutine
@@ -47,17 +48,19 @@ class TaskQueue:
     ) -> str:
         """
         Submit an async task to the queue.
-        
+
         Args:
             name: Human-readable task name
             coro_factory: Async function that takes task_id and returns result
-            
+
         Returns:
             task_id for tracking
         """
         task_id = str(uuid.uuid4())[:8]
         info = TaskInfo(
-            task_id=task_id, name=name, status=TaskStatus.PENDING,
+            task_id=task_id,
+            name=name,
+            status=TaskStatus.PENDING,
             created_at=datetime.now(UTC).isoformat(),
         )
         self._tasks[task_id] = info

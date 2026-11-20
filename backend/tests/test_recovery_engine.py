@@ -1,4 +1,5 @@
 """Recovery engine behavior contract."""
+
 from app.models.schemas import ACWRStatus, ReadinessState, SubjectiveCheckin, WearableBiometrics
 from app.services.recovery_engine import RecoveryEngine
 
@@ -16,10 +17,10 @@ def test_sleep_score():
 
 
 def test_subjective_score():
-    good = RecoveryEngine.calculate_subjective_score(
-        SubjectiveCheckin(soreness=10, fatigue=10, stress=1))
+    good = RecoveryEngine.calculate_subjective_score(SubjectiveCheckin(soreness=10, fatigue=10, stress=1))
     bad = RecoveryEngine.calculate_subjective_score(
-        SubjectiveCheckin(soreness=2, fatigue=2, stress=9, sore_muscle_groups=["chest", "quads", "back"]))
+        SubjectiveCheckin(soreness=2, fatigue=2, stress=9, sore_muscle_groups=["chest", "quads", "back"])
+    )
     assert good == 100.0 and bad < 40.0
 
 
@@ -34,7 +35,9 @@ def test_composite_optimal():
     r = RecoveryEngine.compute_daily_recovery(
         WearableBiometrics(sleep_duration_hours=8.5, sleep_efficiency_pct=92, hrv_rmssd=65),
         SubjectiveCheckin(soreness=9, fatigue=9, stress=2),
-        acute_load=450, chronic_load=500)
+        acute_load=450,
+        chronic_load=500,
+    )
     assert r.recovery_score >= 85 and r.readiness_state == ReadinessState.OPTIMAL
 
 
@@ -42,6 +45,8 @@ def test_composite_depleted():
     r = RecoveryEngine.compute_daily_recovery(
         WearableBiometrics(sleep_duration_hours=4, sleep_efficiency_pct=60, hrv_rmssd=25),
         SubjectiveCheckin(soreness=2, fatigue=2, stress=9, sore_muscle_groups=["chest", "quads"]),
-        acute_load=850, chronic_load=500)
+        acute_load=850,
+        chronic_load=500,
+    )
     assert r.recovery_score < 45 and r.readiness_state == ReadinessState.DEPLETED
     assert "ALERT" in r.recommendation_directive

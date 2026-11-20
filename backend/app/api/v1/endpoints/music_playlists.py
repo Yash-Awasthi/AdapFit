@@ -1,6 +1,5 @@
 """Smart workout playlist endpoints — generates phase-based playlists."""
 
-
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 

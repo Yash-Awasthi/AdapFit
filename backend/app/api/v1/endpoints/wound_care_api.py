@@ -1,4 +1,5 @@
 """Wound Care Assessment API endpoints."""
+
 from typing import Any
 
 from fastapi import APIRouter

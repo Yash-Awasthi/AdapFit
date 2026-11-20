@@ -1,0 +1,36 @@
+# Screenshots of every tab and the two busiest screens (plan m2.3.2).
+# The images are uploaded as a CI artifact on every e2e run, so a visual change
+# is visible in the PR without anyone installing the build. Stable ids, not text.
+appId: com.adapfit.app
+---
+- runFlow: subflows/signup.yaml
+- extendedWaitUntil:
+    visible:
+      id: today-check-in
+    timeout: 30000
+
+- takeScreenshot: 01-today
+- tapOn: Coach
+- takeScreenshot: 02-coach
+- tapOn: Train
+- takeScreenshot: 03-train
+- tapOn: Mind
+- takeScreenshot: 04-mind
+- tapOn: More
+- takeScreenshot: 05-more
+
+# The check-in form is long; the screenshot is the top, where the inputs are.
+- tapOn: Home
+- tapOn:
+    id: today-check-in
+- takeScreenshot: 06-checkin
+
+# A generated workout: the densest layout in the app.
+- back
+- tapOn:
+    id: today-action
+- extendedWaitUntil:
+    visible:
+      id: workout-start
+    timeout: 30000
+- takeScreenshot: 07-workout

@@ -1,4 +1,5 @@
 """Tests for Activity Stream Parser Service."""
+
 from datetime import datetime
 
 from app.services.activity_stream_parser import (
@@ -141,7 +142,10 @@ class TestBuildActivity:
         assert activity.distance == 0.0
 
     def test_with_points(self):
-        points = [GPSPoint(40.0 + i * 0.0001, -74.0, 100, datetime(2025, 1, 1, 0, i // 60, i * 10), heart_rate=140) for i in range(5)]
+        points = [
+            GPSPoint(40.0 + i * 0.0001, -74.0, 100, datetime(2025, 1, 1, 0, i // 60, i * 10), heart_rate=140)
+            for i in range(5)
+        ]
         activity = build_activity_from_points(points, ActivityType.RUN)
         assert activity.activity_type == ActivityType.RUN
         assert activity.avg_heart_rate == 140

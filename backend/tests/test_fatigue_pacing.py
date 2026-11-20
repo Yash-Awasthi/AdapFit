@@ -1,4 +1,5 @@
 """Pacing uses a measured resting heart rate or no ceiling at all, and spots boom-bust."""
+
 from app.services.chronic_fatigue import ChronicFatigueService
 
 

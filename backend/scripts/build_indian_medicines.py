@@ -7,6 +7,7 @@ Builds app/data/indian_medicines.tsv.gz from the Indian Medicine Dataset
 Keeps marketed products only, with brand, manufacturer, pack and composition.
 Prices are dropped because they go stale.
 """
+
 import csv
 import gzip
 import re
@@ -29,7 +30,10 @@ def main(src: str) -> None:
             comp = " + ".join(c for c in (clean(row["short_composition1"]), clean(row["short_composition2"])) if c)
             if not comp:
                 continue
-            out.write("\t".join((clean(row["name"]), clean(row["manufacturer_name"]), clean(row["pack_size_label"]), comp)) + "\n")
+            out.write(
+                "\t".join((clean(row["name"]), clean(row["manufacturer_name"]), clean(row["pack_size_label"]), comp))
+                + "\n"
+            )
             kept += 1
     print(f"{kept} products -> {OUT} ({OUT.stat().st_size // 1024} KB)")
 

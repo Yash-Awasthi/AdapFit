@@ -6,6 +6,7 @@ fuelling plans for long rides.
 Only sessions with a recorded RPE count; a session without one would enter the
 model at an assumed effort and move every curve by a number nobody measured.
 """
+
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 from typing import Literal
@@ -44,8 +45,13 @@ async def fitness_fatigue_form(user_id: str, days: int = Query(90, ge=14, le=365
     logs = await storage.get_workout_logs(user_id, days + 42)
     sessions, skipped = _measured_sessions(logs)
     if not sessions:
-        return {"series": [], "today": None, "sessions_used": 0, "sessions_without_rpe": skipped,
-                "message": "Log RPE with your workouts to see fitness, fatigue and form."}
+        return {
+            "series": [],
+            "today": None,
+            "sessions_used": 0,
+            "sessions_without_rpe": skipped,
+            "message": "Log RPE with your workouts to see fitness, fatigue and form.",
+        }
     per_day: dict[str, float] = defaultdict(float)
     for day, rpe, minutes in sessions:
         per_day[day] += rpe * minutes
@@ -59,7 +65,9 @@ async def fitness_fatigue_form(user_id: str, days: int = Query(90, ge=14, le=365
     series = calculate_ctl_atl(loads)[-days:]
     last = series[-1]
     return {
-        "series": [{"date": m.date, "fitness": m.ctl, "fatigue": m.atl, "form": m.tsb, "load": m.tss_today} for m in series],
+        "series": [
+            {"date": m.date, "fitness": m.ctl, "fatigue": m.atl, "form": m.tsb, "load": m.tss_today} for m in series
+        ],
         "today": {"fitness": last.ctl, "fatigue": last.atl, "form": last.tsb, **classify_tsb(last.tsb)},
         "sessions_used": len(sessions),
         "sessions_without_rpe": skipped,
@@ -99,8 +107,13 @@ class FuelingRequest(BaseModel):
 async def ride_fueling(req: FuelingRequest):
     plan = generate_fueling_plan(RideType(req.ride_type), req.duration_hours, 0, req.weight_kg)
     return {
-        "strategy": plan.strategy.value, "total_carbs_g": round(plan.total_carbs_grams),
-        "carbs_per_hour_g": round(plan.carbs_per_hour), "gels": plan.gel_count, "bottles": plan.bottle_count,
-        "water_ml": plan.water_ml, "sodium_mg": plan.sodium_mg, "pre_ride_meal": plan.pre_ride_meal,
+        "strategy": plan.strategy.value,
+        "total_carbs_g": round(plan.total_carbs_grams),
+        "carbs_per_hour_g": round(plan.carbs_per_hour),
+        "gels": plan.gel_count,
+        "bottles": plan.bottle_count,
+        "water_ml": plan.water_ml,
+        "sodium_mg": plan.sodium_mg,
+        "pre_ride_meal": plan.pre_ride_meal,
         "timeline": plan.timeline,
     }

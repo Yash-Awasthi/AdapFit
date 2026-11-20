@@ -6,6 +6,7 @@ feature state (app/core/crypto.py). A passphrase adds a second layer the server
 cannot open on its own: the key is derived with PBKDF2-SHA256 and never stored,
 so a forgotten passphrase means the record is unreadable, by design.
 """
+
 import base64
 import hashlib
 import json
@@ -21,9 +22,16 @@ from app.core.durable import durable_dict
 PBKDF2_ITERATIONS = 600_000
 MAX_SHARE_HOURS = 24 * 30
 ALGORITHMS = {
-    "at_rest": {"name": "AES-256-GCM", "key": "server keyring (DATA_ENCRYPTION_KEYS)", "scope": "all stored feature data"},
-    "passphrase": {"name": "AES-256-GCM", "key_derivation": f"PBKDF2-HMAC-SHA256, {PBKDF2_ITERATIONS} iterations",
-                   "scope": "vault records saved with a passphrase"},
+    "at_rest": {
+        "name": "AES-256-GCM",
+        "key": "server keyring (DATA_ENCRYPTION_KEYS)",
+        "scope": "all stored feature data",
+    },
+    "passphrase": {
+        "name": "AES-256-GCM",
+        "key_derivation": f"PBKDF2-HMAC-SHA256, {PBKDF2_ITERATIONS} iterations",
+        "scope": "vault records saved with a passphrase",
+    },
     "passwords": {"name": "PBKDF2-HMAC-SHA256", "iterations": 310_000},
     "tokens": {"name": "HMAC-SHA256 (JWT HS256)"},
 }
@@ -45,15 +53,23 @@ def _meta(record: dict) -> dict:
 def encrypt(user_id: str, data: dict, label: str = "", passphrase: str | None = None) -> dict:
     record_id = uuid.uuid4().hex
     plain = json.dumps(data, sort_keys=True).encode()
-    record = {"id": record_id, "user_id": user_id, "label": label[:120], "created_at": time.time(),
-              "protected": bool(passphrase)}
+    record = {
+        "id": record_id,
+        "user_id": user_id,
+        "label": label[:120],
+        "created_at": time.time(),
+        "protected": bool(passphrase),
+    }
     if passphrase:
         if len(passphrase) < 8:
             raise ValueError("Passphrase must be at least 8 characters")
         salt, nonce = secrets.token_bytes(16), secrets.token_bytes(12)
         cipher = AESGCM(_passphrase_key(passphrase, salt)).encrypt(nonce, plain, record_id.encode())
-        record.update(salt=base64.b64encode(salt).decode(), nonce=base64.b64encode(nonce).decode(),
-                      payload=base64.b64encode(cipher).decode())
+        record.update(
+            salt=base64.b64encode(salt).decode(),
+            nonce=base64.b64encode(nonce).decode(),
+            payload=base64.b64encode(cipher).decode(),
+        )
     else:
         record["payload"] = plain.decode()
     _records[record_id] = record
@@ -67,8 +83,9 @@ def _open(record: dict, passphrase: str | None) -> dict:
         raise PermissionError("This record needs its passphrase")
     key = _passphrase_key(passphrase, base64.b64decode(record["salt"]))
     try:
-        plain = AESGCM(key).decrypt(base64.b64decode(record["nonce"]), base64.b64decode(record["payload"]),
-                                    record["id"].encode())
+        plain = AESGCM(key).decrypt(
+            base64.b64decode(record["nonce"]), base64.b64decode(record["payload"]), record["id"].encode()
+        )
     except InvalidTag:
         raise PermissionError("Wrong passphrase") from None
     return json.loads(plain)
@@ -76,9 +93,14 @@ def _open(record: dict, passphrase: str | None) -> dict:
 
 def _active_share(share_id: str, record_id: str, caller: str) -> dict | None:
     share = _shares.peek(share_id)
-    if (not share or share["record_id"] != record_id or share["recipient_id"] != caller
-            or share["status"] != "active" or share["expires_at"] < time.time()
-            or share["access_count"] >= share["max_accesses"]):
+    if (
+        not share
+        or share["record_id"] != record_id
+        or share["recipient_id"] != caller
+        or share["status"] != "active"
+        or share["expires_at"] < time.time()
+        or share["access_count"] >= share["max_accesses"]
+    ):
         return None
     return share
 
@@ -121,9 +143,15 @@ def share(owner_id: str, record_id: str, recipient_id: str, expiry_hours: int = 
         raise ValueError("Share with someone else")
     share_id = uuid.uuid4().hex
     _shares[share_id] = {
-        "id": share_id, "record_id": record_id, "owner_id": owner_id, "recipient_id": recipient_id,
-        "created_at": time.time(), "expires_at": time.time() + max(1, min(expiry_hours, MAX_SHARE_HOURS)) * 3600,
-        "max_accesses": max(1, min(max_accesses, 100)), "access_count": 0, "status": "active",
+        "id": share_id,
+        "record_id": record_id,
+        "owner_id": owner_id,
+        "recipient_id": recipient_id,
+        "created_at": time.time(),
+        "expires_at": time.time() + max(1, min(expiry_hours, MAX_SHARE_HOURS)) * 3600,
+        "max_accesses": max(1, min(max_accesses, 100)),
+        "access_count": 0,
+        "status": "active",
     }
     return dict(_shares[share_id])
 

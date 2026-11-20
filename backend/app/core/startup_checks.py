@@ -14,6 +14,7 @@ Checks:
   4. AUTH_DISABLED must be False in production
   5. ENVIRONMENT should not be "development" in a production deploy
 """
+
 from __future__ import annotations
 
 import sys
@@ -25,8 +26,15 @@ logger = get_logger("adapfit.startup_checks")
 
 # Known insecure placeholder values that must never reach production.
 _INSECURE_PLACEHOLDERS = {
-    "", "change-me", "changeme", "secret", "your-secret-here",
-    "default", "test", "password", "adapfit-secret",
+    "",
+    "change-me",
+    "changeme",
+    "secret",
+    "your-secret-here",
+    "default",
+    "test",
+    "password",
+    "adapfit-secret",
 }
 
 
@@ -51,12 +59,11 @@ def validate_startup() -> list[str]:
         if is_prod:
             errors.append(
                 "JWT_SECRET_KEY is missing, a placeholder, or too short (<16 chars). "
-                "Generate one: python -c \"import secrets; print(secrets.token_hex(32))\""
+                'Generate one: python -c "import secrets; print(secrets.token_hex(32))"'
             )
         else:
             logger.warning(
-                "⚠ JWT_SECRET_KEY not set or too short — auth will fail. "
-                "Set JWT_SECRET_KEY in .env (min 16 chars)."
+                "⚠ JWT_SECRET_KEY not set or too short — auth will fail. Set JWT_SECRET_KEY in .env (min 16 chars)."
             )
 
     # ── 2. LLM Provider Keys ───────────────────────────────────────────────
@@ -106,23 +113,27 @@ def validate_startup() -> list[str]:
         import os
 
         from app.core import crypto
+
         try:
             if not os.getenv("DATA_ENCRYPTION_KEYS"):
                 raise ValueError("DATA_ENCRYPTION_KEYS is not set")
             crypto.keyring()
         except Exception as exc:
-            errors.append(f"{exc}. Generate a key: python -c \"from app.core.crypto import new_key; "
-                          f"print('k1:' + new_key())\"")
+            errors.append(
+                f"{exc}. Generate a key: python -c \"from app.core.crypto import new_key; print('k1:' + new_key())\""
+            )
         if not settings.PUBLIC_BASE_URL.startswith("https://"):
             errors.append("PUBLIC_BASE_URL must be https in production: reset and guardian links carry tokens.")
 
     if is_prod:
         from pathlib import Path
+
         legal = Path(__file__).resolve().parent.parent / "legal"
         unfilled = [f.name for f in legal.glob("*.md") if "[COMPANY LEGAL NAME]" in f.read_text(encoding="utf-8")]
         if unfilled:
-            logger.warning("Legal documents still carry placeholders (%s); fill them before public launch.",
-                           ", ".join(unfilled))
+            logger.warning(
+                "Legal documents still carry placeholders (%s); fill them before public launch.", ", ".join(unfilled)
+            )
 
     return errors
 

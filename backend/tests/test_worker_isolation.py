@@ -9,6 +9,7 @@ own directory), so the two processes share persistence and nothing else.
 Before m1.1.2 `APIRateLimiter` kept tiers and request logs in plain dicts, so
 whichever worker answered answered "free" — this test fails on that code.
 """
+
 from __future__ import annotations
 
 import json

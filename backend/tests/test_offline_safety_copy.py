@@ -1,4 +1,5 @@
 """The app's offline first-aid and red-flag copy matches the server's."""
+
 import sys
 from pathlib import Path
 

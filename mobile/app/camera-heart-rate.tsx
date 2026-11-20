@@ -25,13 +25,21 @@ import { api } from '../src/services/api';
 import { postJson } from '../src/services/http';
 
 
-// rPPG Signal Processing Constants
-const SAMPLE_RATE = 30; // FPS
-const MEASUREMENT_DURATION = 30; // seconds
-const MIN_SAMPLES_FOR_BPM = 150; // 5 seconds minimum
-const BPM_MIN = 40;
-const BPM_MAX = 200;
-const FRAME_RESOLUTION = { width: 100, height: 100 };
+// rPPG signal processing. One object: a device or algorithm change is one edit,
+// and every consumer reads the same number (plan m3.1.1).
+const RPPG = {
+  /** Camera frames per second the sampler assumes. */
+  sampleRate: 30,
+  /** Measurement length in seconds (the UI countdown follows this). */
+  durationSeconds: 30,
+  /** Fewer frames than this cannot produce a rate (5 s at 30 fps). */
+  minSamples: 150,
+  bpmMin: 40,
+  bpmMax: 200,
+  /** Down-scaled frame the processor reads; 100x100 is enough for a red channel. */
+  frame: { width: 100, height: 100 },
+} as const;
+const { sampleRate: SAMPLE_RATE, durationSeconds: MEASUREMENT_DURATION } = RPPG;
 
 type MeasurementState = 'idle' | 'calibrating' | 'measuring' | 'analyzing' | 'complete' | 'error';
 
@@ -63,7 +71,7 @@ export default function CameraHeartRateScreen() {
 
   const calculateBPM = useCallback((): number | null => {
     const samples = greenChannelAvg.current;
-    if (samples.length < MIN_SAMPLES_FOR_BPM) return null;
+    if (samples.length < RPPG.minSamples) return null;
 
     // Simple peak detection for BPM estimation
     // In production, use FFT or autocorrelation for better accuracy
@@ -116,16 +124,16 @@ export default function CameraHeartRateScreen() {
       else setSignalQuality('poor');
     }
 
-    if (frameCountRef.current >= MIN_SAMPLES_FOR_BPM && frameCountRef.current % 30 === 0) {
+    if (frameCountRef.current >= RPPG.minSamples && frameCountRef.current % 30 === 0) {
       const liveBpm = calculateBPM();
-      if (liveBpm && liveBpm >= BPM_MIN && liveBpm <= BPM_MAX) {
+      if (liveBpm && liveBpm >= RPPG.bpmMin && liveBpm <= RPPG.bpmMax) {
         setBpm(Math.round(liveBpm));
       }
     }
   }, [calculateBPM]);
 
   const frameOutput = useFrameOutput({
-    targetResolution: FRAME_RESOLUTION,
+    targetResolution: RPPG.frame,
     pixelFormat: 'rgb',
     onFrame(frame) {
       'worklet';
@@ -181,7 +189,7 @@ export default function CameraHeartRateScreen() {
         timestamp: Date.now() / 1000,
       });
       const finalBpm = result?.heart_rate_bpm;
-      if (typeof finalBpm === 'number' && finalBpm >= BPM_MIN && finalBpm <= BPM_MAX) {
+      if (typeof finalBpm === 'number' && finalBpm >= RPPG.bpmMin && finalBpm <= RPPG.bpmMax) {
         const reading: HeartRateReading = {
           bpm: Math.round(finalBpm),
           confidence: result?.confidence ?? 0,

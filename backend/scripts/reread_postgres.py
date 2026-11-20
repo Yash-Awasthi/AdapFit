@@ -1,4 +1,5 @@
 """Re-read a user's data in a fresh process, proving it is in the database."""
+
 import asyncio
 import os
 import pathlib
@@ -29,10 +30,12 @@ async def main(user_id: str, email: str) -> int:
     from app.api.v1.endpoints import blood_pressure_api
     from app.core import crypto, durable
     from app.core.db import get_pool
+
     namespace = "app.api.v1.endpoints.blood_pressure_api.readings"
     async with (await get_pool()).acquire() as conn:
         payload = await conn.fetchval(
-            "SELECT payload FROM feature_state WHERE namespace = $1 AND key = $2", namespace, user_id)
+            "SELECT payload FROM feature_state WHERE namespace = $1 AND key = $2", namespace, user_id
+        )
     assert payload is not None, "feature_state row was not written"
     assert bytes(payload).startswith(crypto.MAGIC), "feature_state row is not sealed"
     await durable.start()
@@ -40,9 +43,11 @@ async def main(user_id: str, email: str) -> int:
     assert [r["systolic"] for r in readings] == [118], readings
 
     durable.close()
-    print(f"re-read in a new process: {account['email']}, {len(logs)} recovery logs, "
-          f"baseline HRV {baseline['hrv_mean_rmssd']}, "
-          f"{len(readings)} sealed blood pressure reading")
+    print(
+        f"re-read in a new process: {account['email']}, {len(logs)} recovery logs, "
+        f"baseline HRV {baseline['hrv_mean_rmssd']}, "
+        f"{len(readings)} sealed blood pressure reading"
+    )
     return 0
 
 

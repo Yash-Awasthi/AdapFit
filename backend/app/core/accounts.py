@@ -9,6 +9,7 @@ otherwise, so local development survives a restart too.
 Credentials are already hashed by the time they arrive; this layer never sees
 a plaintext password.
 """
+
 import contextlib
 import json
 import os
@@ -24,9 +25,21 @@ ACCOUNTS_FILE = DATA_DIR / "accounts.json"
 
 # Columns on `users` that carry an account rather than a fitness profile.
 _ACCOUNT_COLUMNS = (
-    "id", "email", "username", "password_hash", "display_name", "avatar_url",
-    "date_of_birth", "gender", "height_cm", "weight_kg", "units", "role",
-    "is_active", "last_login", "sessions_revoked_at",
+    "id",
+    "email",
+    "username",
+    "password_hash",
+    "display_name",
+    "avatar_url",
+    "date_of_birth",
+    "gender",
+    "height_cm",
+    "weight_kg",
+    "units",
+    "role",
+    "is_active",
+    "last_login",
+    "sessions_revoked_at",
 )
 
 
@@ -57,8 +70,11 @@ class AccountStore:
     async def find(self, login: str) -> dict[str, Any] | None:
         """The account whose email or username is login, case-insensitively."""
         login = login.strip().lower()
-        return await self._one("(LOWER(email) = $1 OR LOWER(username) = $1)", login,
-                               lambda a: login in ((a.get("email") or "").lower(), (a.get("username") or "").lower()))
+        return await self._one(
+            "(LOWER(email) = $1 OR LOWER(username) = $1)",
+            login,
+            lambda a: login in ((a.get("email") or "").lower(), (a.get("username") or "").lower()),
+        )
 
     async def _one(self, where: str, arg: Any, match) -> dict[str, Any] | None:
         if use_database():
@@ -69,7 +85,8 @@ class AccountStore:
                 async with pool.acquire() as conn:
                     row = await conn.fetchrow(
                         f"SELECT {', '.join(_ACCOUNT_COLUMNS)} FROM users WHERE password_hash IS NOT NULL AND {where}",
-                        arg)
+                        arg,
+                    )
                 return _from_row(dict(row)) if row else None
         return next((a for a in self._read_file() if match(a)), None)
 
@@ -118,7 +135,7 @@ class AccountStore:
             with open(ACCOUNTS_FILE, encoding="utf-8") as f:
                 data = json.load(f)
             return data if isinstance(data, list) else []
-        except (ValueError, OSError):
+        except ValueError, OSError:
             return []
 
     def _write_file(self, accounts: list[dict[str, Any]]) -> None:
@@ -198,7 +215,8 @@ class SessionStore:
             if pool is not None:
                 async with pool.acquire() as conn:
                     row = await conn.fetchrow(
-                        "DELETE FROM user_sessions WHERE token_hash = $1 RETURNING user_id, expires_at", token_hash)
+                        "DELETE FROM user_sessions WHERE token_hash = $1 RETURNING user_id, expires_at", token_hash
+                    )
                 return (str(row["user_id"]), row["expires_at"].timestamp()) if row else None
         sessions = self._read()
         found = sessions.pop(token_hash, None)
@@ -220,7 +238,10 @@ class SessionStore:
                     await conn.execute(
                         "INSERT INTO rotated_refresh_tokens (token_hash, user_id, expires_at) VALUES ($1, $2, $3) "
                         "ON CONFLICT (token_hash) DO NOTHING",
-                        token_hash, _uuid(user_id), datetime.fromtimestamp(expires_at, tz=UTC))
+                        token_hash,
+                        _uuid(user_id),
+                        datetime.fromtimestamp(expires_at, tz=UTC),
+                    )
                 return
         now = _now()
         rotated = {h: v for h, v in _read_json(ROTATED_FILE, {}).items() if v[1] > now}
@@ -236,7 +257,8 @@ class SessionStore:
                 async with pool.acquire() as conn:
                     owner = await conn.fetchval(
                         "SELECT user_id FROM rotated_refresh_tokens WHERE token_hash = $1 AND expires_at > NOW()",
-                        token_hash)
+                        token_hash,
+                    )
                 return str(owner) if owner else None
         found = _read_json(ROTATED_FILE, {}).get(token_hash)
         return found[0] if found and found[1] > _now() else None
@@ -257,7 +279,9 @@ class SessionStore:
                     await conn.execute(
                         "INSERT INTO user_sessions (token_hash, user_id, expires_at) VALUES ($1, $2, $3) "
                         "ON CONFLICT (token_hash) DO UPDATE SET expires_at = EXCLUDED.expires_at",
-                        token_hash, _uuid(user_id), datetime.fromtimestamp(expires_at, tz=UTC),
+                        token_hash,
+                        _uuid(user_id),
+                        datetime.fromtimestamp(expires_at, tz=UTC),
                     )
                 return
         sessions = self._read()
@@ -306,7 +330,7 @@ def _read_json(path: Path, default):
     try:
         with open(path, encoding="utf-8") as f:
             return json.load(f)
-    except (ValueError, OSError):
+    except ValueError, OSError:
         return default
 
 

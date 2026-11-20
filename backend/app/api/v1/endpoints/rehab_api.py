@@ -49,7 +49,9 @@ async def start_program(request: StartProgramRequest):
 
 @router.post("/exercise/log")
 async def log_exercise(request: LogExerciseRequest):
-    return rehabilitation_service.log_exercise(request.program_id, request.exercise_name, request.reps_done, request.pain_level, request.notes)
+    return rehabilitation_service.log_exercise(
+        request.program_id, request.exercise_name, request.reps_done, request.pain_level, request.notes
+    )
 
 
 @router.get("/exercise-library")
@@ -59,7 +61,9 @@ async def get_exercise_library(body_part: str = "", difficulty: str = ""):
 
 @router.post("/progress")
 async def log_progress(request: LogProgressRequest):
-    return rehabilitation_service.log_progress(request.program_id, request.pain_level, request.rom_degrees, request.strength_score, request.notes)
+    return rehabilitation_service.log_progress(
+        request.program_id, request.pain_level, request.rom_degrees, request.strength_score, request.notes
+    )
 
 
 @router.get("/progress/{program_id}")

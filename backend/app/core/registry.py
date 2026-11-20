@@ -5,13 +5,13 @@ Scans app/api/v1/endpoints/ and auto-discovers routers.
 Each endpoint module should export a `router` attribute.
 Prefix and tags are looked up from ROUTE_MAP below.
 """
+
 import importlib
 import logging
 import pkgutil
 from pathlib import Path
 
 from fastapi import FastAPI
-from starlette.routing import compile_path
 
 logger = logging.getLogger("adapfit.registry")
 
@@ -48,6 +48,7 @@ ROUTE_MAP = {
     "music": ("/music", ["Workout Music"]),
     "notifications": ("/notifications", ["Notifications"]),
     "export": ("/export", ["Data Export"]),
+    "billing_api": ("/billing", ["Billing"]),
     "community": ("/community", ["Community"]),
     "goals": ("/goals", ["Goals"]),
     "fitness_challenges": ("/challenges", ["Fitness Challenges"]),
@@ -175,24 +176,6 @@ def _prefix_is_baked(router, prefix: str) -> bool:
     return all(r.path == prefix or r.path.startswith(prefix + "/") for r in routes)
 
 
-def _strip_baked_prefix(router, baked_prefix: str) -> None:
-    """Remove a router's own APIRouter(prefix=...) from each route's path.
-
-    add_api_route bakes the router's prefix into route.path at decoration time,
-    before register_endpoints ever sees the router. When the declared prefix
-    (ROUTE_MAP) disagrees with that baked-in one, the baked one has to be
-    stripped and the match regex recompiled, or it would still show up in the
-    final path alongside the declared prefix.
-    """
-    for route in router.routes:
-        path = getattr(route, "path", None)
-        if path is None or not path.startswith(baked_prefix):
-            continue
-        route.path = path[len(baked_prefix):] or "/"
-        route.path_regex, route.path_format, route.param_convertors = compile_path(route.path)
-
-
-
 class RouteCollision(RuntimeError):
     """Two endpoint modules claim the same METHOD + path.
 
@@ -225,7 +208,7 @@ def _claim_routes(claims: dict, module_name: str, router, full_prefix: str) -> N
             final = base
         else:
             final = base + "/" + path.lstrip("/")
-        for method in (getattr(route, "methods", None) or ("WS",)):
+        for method in getattr(route, "methods", None) or ("WS",):
             key = (final, method)
             owner = claims.get(key)
             if owner is not None and owner != module_name:
@@ -254,13 +237,14 @@ def route_claims(app: FastAPI) -> dict[tuple[str, str], str]:
                 walk(route.original_router.routes, prefix + (getattr(context, "prefix", "") or ""))
             elif isinstance(route, (APIRoute, APIWebSocketRoute)):
                 path = prefix + route.path
-                for method in (getattr(route, "methods", None) or ("WS",)):
+                for method in getattr(route, "methods", None) or ("WS",):
                     found[(path, method)] = getattr(route.endpoint, "__module__", "?")
             elif getattr(route, "routes", None):
                 walk(route.routes, prefix + (getattr(route, "path", "") or ""))
 
     walk(app.router.routes)
     return found
+
 
 def register_endpoints(app: FastAPI, package_path: str = "app.api.v1.endpoints"):
     """Auto-discover and register all endpoint routers."""
@@ -289,13 +273,15 @@ def register_endpoints(app: FastAPI, package_path: str = "app.api.v1.endpoints")
                 skipped += 1
                 continue
 
-            # Look up prefix and tags
-            if module_name in ROUTE_MAP:
-                prefix, tags = ROUTE_MAP[module_name]
-            else:
-                # Auto-generate from filename
-                prefix = "/" + module_name.replace("_api", "").replace("_", "-")
-                tags = [prefix.strip("/").replace("-", " ").title()]
+            # Every module's public URL is declared. A filename-derived prefix
+            # made a rename a silent URL change, and made two modules able to
+            # claim the same path depending on listing order (plan m3.2.2).
+            if module_name not in ROUTE_MAP:
+                raise LookupError(
+                    f"{module_name} exports a router but has no ROUTE_MAP entry; "
+                    "add (prefix, tags) in app/core/registry.py"
+                )
+            prefix, tags = ROUTE_MAP[module_name]
 
             # Skip manually-registered prefixes
             if prefix in SKIP_PREFIXES:
@@ -304,13 +290,15 @@ def register_endpoints(app: FastAPI, package_path: str = "app.api.v1.endpoints")
 
             # Most modules declare their own APIRouter(prefix=...), which is
             # already baked into every route path — adding it again here would
-            # double it. If a module's own prefix disagrees with the one
-            # declared above, the declared one wins and the baked-in one is
-            # stripped instead of being appended a second time.
+            # double it. A disagreement between the router and ROUTE_MAP is a
+            # configuration error: rewriting route.path in place made
+            # registration order-dependent (plan m3.2.2).
             router_prefix = getattr(router, "prefix", "") or ""
             if router_prefix and router_prefix != prefix:
-                _strip_baked_prefix(router, router_prefix)
-                router_prefix = ""
+                raise ValueError(
+                    f"{module_name}: APIRouter(prefix={router_prefix!r}) disagrees with "
+                    f"ROUTE_MAP prefix {prefix!r}; make them equal"
+                )
 
             # A router with no declared prefix may still have the segment baked
             # into its paths; appending the generated prefix would double it.
@@ -333,8 +321,7 @@ def register_endpoints(app: FastAPI, package_path: str = "app.api.v1.endpoints")
             failures.append((module_name, f"{type(e).__name__}: {e}"))
             logger.error("Endpoint module %s failed to register: %s", module_name, e, exc_info=True)
 
-    return {"registered": registered, "skipped": skipped, "errors": errors, "failures": failures,
-            "claims": claims}
+    return {"registered": registered, "skipped": skipped, "errors": errors, "failures": failures, "claims": claims}
 
 
 # Lazy import for settings

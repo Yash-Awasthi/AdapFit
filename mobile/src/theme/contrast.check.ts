@@ -24,3 +24,5 @@ for (const [name, t] of Object.entries(themes)) {
   }
 }
 assert.deepEqual(failures, []);
+
+console.log(`contrast: ${Object.keys(themes).length} themes, every text token clears its WCAG minimum`);

@@ -31,6 +31,7 @@ def _readiness_for(decision, recovery_score) -> ReadinessState:
         return RecoveryEngine.readiness_for(recovery_score) if recovery_score is not None else ReadinessState.MODERATE
     return ReadinessState.REDUCED if decision.decision == Decision.REDUCE else ReadinessState.DEPLETED
 
+
 @router.post("", response_model=WorkoutGenerateResponse, status_code=status.HTTP_201_CREATED)
 async def create_workout(req: WorkoutGenerateRequest):
     """Generate an adaptive workout based on recovery state and user preferences."""
@@ -61,12 +62,15 @@ async def create_workout(req: WorkoutGenerateRequest):
         )
 
         if today is None:
-            response.adaptation_rationale = ("No check-in for this day, so this is a standard session. "
-                                             + response.adaptation_rationale)
+            response.adaptation_rationale = (
+                "No check-in for this day, so this is a standard session. " + response.adaptation_rationale
+            )
         elif decision.decision == Decision.REST:
             response.title = "Rest day"
-            response.adaptation_rationale = (f"{decision.headline}: {' '.join(decision.reasons + decision.cautions)} "
-                                             "If you want to move, keep it to this gentle mobility.")
+            response.adaptation_rationale = (
+                f"{decision.headline}: {' '.join(decision.reasons + decision.cautions)} "
+                "If you want to move, keep it to this gentle mobility."
+            )
         await storage.save_workout(req.user_id, {**response.model_dump(), "target_date": req.target_date})
 
         memory = await storage.get_agent_memory(req.user_id)
@@ -80,10 +84,14 @@ async def create_workout(req: WorkoutGenerateRequest):
             warmup=response.warmup,
             exercises=response.exercises,
             cooldown=response.cooldown,
-            agent_memory_insights={"exercise_preferences": dict(list(prefs.items())[:10]), "accepted_count": memory.get("accepted_workouts", 0)},
+            agent_memory_insights={
+                "exercise_preferences": dict(list(prefs.items())[:10]),
+                "accepted_count": memory.get("accepted_workouts", 0),
+            },
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail="Workout generation failed") from e
+
 
 @router.patch("/{workout_id}", response_model=WorkoutCompleteResponse)
 async def complete_workout(workout_id: str, req: WorkoutCompleteRequest):
@@ -91,13 +99,22 @@ async def complete_workout(workout_id: str, req: WorkoutCompleteRequest):
     try:
         # A retry or a second screen submitting the same session must not add its load twice.
         if workout_id != "adhoc":
-            done = next((l for l in await storage.get_workout_logs(req.user_id, workout_metrics.HISTORY_ENTRIES)
-                         if l.get("workout_id") == workout_id), None)
+            done = next(
+                (
+                    l
+                    for l in await storage.get_workout_logs(req.user_id, workout_metrics.HISTORY_ENTRIES)
+                    if l.get("workout_id") == workout_id
+                ),
+                None,
+            )
             if done:
                 return WorkoutCompleteResponse(
-                    log_id=str(done.get("id")), session_load=done.get("session_load") or 0.0,
-                    acute_load_7d=done.get("acute_load_7d"), chronic_load_28d=done.get("chronic_load_28d"),
-                    acwr=done.get("acwr"), acwr_status=done.get("acwr_status"),
+                    log_id=str(done.get("id")),
+                    session_load=done.get("session_load") or 0.0,
+                    acute_load_7d=done.get("acute_load_7d"),
+                    chronic_load_28d=done.get("chronic_load_28d"),
+                    acwr=done.get("acwr"),
+                    acwr_status=done.get("acwr_status"),
                     deload_recommended=done.get("acwr_status") == ACWRStatus.DANGER_ZONE,
                     message="Workout already logged.",
                 )
@@ -111,25 +128,34 @@ async def complete_workout(workout_id: str, req: WorkoutCompleteRequest):
         acwr, acwr_status, _ = RecoveryEngine.evaluate_acwr(acute_load, chronic_load)
         if acwr is None:
             acwr_status = None
-        await storage.add_workload_entry(req.user_id, {
-            **entry, "acute_load": acute_load, "chronic_load": chronic_load, "acwr": acwr,
-        })
+        await storage.add_workload_entry(
+            req.user_id,
+            {
+                **entry,
+                "acute_load": acute_load,
+                "chronic_load": chronic_load,
+                "acwr": acwr,
+            },
+        )
 
         log_id = str(uuid.uuid4())
-        await storage.add_workout_log(req.user_id, {
-            "id": log_id,
-            "workout_id": workout_id,
-            "actual_duration_minutes": req.actual_duration_minutes,
-            "session_rpe": req.session_rpe,
-            "session_load": session_load,
-            "acute_load_7d": acute_load,
-            "chronic_load_28d": chronic_load,
-            "acwr": acwr,
-            "acwr_status": acwr_status,
-            "logged_exercises": [ex.model_dump() for ex in req.logged_exercises],
-            "user_feedback_notes": req.user_feedback_notes,
-            "completed_at": done_at.isoformat(),
-        })
+        await storage.add_workout_log(
+            req.user_id,
+            {
+                "id": log_id,
+                "workout_id": workout_id,
+                "actual_duration_minutes": req.actual_duration_minutes,
+                "session_rpe": req.session_rpe,
+                "session_load": session_load,
+                "acute_load_7d": acute_load,
+                "chronic_load_28d": chronic_load,
+                "acwr": acwr,
+                "acwr_status": acwr_status,
+                "logged_exercises": [ex.model_dump() for ex in req.logged_exercises],
+                "user_feedback_notes": req.user_feedback_notes,
+                "completed_at": done_at.isoformat(),
+            },
+        )
 
         nlp_sentiment = None
         if req.user_feedback_notes:
@@ -137,7 +163,9 @@ async def complete_workout(workout_id: str, req: WorkoutCompleteRequest):
             feedback_extract = nlp_pipeline.extract_exercise_feedback(req.user_feedback_notes)
             if feedback_extract.get("pain_flagged"):
                 for ex in req.logged_exercises:
-                    await evolution_engine.record_exercise_feedback(req.user_id, ex.exercise_id, "pain", req.user_feedback_notes)
+                    await evolution_engine.record_exercise_feedback(
+                        req.user_id, ex.exercise_id, "pain", req.user_feedback_notes
+                    )
 
         await evolution_engine.record_workout_accepted(req.user_id, [ex.model_dump() for ex in req.logged_exercises])
 
@@ -160,6 +188,7 @@ async def complete_workout(workout_id: str, req: WorkoutCompleteRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail="Workout completion failed") from e
 
+
 @router.get("")
 async def list_workouts(user_id: str, days: int = 14):
     """List workout history, each plan merged with its completion log if it was finished."""
@@ -169,7 +198,12 @@ async def list_workouts(user_id: str, days: int = 14):
     for w in workouts:
         log = logs.get(w.get("workout_id"))
         if log:
-            w = {**w, "completed": True, "session_rpe": log.get("session_rpe"),
-                 "actual_duration_minutes": log.get("actual_duration_minutes"), "completed_at": log.get("completed_at")}
+            w = {
+                **w,
+                "completed": True,
+                "session_rpe": log.get("session_rpe"),
+                "actual_duration_minutes": log.get("actual_duration_minutes"),
+                "completed_at": log.get("completed_at"),
+            }
         items.append(w)
     return {"user_id": user_id, "items": items, "count": len(items)}

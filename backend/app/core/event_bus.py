@@ -60,7 +60,7 @@ class EventBus:
         )
         self._history.append(event)
         if len(self._history) > self._max_history:
-            self._history = self._history[-self._max_history:]
+            self._history = self._history[-self._max_history :]
 
         handlers = self._handlers.get(event_type, []) + self._handlers.get("*", [])
         if not handlers:
@@ -85,7 +85,7 @@ class EventBus:
         )
         self._history.append(event)
         if len(self._history) > self._max_history:
-            self._history = self._history[-self._max_history:]
+            self._history = self._history[-self._max_history :]
 
         # Sync handlers run immediately
         for handler in self._handlers.get(event_type, []):

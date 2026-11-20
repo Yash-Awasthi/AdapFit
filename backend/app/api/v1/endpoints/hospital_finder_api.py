@@ -1,4 +1,5 @@
 """Nearby hospitals, clinics and pharmacies from OpenStreetMap."""
+
 from typing import Literal
 
 from fastapi import APIRouter, Query

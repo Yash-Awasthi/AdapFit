@@ -226,6 +226,31 @@ Ownership Verification:
 
 ---
 
+## Service Groups
+
+`backend/app/services/` holds 132 modules. They live in five packages, one per
+question a module answers, so a reader looking for "how is a workout built" does
+not scan 132 file names:
+
+| Package | What belongs there | Examples |
+|---|---|---|
+| `fitness/` | training, movement, sleep and the daily decision | `workout_engine`, `periodization`, `daily_decision`, `recovery_engine` |
+| `clinical/` | conditions, measurements, records and referral | `vital_signs`, `medical_imaging`, `health_passport`, `emergency_sos` |
+| `social/` | people other than the user | `peer_support`, `family_network`, `content_platform` |
+| `ai/` | model calls, prompts and the reply guard | `safety_policy`, `ai_coach`, `food_vision`, `rag_knowledge` |
+| `platform/` | plumbing every feature uses | `i18n`, `health_api_rate_limiter`, `notification_scheduler` |
+
+The flat path still works: `app/services/workout_engine.py` is a three-line shim
+that imports the real module and replaces itself in `sys.modules`, so no import
+site had to change in the same commit as the move. `tests/test_service_layout.py`
+fails if a new service lands flat, if a name appears in two groups, or if a shim
+points nowhere. Delete a shim once nothing names the old path; the test only
+requires that shims point at a grouped module.
+
+Service data files stay in `backend/app/data/` and are resolved with
+`Path(__file__).resolve().parents[2] / "data"`, never relative to the module's own
+directory, so a move cannot break a data path (it did once: `exercises.json`).
+
 ## Intelligence Layer
 
 ### Recovery Engine V2

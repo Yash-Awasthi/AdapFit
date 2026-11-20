@@ -3,13 +3,14 @@ OpenAPI schemas for ZFIT new API endpoints.
 Provides request/response models with full documentation for Swagger UI.
 """
 
-
 from pydantic import BaseModel, Field
 
 # ── Workout Plans Schemas ─────────────────────────────────────────────────────
 
+
 class WorkoutPlanGenerateRequest(BaseModel):
     """Request body for generating an AI workout plan."""
+
     goal: str = Field(
         ...,
         description="Training goal",
@@ -44,6 +45,7 @@ class WorkoutPlanGenerateRequest(BaseModel):
 
 class WorkoutPlanResponse(BaseModel):
     """Response containing a generated workout plan."""
+
     name: str = Field(..., description="Plan name", example="Strength Builder 4-Day")
     goal: str = Field(..., description="Training goal", example="strength")
     duration_weeks: int = Field(..., description="Plan duration in weeks", example=8)
@@ -61,6 +63,7 @@ class WorkoutPlanResponse(BaseModel):
 
 class RecoveryScoreResponse(BaseModel):
     """Response containing HRV-based recovery score."""
+
     recovery_score: float = Field(
         ...,
         ge=0,
@@ -83,6 +86,7 @@ class RecoveryScoreResponse(BaseModel):
 
 class NutritionAnalysisRequest(BaseModel):
     """Request body for nutrition analysis."""
+
     weight_kg: float = Field(..., gt=0, description="Body weight in kg", example=75.0)
     goal: str = Field(
         ...,
@@ -98,6 +102,7 @@ class NutritionAnalysisRequest(BaseModel):
 
 class NutritionAnalysisResponse(BaseModel):
     """Response containing macro/micronutrient analysis."""
+
     calories: int = Field(..., description="Daily calorie target", example=2400)
     protein_g: int = Field(..., description="Daily protein in grams", example=150)
     carbs_g: int = Field(..., description="Daily carbs in grams", example=300)
@@ -112,8 +117,10 @@ class NutritionAnalysisResponse(BaseModel):
 
 # ── Sleep Analysis Schemas ────────────────────────────────────────────────────
 
+
 class SleepInput(BaseModel):
     """Input for sleep quality scoring."""
+
     duration_hours: float = Field(
         ...,
         ge=0,
@@ -155,12 +162,14 @@ class SleepInput(BaseModel):
 
 class SleepScoreBreakdown(BaseModel):
     """Breakdown of individual sleep score components."""
+
     score: float = Field(..., ge=0, le=100, example=85.0)
     weight: float = Field(..., description="Weight in composite score", example=0.25)
 
 
 class SleepScoreResponse(BaseModel):
     """Response containing comprehensive sleep quality score."""
+
     sleep_score: float = Field(
         ...,
         ge=0,
@@ -196,6 +205,7 @@ class SleepScoreResponse(BaseModel):
 
 class RecommendationItem(BaseModel):
     """A single sleep improvement recommendation."""
+
     category: str = Field(..., example="deep_sleep")
     priority: str = Field(..., description="Priority level", example="high")
     title: str = Field(..., example="Improve Deep Sleep")
@@ -208,12 +218,14 @@ class RecommendationItem(BaseModel):
 
 class SleepRecommendationsResponse(BaseModel):
     """Response with sleep recommendations."""
+
     recommendations: list[RecommendationItem]
     current_score: float = Field(..., ge=0, le=100)
 
 
 class SleepHistoryInput(BaseModel):
     """Input for sleep trend analysis."""
+
     history: list[SleepInput] = Field(
         ...,
         min_length=1,
@@ -223,6 +235,7 @@ class SleepHistoryInput(BaseModel):
 
 class SleepTrendResponse(BaseModel):
     """Response with sleep trend analysis."""
+
     trend: str = Field(
         ...,
         description="Trend direction",

@@ -1,0 +1,34 @@
+# gitleaks configuration (plan m2.4.3).
+#
+# The scan runs over the repository and over git history in CI. Fixtures are
+# allowlisted by path because a test that proves the scanner works has to contain
+# a fake secret; everything else is a finding.
+title = "AdapFit"
+
+[extend]
+# The default rules, plus the git history (set by the CI flags).
+useDefault = true
+
+[allowlist]
+description = "Fake credentials that exist to test the scanner or the app"
+paths = [
+  # Test fixtures and recorded responses.
+  '''backend/tests/fixtures/.*''',
+  '''backend/tests/.*secret.*''',
+  '''mobile/e2e/.*''',
+  # The documented, obviously-fake development values (never used in production).
+  '''backend/tests/conftest\.py''',
+  '''.env\.example''',
+  '''docker-compose\.yml''',
+  '''render\.yaml''',
+  # Dependency lock files contain hashes, not credentials.
+  '''backend/uv\.lock''',
+  '''mobile/package-lock\.json''',
+]
+regexes = [
+  # The example values the docs and compose file use on purpose.
+  '''local-compose-only-change-me''',
+  '''Str0ngPassw0rd!''',
+  '''test-key-not-real''',
+  '''changeme''',
+]

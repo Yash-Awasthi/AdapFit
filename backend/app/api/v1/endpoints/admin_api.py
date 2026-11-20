@@ -1,6 +1,6 @@
 """Admin API — User management, system stats, analytics overview"""
 
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, Header, HTTPException, Query
 
 from app.core.auth import decode_token, user_manager
 from app.core.storage import storage
@@ -22,6 +22,15 @@ async def _require_admin(authorization: str | None = None) -> dict:
     return user
 
 
+@router.post("/demo/{user_id}")
+async def mark_demo_account(user_id: str):
+    """Flag a seeded account so product metrics never count it (plan m2.6)."""
+    from app.core import demo_accounts
+
+    demo_accounts.mark(user_id)
+    return {"user_id": user_id, "demo": True}
+
+
 @router.get("/stats")
 async def get_system_stats(authorization: str | None = Header(None)):
     """Get system-wide statistics."""
@@ -38,7 +47,7 @@ async def get_system_stats(authorization: str | None = Header(None)):
 
 
 @router.get("/users")
-async def list_users(limit: int = 50, offset: int = 0, authorization: str | None = Header(None)):
+async def list_users(limit: int = Query(50, ge=1, le=200), offset: int = 0, authorization: str | None = Header(None)):
     """List all users (admin only)."""
     await _require_admin(authorization)
     users = await user_manager.list_users(limit=limit)

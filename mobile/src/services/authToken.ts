@@ -104,10 +104,22 @@ export function refreshSession(): Promise<boolean> {
   return refreshing;
 }
 
-/** fetch() for our own API: adds the Authorization header, and on 401 refreshes the session once and retries. */
+/** A per-request id, so a phone-side error report can be joined to one server log line. */
+export function newRequestId(): string {
+  return `mb-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+/** fetch() for our own API: adds the Authorization and request-id headers, and on 401 refreshes once and retries. */
 export async function authedFetch(input: string, init: RequestInit = {}): Promise<Response> {
   const send = () =>
-    fetch(input, { ...init, headers: { ...((init.headers as Record<string, string>) ?? {}), ...authHeader() } });
+    fetch(input, {
+      ...init,
+      headers: {
+        ...((init.headers as Record<string, string>) ?? {}),
+        ...authHeader(),
+        'X-Request-ID': newRequestId(),
+      },
+    });
   const res = await send();
   if (res.status !== 401 || !refreshToken) return res;
   return (await refreshSession()) ? send() : res;

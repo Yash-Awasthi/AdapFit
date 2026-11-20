@@ -1,6 +1,6 @@
 """Symptom triage: how soon to get care, with red-flag checks. Never a diagnosis."""
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 
 from app.services.safety_policy import triage
@@ -32,5 +32,5 @@ async def check_symptom(req: SymptomCheckRequest):
 
 
 @router.get("/history")
-async def get_history(limit: int = 10):
+async def get_history(limit: int = Query(10, ge=1, le=200)):
     return {"history": symptom_checker_service.get_history(limit)}

@@ -1,7 +1,8 @@
 """User Authentication API — Register, Login, Profile, Token Management"""
+
 import html
 
-from fastapi import APIRouter, Depends, Form, Header, HTTPException, Request
+from fastapi import APIRouter, Depends, Form, Header, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
@@ -18,7 +19,9 @@ class RegisterRequest(BaseModel):
     password: str = Field(min_length=8, max_length=128)
     display_name: str = ""
     birth_date: str = Field(default="", description="YYYY-MM-DD")
-    consent: dict[str, bool] = Field(default_factory=dict, description="Purpose id to choice; see /privacy/consent/purposes")
+    consent: dict[str, bool] = Field(
+        default_factory=dict, description="Purpose id to choice; see /privacy/consent/purposes"
+    )
     guardian_email: str = Field(default="", max_length=255, description="Required under 18")
 
 
@@ -71,8 +74,16 @@ def _ip(req: Request) -> str:
 @router.post("/register")
 async def register(request: RegisterRequest, req: Request):
     """Register a new user account."""
-    result = await user_manager.register(request.email, request.username, request.password, request.display_name,
-                                         request.birth_date, request.consent, request.guardian_email, ip=_ip(req))
+    result = await user_manager.register(
+        request.email,
+        request.username,
+        request.password,
+        request.display_name,
+        request.birth_date,
+        request.consent,
+        request.guardian_email,
+        ip=_ip(req),
+    )
     if "error" in result:
         raise HTTPException(status_code=400, detail=result["error"])
     return result
@@ -187,7 +198,9 @@ _EXPIRED = "<p>This link has expired or was already used. Ask for a new one from
 async def reset_password_form(token: str):
     if not user_manager.reset_link_valid(token):
         return _page("Link expired", _EXPIRED)
-    return _page("Choose a new password", f"""
+    return _page(
+        "Choose a new password",
+        f"""
 <form method=post action="{html.escape(token, quote=True)}">
 <label>New password <input type=password name=password required minlength=8 maxlength=128
 autocomplete=new-password></label>
@@ -195,14 +208,16 @@ autocomplete=new-password></label>
 <small>At least 8 characters with an upper-case letter, a lower-case letter and a digit. Every device signed in to
 the account will be signed out.</small><br>
 <button>Save password</button>
-</form>""")
+</form>""",
+    )
 
 
 @router.post("/reset-password/{token}", response_class=HTMLResponse)
 async def reset_password_submit(token: str, req: Request, password: str = Form(...), confirm: str = Form(...)):
     if password != confirm:
-        return _page("Not saved", f"<p>The two passwords differ.</p><p><a href='{html.escape(token, quote=True)}'>"
-                                  f"Back</a></p>")
+        return _page(
+            "Not saved", f"<p>The two passwords differ.</p><p><a href='{html.escape(token, quote=True)}'>Back</a></p>"
+        )
     result = await user_manager.reset_password(token, password, ip=_ip(req))
     if "error" in result:
         if "details" not in result:
@@ -222,13 +237,15 @@ async def validate_token(authorization: str | None = Header(None)):
 
 
 @router.get("/activity")
-async def my_security_activity(limit: int = 50, user: dict = Depends(require_user)):
+async def my_security_activity(limit: int = Query(50, ge=1, le=200), user: dict = Depends(require_user)):
     """The caller's own security log: sign-ins, failed attempts, password and session changes, exports."""
     return {"entries": await audit.entries(user["id"], limit)}
 
 
 @router.get("/audit-log")
-async def audit_log(limit: int = 50, user_id: str | None = None, admin: dict = Depends(require_admin)):
+async def audit_log(
+    limit: int = Query(50, ge=1, le=200), user_id: str | None = None, admin: dict = Depends(require_admin)
+):
     """Security audit log across all accounts (admin only). Reading it is itself logged."""
     await audit.record("audit_log_read", user_id=user_id or "", actor_id=admin["id"])
     return {"entries": await audit.entries(user_id, limit), "admin": admin["id"]}

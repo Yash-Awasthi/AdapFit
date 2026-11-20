@@ -1,4 +1,5 @@
 """The photo measurement separates a round even spot from an irregular one, and sizes it from a coin."""
+
 import cv2
 import numpy as np
 
@@ -51,6 +52,8 @@ def test_coin_gives_diameter():
 
 def test_blank_and_blurry_photos_ask_for_retake():
     assert measure(_photo(lambda img: None))["status"] == "retake"
-    blurry = cv2.imencode(".png", cv2.GaussianBlur(cv2.imdecode(np.frombuffer(_photo(_round), np.uint8), 1), (41, 41), 0))[1].tobytes()
+    blurry = cv2.imencode(
+        ".png", cv2.GaussianBlur(cv2.imdecode(np.frombuffer(_photo(_round), np.uint8), 1), (41, 41), 0)
+    )[1].tobytes()
     assert measure(blurry)["status"] == "retake"
     assert measure(b"not an image")["status"] == "retake"

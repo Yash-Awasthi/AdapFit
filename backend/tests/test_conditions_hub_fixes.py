@@ -1,4 +1,5 @@
 """Regressions found while wiring the Conditions & Recovery hub."""
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -18,6 +19,8 @@ def test_all_eye_exercises_route_is_reachable():
 
 
 def test_breathless_allergy_log_gets_a_safety_step():
-    r = c.post("/api/v1/allergies/symptoms", json={"user_id": "a", "date": "2026-03-01",
-                                                   "data": {"severity": 6, "respiratory": {"breathlessness": True}}}).json()
+    r = c.post(
+        "/api/v1/allergies/symptoms",
+        json={"user_id": "a", "date": "2026-03-01", "data": {"severity": 6, "respiratory": {"breathlessness": True}}},
+    ).json()
     assert "112" in str(r)

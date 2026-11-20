@@ -1,0 +1,138 @@
+# Prometheus rules for the AdapFit SLOs (docs/SLO.md).
+#
+# Scrape /metrics with the bearer token from METRICS_TOKEN and these labels exist:
+#   http_requests_total                                  (counter, no labels)
+#   http_requests_by_status_total{label="500"}           (counter, one series per status)
+#   route_{checkin,decision,generate,complete}_duration_seconds_bucket
+#   ai_llm_calls_total                                   (counter)
+#   errors_total{label="…"}                              (counter)
+#
+# Availability is measured on requests, so the error ratio is 5xx / all requests.
+groups:
+  - name: adapfit-slo-recording
+    interval: 30s
+    rules:
+      - record: adapfit:request_error_ratio:rate5m
+        expr: |
+          sum(rate(http_requests_by_status_total{label=~"5.."}[5m]))
+            /
+          clamp_min(sum(rate(http_requests_total[5m])), 0.001)
+
+      - record: adapfit:availability:ratio_30d
+        expr: |
+          1 - (
+            sum(increase(http_requests_by_status_total{label=~"5.."}[30d]))
+              /
+            clamp_min(sum(increase(http_requests_total[30d])), 1)
+          )
+
+      # 99.5% monthly => 0.5% budget. Burn rate 1 means the budget is spent exactly
+      # at the end of the window; 14.4x spends 2% of the budget in an hour.
+      - record: adapfit:error_budget_burn:1h
+        expr: |
+          sum(rate(http_requests_by_status_total{label=~"5.."}[1h]))
+            /
+          clamp_min(sum(rate(http_requests_total[1h])), 0.001)
+            / 0.005
+
+      - record: adapfit:error_budget_burn:6h
+        expr: |
+          sum(rate(http_requests_by_status_total{label=~"5.."}[6h]))
+            /
+          clamp_min(sum(rate(http_requests_total[6h])), 0.001)
+            / 0.005
+
+      - record: adapfit:route_p95:5m
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le, route) (
+              label_replace(
+                rate(route_checkin_duration_seconds_bucket[5m]), "route", "checkin", "", "") or
+              label_replace(
+                rate(route_decision_duration_seconds_bucket[5m]), "route", "decision", "", "") or
+              label_replace(
+                rate(route_generate_duration_seconds_bucket[5m]), "route", "generate", "", "") or
+              label_replace(
+                rate(route_complete_duration_seconds_bucket[5m]), "route", "complete", "", "")
+            )
+          )
+
+  - name: adapfit-slo-alerts
+    rules:
+      # Availability SLO (99.5%): fast burn.
+      - alert: AdapFitAvailabilityFastBurn
+        expr: adapfit:error_budget_burn:1h > 14.4
+        for: 2m
+        labels:
+          severity: page
+          slo: availability
+        annotations:
+          summary: "Availability is burning 14.4x the monthly budget over 1h"
+          description: "Error ratio {{ $value | humanize }}x budget. Budget is 0.5% of requests. See docs/SLO.md."
+
+      # Availability SLO (99.5%): slow burn.
+      - alert: AdapFitAvailabilitySlowBurn
+        expr: adapfit:error_budget_burn:6h > 6
+        for: 30m
+        labels:
+          severity: ticket
+          slo: availability
+        annotations:
+          summary: "Availability is burning 6x the monthly budget over 6h"
+          description: "Sustained errors; two 6h windows at this rate exhaust the month. See docs/SLO.md."
+
+      # Per-route p95 budgets: the four routes the load test exercises.
+      - alert: AdapFitDecisionP95Budget
+        expr: adapfit:route_p95:5m{route="decision"} > 0.4
+        for: 10m
+        labels: { severity: ticket, slo: read_p95 }
+        annotations:
+          summary: "Decision p95 above the 400 ms budget"
+          description: "docs/SLO.md row 'Read p95'. Check the DB query plan and the decision cache (m3.3.1)."
+
+      - alert: AdapFitCheckinP95Budget
+        expr: adapfit:route_p95:5m{route="checkin"} > 0.6
+        for: 10m
+        labels: { severity: ticket, slo: checkin_p95 }
+        annotations:
+          summary: "Check-in p95 above the 600 ms budget"
+
+      - alert: AdapFitGenerateP95Budget
+        expr: adapfit:route_p95:5m{route="generate"} > 4
+        for: 10m
+        labels: { severity: ticket, slo: generate_p95 }
+        annotations:
+          summary: "Workout generation p95 above the 4 s budget"
+
+      - alert: AdapFitCompleteP95Budget
+        expr: adapfit:route_p95:5m{route="complete"} > 2
+        for: 10m
+        labels: { severity: ticket, slo: complete_p95 }
+        annotations:
+          summary: "Workout completion p95 above the 2 s budget"
+
+      # AI error rate < 2%: a fallback that keeps happening is a product failure even
+      # when the request technically succeeds.
+      - alert: AdapFitAiErrorRate
+        expr: |
+          sum(rate(errors_total{label=~"llm.*"}[15m]))
+            /
+          clamp_min(sum(rate(ai_llm_calls_total[15m])), 0.001) > 0.02
+        for: 15m
+        labels: { severity: page, slo: ai_error_rate }
+        annotations:
+          summary: "AI call error rate above 2%"
+          description: "docs/SLO.md rows 'AI error rate' and the per-call-site budgets (m3.3.3)."
+
+      # Fallback rate > 10% for any call site: the deterministic answer is serving
+      # users, which is a provider or budget problem, not a normal path.
+      - alert: AdapFitAiFallbackRate
+        expr: |
+          sum by (label) (rate(ai_llm_fallbacks_total[15m]))
+            /
+          clamp_min(sum by (label) (rate(ai_llm_calls_total[15m])), 0.001) > 0.10
+        for: 15m
+        labels: { severity: ticket, slo: ai_fallback_rate }
+        annotations:
+          summary: "More than 10% of model calls are falling back ({{ $labels.label }})"
+          description: "app/core/ai_budget.py records the reason; check timeout vs error before raising the budget."

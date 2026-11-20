@@ -1,4 +1,5 @@
 """Drug lookup maps Indian names, validates input, and never calls the network in tests."""
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -30,7 +31,9 @@ def test_query_syntax_cannot_be_injected():
 
 
 def test_interaction_results_never_tell_the_user_to_change_a_dose():
-    r = c.post("/api/v1/drug-interactions/check", json={"medications": ["warfarin", "aspirin", "digoxin", "amiodarone"]})
+    r = c.post(
+        "/api/v1/drug-interactions/check", json={"medications": ["warfarin", "aspirin", "digoxin", "amiodarone"]}
+    )
     items = r.json()["data"]["interactions"]
     assert items, "the fixture pair should interact"
     for item in items:

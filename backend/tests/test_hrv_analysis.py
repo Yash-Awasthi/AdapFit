@@ -13,6 +13,7 @@ from app.services.hrv_analysis import (
 def normal_rr():
     """Normal healthy RR intervals (~75 bpm with variability)."""
     import random
+
     random.seed(42)
     base = 800
     return [base + random.gauss(0, 30) for _ in range(300)]

@@ -1,4 +1,5 @@
 """The alertness curve follows the user's own sleep timing."""
+
 from datetime import datetime, timedelta
 
 from app.services.fatigue_prediction import SleepPeriod, alertness_curve, mid_sleep_hour, summarise
@@ -6,8 +7,10 @@ from app.services.fatigue_prediction import SleepPeriod, alertness_curve, mid_sl
 
 def _nights(bed_hour, days=5):
     base = datetime(2026, 3, 1)
-    return [SleepPeriod(base + timedelta(days=d, hours=bed_hour), base + timedelta(days=d, hours=bed_hour + 8))
-            for d in range(days)]
+    return [
+        SleepPeriod(base + timedelta(days=d, hours=bed_hour), base + timedelta(days=d, hours=bed_hour + 8))
+        for d in range(days)
+    ]
 
 
 def test_mid_sleep_wraps_midnight():

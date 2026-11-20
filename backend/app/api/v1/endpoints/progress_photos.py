@@ -1,4 +1,5 @@
 """Progress photo tracking: log photos with metadata, view timeline."""
+
 import uuid
 from datetime import UTC, datetime
 
@@ -45,9 +46,13 @@ async def list_photos(
         photos = [p for p in photos if p["angle"] == angle]
     return [
         PhotoResponse(
-            id=p["id"], date=p["date"], photo_uri=p["photo_uri"],
-            angle=p["angle"], weight_kg=p.get("weight_kg"),
-            body_fat_pct=p.get("body_fat_pct"), notes=p.get("notes"),
+            id=p["id"],
+            date=p["date"],
+            photo_uri=p["photo_uri"],
+            angle=p["angle"],
+            weight_kg=p.get("weight_kg"),
+            body_fat_pct=p.get("body_fat_pct"),
+            notes=p.get("notes"),
             logged_at=p["logged_at"],
         )
         for p in photos[-limit:]
@@ -70,9 +75,13 @@ async def log_photo(photo: PhotoLogRequest, user_id: str = Query("default")):
     }
     progress_photos.setdefault(user_id, []).append(entry)
     return PhotoResponse(
-        id=entry["id"], date=today, photo_uri=entry["photo_uri"],
-        angle=entry["angle"], weight_kg=entry["weight_kg"],
-        body_fat_pct=entry["body_fat_pct"], notes=entry["notes"],
+        id=entry["id"],
+        date=today,
+        photo_uri=entry["photo_uri"],
+        angle=entry["angle"],
+        weight_kg=entry["weight_kg"],
+        body_fat_pct=entry["body_fat_pct"],
+        notes=entry["notes"],
         logged_at=entry["logged_at"],
     )
 
@@ -98,13 +107,25 @@ async def compare_photos(
     if len(photos) < 2:
         return {"before": None, "after": None, "message": "Need at least 2 photos to compare"}
     return {
-        "before": PhotoResponse(id=photos[0]["id"], date=photos[0]["date"],
-            photo_uri=photos[0]["photo_uri"], angle=photos[0]["angle"],
-            weight_kg=photos[0].get("weight_kg"), body_fat_pct=photos[0].get("body_fat_pct"),
-            notes=photos[0].get("notes"), logged_at=photos[0]["logged_at"]),
-        "after": PhotoResponse(id=photos[-1]["id"], date=photos[-1]["date"],
-            photo_uri=photos[-1]["photo_uri"], angle=photos[-1]["angle"],
-            weight_kg=photos[-1].get("weight_kg"), body_fat_pct=photos[-1].get("body_fat_pct"),
-            notes=photos[-1].get("notes"), logged_at=photos[-1]["logged_at"]),
+        "before": PhotoResponse(
+            id=photos[0]["id"],
+            date=photos[0]["date"],
+            photo_uri=photos[0]["photo_uri"],
+            angle=photos[0]["angle"],
+            weight_kg=photos[0].get("weight_kg"),
+            body_fat_pct=photos[0].get("body_fat_pct"),
+            notes=photos[0].get("notes"),
+            logged_at=photos[0]["logged_at"],
+        ),
+        "after": PhotoResponse(
+            id=photos[-1]["id"],
+            date=photos[-1]["date"],
+            photo_uri=photos[-1]["photo_uri"],
+            angle=photos[-1]["angle"],
+            weight_kg=photos[-1].get("weight_kg"),
+            body_fat_pct=photos[-1].get("body_fat_pct"),
+            notes=photos[-1].get("notes"),
+            logged_at=photos[-1]["logged_at"],
+        ),
         "total_photos": len(photos),
     }

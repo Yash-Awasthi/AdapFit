@@ -4,6 +4,7 @@ Run from backend/:  python scripts/enrich_rag_knowledge.py
 Appends new entries to each topic category in app/services/rag_knowledge.py
 (keeps existing entries, dedupes by topic name).
 """
+
 from pathlib import Path
 
 PATH = Path("app/services/rag_knowledge.py")
@@ -459,11 +460,11 @@ NEW_ENTRIES = {
 # Build new entries block
 new_entries_text = []
 for category, entries in NEW_ENTRIES.items():
-    new_entries_text.append(f"    # Enriched entries (v2)\n    \"{category}\": {{")
-    new_entries_text.append("        \"entries\": [")
+    new_entries_text.append(f'    # Enriched entries (v2)\n    "{category}": {{')
+    new_entries_text.append('        "entries": [')
     for e in entries:
         content_lines = e["content"].split("\n")
-        content_py = "(\n" + "".join(f"                \"{line.strip()} \"\n" for line in content_lines) + "            )"
+        content_py = "(\n" + "".join(f'                "{line.strip()} "\n' for line in content_lines) + "            )"
         new_entries_text.append("            {")
         new_entries_text.append(f'                "topic": "{e["topic"]}",')
         new_entries_text.append(f'                "content": {content_py},')
@@ -485,8 +486,7 @@ if idx == -1:
 # Build the merge dict: EXTRA_KNOWLEDGE = {...} defined before the class,
 # and merge into FITNESS_KNOWLEDGE in __init__.
 extra_def = (
-    "\n\n# Enriched knowledge entries (v2) — merged into the base at runtime\n"
-    "EXTRA_KNOWLEDGE = {\n" + block + "\n}\n"
+    "\n\n# Enriched knowledge entries (v2) — merged into the base at runtime\nEXTRA_KNOWLEDGE = {\n" + block + "\n}\n"
 )
 
 # Insert before class

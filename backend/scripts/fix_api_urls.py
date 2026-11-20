@@ -2,6 +2,7 @@
 
 Run from repo root: python backend/scripts/fix_api_urls.py
 """
+
 import re
 from pathlib import Path
 
@@ -65,9 +66,10 @@ for rel, import_path in FILES:
         changed = True
 
     # Add import if we now reference API_BASE_URL/WS_BASE_URL but don't import it
-    needs_import = ("API_BASE_URL" in src or "WS_BASE_URL" in src) and "from '" not in src.split("\n")[0] if False else (
-        ("API_BASE_URL" in src or "WS_BASE_URL" in src)
-        and f"from '{import_path}'" not in src
+    needs_import = (
+        ("API_BASE_URL" in src or "WS_BASE_URL" in src) and "from '" not in src.split("\n")[0]
+        if False
+        else (("API_BASE_URL" in src or "WS_BASE_URL" in src) and f"from '{import_path}'" not in src)
     )
     if needs_import:
         # Insert after the first import line

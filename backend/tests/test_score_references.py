@@ -1,4 +1,5 @@
 """Scores checked against hand-computed values from their published definitions."""
+
 import math
 
 from app.services.endurance_coaching import DailyTrainingLoad, calculate_ctl_atl

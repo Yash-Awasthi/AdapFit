@@ -23,7 +23,10 @@ class AddRecordRequest(BaseModel):
     value: float
     source: str = Field(default="manual", description="manual, device, sensor, import, calculated, clinical")
     device: str = ""
-    confidence: str = Field(default="medium", description="high, medium, low, estimated — ignored for types with a known physiological range, where confidence is computed instead")
+    confidence: str = Field(
+        default="medium",
+        description="high, medium, low, estimated — ignored for types with a known physiological range, where confidence is computed instead",
+    )
     timestamp: float | None = None
     privacy_level: str = Field(default="private", description="private, family, medical")
     metadata: dict | None = None
@@ -108,7 +111,7 @@ async def get_health_records(
     measurement_type: str | None = None,
     source: str | None = None,
     days: int = Query(30, ge=1, le=365),
-    limit: int = Query(100, ge=1, le=1000),
+    limit: int = Query(100, ge=1, le=200),  # one page; export has its own path
 ):
     """Get health records with optional filtering by type, source, and date range."""
     records = health_data_store.get_records(
@@ -142,12 +145,14 @@ async def get_measurement_types():
     """List all supported measurement types with their units and ranges."""
     types = []
     for mt, info in MEASUREMENT_TYPES.items():
-        types.append({
-            "type": mt,
-            "unit": info["unit"],
-            "category": info["category"],
-            "typical_range": PHYSIOLOGICAL_RANGES.get(mt),
-        })
+        types.append(
+            {
+                "type": mt,
+                "unit": info["unit"],
+                "category": info["category"],
+                "typical_range": PHYSIOLOGICAL_RANGES.get(mt),
+            }
+        )
     return {"measurement_types": types, "count": len(types)}
 
 

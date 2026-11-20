@@ -1,4 +1,5 @@
 """Nutrition tracking: calorie and macro logging, daily summaries."""
+
 import uuid
 from datetime import UTC, datetime
 
@@ -64,10 +65,7 @@ async def get_daily_summary(
             calorie_target = calorie_target or targets["calories"]
             protein_target = protein_target or targets["protein_g"]
     target_date = date or datetime.now(UTC).strftime("%Y-%m-%d")
-    user_meals = [
-        m for m in meal_logs.get(user_id, [])
-        if m["logged_at"].startswith(target_date)
-    ]
+    user_meals = [m for m in meal_logs.get(user_id, []) if m["logged_at"].startswith(target_date)]
     total_cal = sum(m["calories"] for m in user_meals)
     total_protein = sum(m["protein_g"] for m in user_meals)
     total_carbs = sum(m["carbs_g"] for m in user_meals)
@@ -94,10 +92,7 @@ async def list_meals(
 ):
     """List meals for a date (default: today)."""
     target_date = date or datetime.now(UTC).strftime("%Y-%m-%d")
-    user_meals = [
-        m for m in meal_logs.get(user_id, [])
-        if m["logged_at"].startswith(target_date)
-    ]
+    user_meals = [m for m in meal_logs.get(user_id, []) if m["logged_at"].startswith(target_date)]
     return user_meals
 
 
@@ -113,8 +108,12 @@ async def log_meal(meal: MealLog, user_id: str = Query("default")):
     meal_logs.setdefault(user_id, []).append(entry)
     from_macros = 4 * meal.protein_g + 4 * meal.carbs_g + 9 * meal.fat_g
     if from_macros > 0 and abs(meal.calories - from_macros) > max(50, 0.2 * from_macros):
-        entry = {**entry, "energy_check": (
-            f"The macros add up to about {round(from_macros)} kcal, not {meal.calories}. Worth a second look.")}
+        entry = {
+            **entry,
+            "energy_check": (
+                f"The macros add up to about {round(from_macros)} kcal, not {meal.calories}. Worth a second look."
+            ),
+        }
     return MealResponse(**entry)
 
 
@@ -149,12 +148,19 @@ async def get_targets(user_id: str = Query("default")):
 
     profile = await storage.get_user(user_id) or {}
     weights = [m["weight_kg"] for m in measurements.get(user_id, []) if m.get("weight_kg")]
-    need = {"weight_kg": weights[-1] if weights else None, "height_cm": profile.get("height_cm"),
-            "age": profile.get("age"), "gender": profile.get("gender")}
+    need = {
+        "weight_kg": weights[-1] if weights else None,
+        "height_cm": profile.get("height_cm"),
+        "age": profile.get("age"),
+        "gender": profile.get("gender"),
+    }
     missing = [k for k, v in need.items() if v in (None, "")]
     if missing:
-        return {"status": "insufficient_data", "missing": missing,
-                "message": "Add these to your profile or log your weight to get targets made for you."}
+        return {
+            "status": "insufficient_data",
+            "missing": missing,
+            "message": "Add these to your profile or log your weight to get targets made for you.",
+        }
     sex_term = 5 if str(need["gender"]).lower() in ("male", "m", "man") else -161
     bmr = 10 * need["weight_kg"] + 6.25 * need["height_cm"] - 5 * need["age"] + sex_term
     days = profile.get("preferred_days_per_week") or 3
@@ -167,7 +173,10 @@ async def get_targets(user_id: str = Query("default")):
     carbs = max(0.0, (calories - protein * 4 - fat * 9) / 4)
     return {
         "status": "ok",
-        "calories": round(calories), "protein_g": round(protein), "carbs_g": round(carbs), "fat_g": round(fat),
+        "calories": round(calories),
+        "protein_g": round(protein),
+        "carbs_g": round(carbs),
+        "fat_g": round(fat),
         "water_ml": round(need["weight_kg"] * 35),
         "basis": {"bmr": round(bmr), "activity_factor": activity, "goal": goal, "weight_kg": need["weight_kg"]},
         "notes": "Estimates for a healthy adult. Pregnancy, kidney disease or diabetes change these; ask your doctor or a dietitian.",

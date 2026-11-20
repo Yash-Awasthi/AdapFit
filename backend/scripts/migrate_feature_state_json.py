@@ -6,6 +6,7 @@ key of each state dict, under `namespace.attr`. Run before starting the server:
     python -m scripts.migrate_feature_state_json
 Rows already in the current form are left alone, so running it twice is safe.
 """
+
 import asyncio
 import io
 import os
@@ -24,11 +25,24 @@ from app.core import crypto, durable  # noqa: E402
 
 # The allowlist the old loader used: plain data and classes defined in this app.
 _SAFE = {
-    ("builtins", "set"), ("builtins", "frozenset"), ("builtins", "complex"), ("builtins", "bytearray"),
-    ("datetime", "datetime"), ("datetime", "date"), ("datetime", "time"), ("datetime", "timedelta"),
-    ("datetime", "timezone"), ("collections", "OrderedDict"), ("collections", "defaultdict"),
-    ("collections", "deque"), ("copyreg", "_reconstructor"), ("builtins", "object"),
-    ("builtins", "list"), ("builtins", "dict"), ("decimal", "Decimal"), ("uuid", "UUID"),
+    ("builtins", "set"),
+    ("builtins", "frozenset"),
+    ("builtins", "complex"),
+    ("builtins", "bytearray"),
+    ("datetime", "datetime"),
+    ("datetime", "date"),
+    ("datetime", "time"),
+    ("datetime", "timedelta"),
+    ("datetime", "timezone"),
+    ("collections", "OrderedDict"),
+    ("collections", "defaultdict"),
+    ("collections", "deque"),
+    ("copyreg", "_reconstructor"),
+    ("builtins", "object"),
+    ("builtins", "list"),
+    ("builtins", "dict"),
+    ("decimal", "Decimal"),
+    ("uuid", "UUID"),
 }
 
 

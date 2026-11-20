@@ -5,6 +5,7 @@ Nothing here can be granted by a request. Every badge is recomputed from
 workout, recovery, sleep and mood records, so points and the leaderboard can
 only move when the underlying activity does.
 """
+
 from datetime import datetime
 
 from fastapi import APIRouter, Query
@@ -21,7 +22,16 @@ ALL_TIME_DAYS = 3650
 
 # (id, name, description, icon, tier, category, metric, target)
 CATALOG = [
-    ("first_workout", "First Steps", "Complete your first workout", "checkmark-circle", "bronze", "milestone", "workouts", 1),
+    (
+        "first_workout",
+        "First Steps",
+        "Complete your first workout",
+        "checkmark-circle",
+        "bronze",
+        "milestone",
+        "workouts",
+        1,
+    ),
     ("ten_workouts", "Getting Serious", "Complete 10 workouts", "barbell", "silver", "milestone", "workouts", 10),
     ("fifty_workouts", "Dedicated", "Complete 50 workouts", "medal", "gold", "milestone", "workouts", 50),
     ("hundred_workouts", "Century Club", "Complete 100 workouts", "trophy", "platinum", "milestone", "workouts", 100),
@@ -29,11 +39,29 @@ CATALOG = [
     ("streak_7", "Week Warrior", "Work out 7 days in a row", "flame", "silver", "consistency", "best_streak", 7),
     ("streak_30", "Monthly Master", "Work out 30 days in a row", "flame", "gold", "consistency", "best_streak", 30),
     ("streak_100", "Iron Will", "Work out 100 days in a row", "flame", "platinum", "consistency", "best_streak", 100),
-    ("optimal_recovery", "Green Zone", "Reach an OPTIMAL recovery state", "heart", "bronze", "recovery", "optimal_days", 1),
+    (
+        "optimal_recovery",
+        "Green Zone",
+        "Reach an OPTIMAL recovery state",
+        "heart",
+        "bronze",
+        "recovery",
+        "optimal_days",
+        1,
+    ),
     ("recovery_90", "Peak Performance", "Score 90+ on recovery", "star", "silver", "recovery", "recovery_90_days", 1),
     ("checkins_30", "Know Thyself", "Complete 30 daily check-ins", "clipboard", "gold", "recovery", "checkins", 30),
     ("sleep_7", "Sleep Tracker", "Log 7 nights of sleep", "moon", "bronze", "sleep", "nights", 7),
-    ("sleep_efficient", "Sleep Champion", "Record a night at 90%+ sleep efficiency", "moon", "silver", "sleep", "efficient_nights", 1),
+    (
+        "sleep_efficient",
+        "Sleep Champion",
+        "Record a night at 90%+ sleep efficiency",
+        "moon",
+        "silver",
+        "sleep",
+        "efficient_nights",
+        1,
+    ),
     ("mood_5", "Mindful Athlete", "Log your mood 5 times", "happy", "bronze", "mind", "moods", 5),
     ("feedback_10", "Coachable", "Leave feedback on 10 workouts", "chatbubble", "silver", "mind", "feedback", 10),
 ]
@@ -79,11 +107,20 @@ def _badges(metrics: dict) -> list[dict]:
     out = []
     for bid, name, desc, icon, tier, category, metric, target in CATALOG:
         value = metrics[metric]
-        out.append({
-            "id": bid, "name": name, "description": desc, "icon": icon, "tier": tier,
-            "category": category, "xp": TIER_XP[tier], "progress": min(value, target),
-            "target": target, "unlocked": value >= target,
-        })
+        out.append(
+            {
+                "id": bid,
+                "name": name,
+                "description": desc,
+                "icon": icon,
+                "tier": tier,
+                "category": category,
+                "xp": TIER_XP[tier],
+                "progress": min(value, target),
+                "target": target,
+                "unlocked": value >= target,
+            }
+        )
     return out
 
 
@@ -91,10 +128,14 @@ def _summary(metrics: dict, badges: list[dict]) -> dict:
     points = sum(b["xp"] for b in badges if b["unlocked"])
     level, progress = calculate_user_level(points)
     return {
-        "points": points, "level": level, "level_progress": round(progress, 3),
+        "points": points,
+        "level": level,
+        "level_progress": round(progress, 3),
         "points_to_next_level": 100 * (2 ** (level + 1) - 1) - points,
-        "earned": sum(1 for b in badges if b["unlocked"]), "total": len(badges),
-        "current_streak": metrics["current_streak"], "best_streak": metrics["best_streak"],
+        "earned": sum(1 for b in badges if b["unlocked"]),
+        "total": len(badges),
+        "current_streak": metrics["current_streak"],
+        "best_streak": metrics["best_streak"],
     }
 
 
@@ -130,8 +171,12 @@ async def get_leaderboard(limit: int = Query(20, ge=1, le=100)):
     board: list[dict] = []
     mine: dict | None = None
     for rank, row in enumerate(rows, start=1):
-        entry = {"rank": rank, "points": row["points"], "is_you": row["user_id"] == me,
-                 "name": "You" if row["user_id"] == me else f"Athlete {rank}"}
+        entry = {
+            "rank": rank,
+            "points": row["points"],
+            "is_you": row["user_id"] == me,
+            "name": "You" if row["user_id"] == me else f"Athlete {rank}",
+        }
         if entry["is_you"]:
             mine = entry
         if rank <= limit:

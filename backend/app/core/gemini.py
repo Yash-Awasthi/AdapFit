@@ -1,10 +1,14 @@
 """Shared request shaping for the Google Generative Language API."""
+
 from typing import Any
+
+from app.core.config import settings
 
 BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 
 # gemini-2.0-flash was retired and now answers 404 with a pointer to this model.
-DEFAULT_MODEL = "gemini-3.6-flash"
+# Configuration, with the documented default, so a model change is not a code edit.
+DEFAULT_MODEL = settings.GEMINI_MODEL
 
 
 def gemini_endpoint(key: str, model: str = DEFAULT_MODEL) -> tuple[str, dict[str, str]]:
@@ -32,13 +36,9 @@ def extract_text(data: Any) -> str | None:
     """
     try:
         parts = data["candidates"][0]["content"]["parts"]
-    except (KeyError, IndexError, TypeError):
+    except KeyError, IndexError, TypeError:
         return None
 
-    chunks = [
-        part["text"]
-        for part in parts
-        if isinstance(part, dict) and not part.get("thought") and part.get("text")
-    ]
+    chunks = [part["text"] for part in parts if isinstance(part, dict) and not part.get("thought") and part.get("text")]
     text = "".join(chunks).strip()
     return text or None

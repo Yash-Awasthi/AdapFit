@@ -192,7 +192,7 @@ export default function PrivacyScreen() {
           </View>
         </>
       )}
-      <TouchableOpacity style={ns.card} onPress={signOut}>
+      <TouchableOpacity testID="sign-out" style={ns.card} onPress={signOut}>
         <Ionicons name="log-out-outline" size={20} color={colors.text.secondary} />
         <Text style={[ns.cardTitle, ns.rowText]}>Sign out and clear this device</Text>
       </TouchableOpacity>

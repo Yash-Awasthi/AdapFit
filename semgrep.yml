@@ -1,0 +1,63 @@
+# Rules for the backend only: the point is to catch the classes of defect this
+# codebase has actually had (plan m6.5). Every suppression must be justified in
+# semgrep-suppressions.md, not inline.
+rules:
+  - id: adapfit-no-eval-exec
+    languages: [python]
+    severity: ERROR
+    message: eval/exec on any value that can come from a request is remote code execution.
+    patterns:
+      - pattern-either:
+          - pattern: eval(...)
+          - pattern: exec(...)
+    paths:
+      include: [backend/app/**]
+
+  - id: adapfit-no-shell-true
+    languages: [python]
+    severity: ERROR
+    message: shell=True turns user input into a shell command; pass an argument list.
+    pattern: subprocess.$FUNC(..., shell=True, ...)
+    paths:
+      include: [backend/app/**]
+
+  - id: adapfit-no-hardcoded-secret
+    languages: [python]
+    severity: ERROR
+    message: A literal key here ends up in the image and in every clone.
+    patterns:
+      - pattern-either:
+          - pattern: $X = "sk-..."
+          - pattern: $X = "AIza..."
+          - pattern: $X = "...SECRET..."
+    paths:
+      include: [backend/app/**]
+
+  - id: adapfit-sql-string-format
+    languages: [python]
+    severity: WARNING
+    message: Formatting a query string is how injection arrives; use a parameter.
+    patterns:
+      - pattern-either:
+          - pattern: $DB.execute(f"...")
+          - pattern: $DB.execute("..." % ...)
+          - pattern: $DB.execute("..." + ...)
+    paths:
+      include: [backend/app/**]
+
+  - id: adapfit-http-without-timeout
+    languages: [python]
+    severity: WARNING
+    message: A provider call without a timeout holds a worker until the socket dies.
+    pattern: requests.$METHOD(...)
+    pattern-not: requests.$METHOD(..., timeout=..., ...)
+    paths:
+      include: [backend/app/**]
+
+  - id: adapfit-no-probability-of-disease
+    languages: [python]
+    severity: ERROR
+    message: The product may not state a probability of disease (wellness line).
+    pattern-regex: '(probability of|chance of|risk of) (cancer|diabetes|disease|having)'
+    paths:
+      include: [backend/app/**]

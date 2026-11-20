@@ -6,6 +6,7 @@ and QT intervals labelled "Normal Sinus Rhythm", and an SpO2 estimate carried
 a random pulse rate. A fabricated clinical reading is indistinguishable from a
 real one once it reaches the screen, so these tests pin the absence.
 """
+
 import pytest
 
 from app.services.vital_signs import VitalSignsService

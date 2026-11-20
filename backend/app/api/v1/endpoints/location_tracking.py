@@ -2,7 +2,7 @@
 Location Tracking API — GPS Walk Tracking & Distance Counter
 """
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 
 from app.services.location_tracker import location_tracker_service
@@ -44,8 +44,11 @@ async def start_tracking(request: TrackingStartRequest = TrackingStartRequest())
 async def add_location_point(point: LocationPointRequest):
     """Add a GPS location point during tracking."""
     return location_tracker_service.add_location_point(
-        point.latitude, point.longitude, point.altitude,
-        point.accuracy, point.heart_rate,
+        point.latitude,
+        point.longitude,
+        point.altitude,
+        point.accuracy,
+        point.heart_rate,
     )
 
 
@@ -90,6 +93,6 @@ async def get_daily_summary(date: str = "today"):
 
 
 @router.get("/history")
-async def get_route_history(limit: int = 10):
+async def get_route_history(limit: int = Query(10, ge=1, le=200)):
     """Get recent tracked routes."""
     return {"routes": location_tracker_service.get_route_history(limit)}

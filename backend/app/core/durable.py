@@ -13,6 +13,7 @@ number); after the request it writes back the rows that changed, each on the
 condition that nobody wrote it since it was read. When somebody did, the two
 versions are merged against the one both started from and the write retried.
 """
+
 import asyncio
 import base64
 import enum
@@ -48,6 +49,7 @@ _touched_lock = threading.Lock()
 @dataclass
 class _Row:
     """What this process last read or wrote for one row; tree is None when the row does not exist."""
+
     seq: int | None
     tree: Any
     digest: bytes | None
@@ -62,7 +64,6 @@ _seen_seq = 0
 _gaps: dict[int, float] = {}
 _GAP_SECONDS = 30.0
 _restoring = False
-
 
 
 # ── Encoding ────────────────────────────────────────────────────────────────
@@ -144,8 +145,12 @@ def _encode(value: Any) -> Any:
     path = _class_path(t)
     if path is not None:
         if isinstance(value, BaseModel):
-            return {_TAG: "model", "c": path, "set": sorted(value.model_fields_set),
-                    "v": {k: _encode(v) for k, v in vars(value).items()}}
+            return {
+                _TAG: "model",
+                "c": path,
+                "set": sorted(value.model_fields_set),
+                "v": {k: _encode(v) for k, v in vars(value).items()},
+            }
         if isinstance(value, tuple):
             return {_TAG: "obj", "c": path, "args": [_encode(v) for v in value]}
         if hasattr(value, "__dict__") and not hasattr(t, "__slots__"):
@@ -271,9 +276,11 @@ def _merge(base: Any, ours: Any, theirs: Any) -> Any:
 # A row is (namespace, key, sealed payload, seq). An empty payload is a deletion,
 # kept so other processes learn of it; seq grows with every write.
 
-_SQLITE_SCHEMA = ("CREATE TABLE IF NOT EXISTS feature_state (namespace TEXT, key TEXT, payload BLOB, "
-                  "seq INTEGER NOT NULL DEFAULT 0, updated_at TEXT DEFAULT CURRENT_TIMESTAMP, "
-                  "PRIMARY KEY (namespace, key))")
+_SQLITE_SCHEMA = (
+    "CREATE TABLE IF NOT EXISTS feature_state (namespace TEXT, key TEXT, payload BLOB, "
+    "seq INTEGER NOT NULL DEFAULT 0, updated_at TEXT DEFAULT CURRENT_TIMESTAMP, "
+    "PRIMARY KEY (namespace, key))"
+)
 
 
 class _SQLite:
@@ -311,33 +318,44 @@ class _SQLite:
         return (bytes(rows[0][0] or b""), rows[0][1]) if rows else None
 
     def fetch_namespace_sync(self, ns: str) -> list:
-        return [(k, bytes(p or b""), s) for k, p, s in
-                self._query("SELECT key, payload, seq FROM feature_state WHERE namespace = ?", (ns,))]
+        return [
+            (k, bytes(p or b""), s)
+            for k, p, s in self._query("SELECT key, payload, seq FROM feature_state WHERE namespace = ?", (ns,))
+        ]
 
     async def fetch_key(self, key: str) -> list:
-        return [(n, bytes(p or b""), s) for n, p, s in
-                self._query("SELECT namespace, payload, seq FROM feature_state WHERE key = ?", (key,))]
+        return [
+            (n, bytes(p or b""), s)
+            for n, p, s in self._query("SELECT namespace, payload, seq FROM feature_state WHERE key = ?", (key,))
+        ]
 
     async def changes(self, after: int, gaps: list[int]) -> list:
         marks = ",".join("?" * len(gaps)) or "NULL"
-        return [(n, k, bytes(p or b""), s) for n, k, p, s in self._query(
-            f"SELECT namespace, key, payload, seq FROM feature_state WHERE seq > ? OR seq IN ({marks}) ORDER BY seq",
-            (after, *gaps))]
+        return [
+            (n, k, bytes(p or b""), s)
+            for n, k, p, s in self._query(
+                f"SELECT namespace, key, payload, seq FROM feature_state WHERE seq > ? OR seq IN ({marks}) ORDER BY seq",
+                (after, *gaps),
+            )
+        ]
 
     async def max_seq(self) -> int:
         return self._query("SELECT COALESCE(MAX(seq), 0) FROM feature_state")[0][0]
 
     async def load_all(self) -> list:
-        return [(n, k, bytes(p or b""), s) for n, k, p, s in
-                self._query("SELECT namespace, key, payload, seq FROM feature_state")]
+        return [
+            (n, k, bytes(p or b""), s)
+            for n, k, p, s in self._query("SELECT namespace, key, payload, seq FROM feature_state")
+        ]
 
     async def write(self, ns: str, key: str, payload: bytes, expected: int | None):
         """New seq, or None and the row as it now stands when expected is out of date."""
         with self._lock:
             self._db.execute("BEGIN IMMEDIATE")
             try:
-                row = self._db.execute("SELECT payload, seq FROM feature_state WHERE namespace = ? AND key = ?",
-                                       (ns, key)).fetchone()
+                row = self._db.execute(
+                    "SELECT payload, seq FROM feature_state WHERE namespace = ? AND key = ?", (ns, key)
+                ).fetchone()
                 if (row[1] if row else None) != expected:
                     self._db.execute("COMMIT")
                     return None, (bytes(row[0] or b""), row[1]) if row else (b"", None)
@@ -345,7 +363,9 @@ class _SQLite:
                 self._db.execute(
                     "INSERT INTO feature_state (namespace, key, payload, seq) VALUES (?, ?, ?, ?) "
                     "ON CONFLICT(namespace, key) DO UPDATE SET payload = excluded.payload, seq = excluded.seq, "
-                    "updated_at = CURRENT_TIMESTAMP", (ns, key, payload, seq))
+                    "updated_at = CURRENT_TIMESTAMP",
+                    (ns, key, payload, seq),
+                )
                 self._db.execute("COMMIT")
                 return seq, None
             except BaseException:
@@ -360,7 +380,9 @@ class _SQLite:
                     self._db.execute(
                         "INSERT INTO feature_state (namespace, key, payload, seq) VALUES (?, ?, ?, ?) "
                         "ON CONFLICT(namespace, key) DO UPDATE SET payload = excluded.payload, seq = excluded.seq, "
-                        "updated_at = CURRENT_TIMESTAMP", (ns, key, payload, self._next_seq()))
+                        "updated_at = CURRENT_TIMESTAMP",
+                        (ns, key, payload, self._next_seq()),
+                    )
                 self._db.execute("COMMIT")
             except BaseException:
                 self._db.execute("ROLLBACK")
@@ -372,8 +394,9 @@ class _SQLite:
             out = []
             for (ns,) in self._db.execute("SELECT namespace FROM feature_state WHERE key = ?", (key,)).fetchall():
                 seq = self._next_seq()
-                self._db.execute("UPDATE feature_state SET payload = ?, seq = ? WHERE namespace = ? AND key = ?",
-                                 (b"", seq, ns, key))
+                self._db.execute(
+                    "UPDATE feature_state SET payload = ?, seq = ? WHERE namespace = ? AND key = ?", (b"", seq, ns, key)
+                )
                 out.append((ns, seq))
             self._db.execute("COMMIT")
             return out
@@ -382,6 +405,7 @@ class _SQLite:
 class _Postgres:
     async def _pool(self):
         from app.core.db import get_pool
+
         return await get_pool()
 
     async def _fetch(self, sql: str, *args) -> list:
@@ -389,8 +413,9 @@ class _Postgres:
             return await conn.fetch(sql, *args)
 
     def fetch_sync(self, ns: str, key: str):
-        rows = _bridge.run(_bridge_fetch("SELECT payload, seq FROM feature_state WHERE namespace = $1 AND key = $2",
-                                         ns, key))
+        rows = _bridge.run(
+            _bridge_fetch("SELECT payload, seq FROM feature_state WHERE namespace = $1 AND key = $2", ns, key)
+        )
         return (bytes(rows[0]["payload"] or b""), rows[0]["seq"]) if rows else None
 
     def fetch_namespace_sync(self, ns: str) -> list:
@@ -402,8 +427,12 @@ class _Postgres:
         return [(r["namespace"], bytes(r["payload"] or b""), r["seq"]) for r in rows]
 
     async def changes(self, after: int, gaps: list[int]) -> list:
-        rows = await self._fetch("SELECT namespace, key, payload, seq FROM feature_state "
-                                 "WHERE seq > $1 OR seq = ANY($2::bigint[]) ORDER BY seq", after, gaps)
+        rows = await self._fetch(
+            "SELECT namespace, key, payload, seq FROM feature_state "
+            "WHERE seq > $1 OR seq = ANY($2::bigint[]) ORDER BY seq",
+            after,
+            gaps,
+        )
         return [(r["namespace"], r["key"], bytes(r["payload"] or b""), r["seq"]) for r in rows]
 
     async def max_seq(self) -> int:
@@ -418,15 +447,25 @@ class _Postgres:
             if expected is None:
                 seq = await conn.fetchval(
                     "INSERT INTO feature_state (namespace, key, payload) VALUES ($1, $2, $3) "
-                    "ON CONFLICT (namespace, key) DO NOTHING RETURNING seq", ns, key, payload)
+                    "ON CONFLICT (namespace, key) DO NOTHING RETURNING seq",
+                    ns,
+                    key,
+                    payload,
+                )
             else:
                 seq = await conn.fetchval(
                     "UPDATE feature_state SET payload = $3, seq = nextval('feature_state_seq'), updated_at = now() "
-                    "WHERE namespace = $1 AND key = $2 AND seq = $4 RETURNING seq", ns, key, payload, expected)
+                    "WHERE namespace = $1 AND key = $2 AND seq = $4 RETURNING seq",
+                    ns,
+                    key,
+                    payload,
+                    expected,
+                )
             if seq is not None:
                 return seq, None
             row = await conn.fetchrow(
-                "SELECT payload, seq FROM feature_state WHERE namespace = $1 AND key = $2", ns, key)
+                "SELECT payload, seq FROM feature_state WHERE namespace = $1 AND key = $2", ns, key
+            )
             return None, (bytes(row["payload"] or b""), row["seq"]) if row else (b"", None)
 
     async def put(self, rows: Iterable[tuple[str, str, bytes]]) -> None:
@@ -434,11 +473,16 @@ class _Postgres:
             await conn.executemany(
                 "INSERT INTO feature_state (namespace, key, payload) VALUES ($1, $2, $3) "
                 "ON CONFLICT (namespace, key) DO UPDATE SET payload = EXCLUDED.payload, "
-                "seq = nextval('feature_state_seq'), updated_at = now()", list(rows))
+                "seq = nextval('feature_state_seq'), updated_at = now()",
+                list(rows),
+            )
 
     async def tombstone_key(self, key: str) -> list:
-        rows = await self._fetch("UPDATE feature_state SET payload = '\\x'::bytea, seq = nextval('feature_state_seq'), "
-                                 "updated_at = now() WHERE key = $1 RETURNING namespace, seq", key)
+        rows = await self._fetch(
+            "UPDATE feature_state SET payload = '\\x'::bytea, seq = nextval('feature_state_seq'), "
+            "updated_at = now() WHERE key = $1 RETURNING namespace, seq",
+            key,
+        )
         return [(r["namespace"], r["seq"]) for r in rows]
 
 
@@ -456,7 +500,6 @@ class _Bridge:
                 self._loop = asyncio.new_event_loop()
                 threading.Thread(target=self._loop.run_forever, name="feature-state-bridge", daemon=True).start()
         return asyncio.run_coroutine_threadsafe(coro, self._loop).result(timeout=30)
-
 
     def close(self) -> None:
         with self._lock:
@@ -484,8 +527,7 @@ async def _bridge_fetch(sql: str, *args) -> list:
 
     if _bridge.conn is None or _bridge.conn.is_closed():
         transaction_mode = ":6543" in settings.DATABASE_URL
-        _bridge.conn = await asyncpg.connect(settings.DATABASE_URL,
-                                             statement_cache_size=0 if transaction_mode else 100)
+        _bridge.conn = await asyncpg.connect(settings.DATABASE_URL, statement_cache_size=0 if transaction_mode else 100)
     return await _bridge.conn.fetch(sql, *args)
 
 
@@ -496,15 +538,18 @@ def _store():
     global _backend
     if _backend is None:
         from app.core.config import settings
+
         if settings.DATABASE_URL:
             _backend = _Postgres()
         else:
             from app.core.storage import DATA_DIR
+
             _backend = _SQLite(Path(os.getenv("ADAPFIT_DATA_DIR") or DATA_DIR) / "feature_state.sqlite3")
     return _backend
 
 
 # ── Holders ─────────────────────────────────────────────────────────────────
+
 
 def touch(namespace: str, key: str) -> None:
     if not _restoring:
@@ -614,6 +659,7 @@ def shared(namespace: str, instance: Any, state: tuple[str, ...]) -> Any:
 
 
 # ── Loading ─────────────────────────────────────────────────────────────────
+
 
 def _open(namespace: str, key: str, payload: bytes) -> Any:
     if not payload:
@@ -810,6 +856,7 @@ async def flush() -> int:
 # fields equals it; user ids are UUIDs, so a collision with reference data is
 # not a practical concern.
 
+
 def _fields(value: Any) -> dict | None:
     if isinstance(value, dict):
         return value
@@ -875,8 +922,6 @@ def _walk(node: Any, uid: str, remove: bool, found: list, ids: set | None, depth
             _walk(fields, uid, remove, found, ids, depth + 1)
 
 
-
-
 def _sweep(uid: str, remove: bool) -> dict[str, list]:
     """Per holder, what the module and service stores (and, with remove, other users' state) hold for uid."""
     # Stores keyed by record id (goal_id, share_id) follow a removed record; a
@@ -908,6 +953,7 @@ def _sweep(uid: str, remove: bool) -> dict[str, list]:
 async def export_shared(user_id: str) -> dict[str, Any]:
     """What the module and service stores hold for one user, as plain data."""
     from app.core.per_user import _plain
+
     await _load_everything()
     return {ns: _plain(items) for ns, items in _sweep(user_id, remove=False).items()}
 

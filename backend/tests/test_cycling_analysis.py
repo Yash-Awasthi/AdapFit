@@ -1,4 +1,5 @@
 """Tests for Cycling Analysis."""
+
 import pytest
 
 from app.services.cycling_analysis import (

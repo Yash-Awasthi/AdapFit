@@ -11,6 +11,7 @@ when it is reachable, and from the ledgers of every dump beside it, so an
 account erased after the backup is erased again. pg_dump and pg_restore must
 be on PATH (or PG_BIN) and DATABASE_URL must point at the database.
 """
+
 import asyncio
 import json
 import os
@@ -24,8 +25,9 @@ import asyncpg
 
 RETENTION_DAYS = 30
 EVENTS = ("deletion_requested", "deletion_cancelled", "account_erased")
-_LEDGER_SQL = ("SELECT extract(epoch FROM at) AS at, event, user_id FROM security_audit "
-               "WHERE event = ANY($1::text[]) ORDER BY at")
+_LEDGER_SQL = (
+    "SELECT extract(epoch FROM at) AS at, event, user_id FROM security_audit WHERE event = ANY($1::text[]) ORDER BY at"
+)
 
 
 def _bin(name: str) -> str:
@@ -84,8 +86,10 @@ def restore(target: Path, url: str) -> dict:
     except Exception as exc:
         print(f"live database unreadable ({exc}); using ledgers in {target.parent} only", file=sys.stderr)
     todo = pending_erasures(taken_at, sources)
-    subprocess.run([_bin("pg_restore"), "--clean", "--if-exists", "--no-owner", "--exit-on-error",
-                    f"--dbname={url}", str(target)], check=True)
+    subprocess.run(
+        [_bin("pg_restore"), "--clean", "--if-exists", "--no-owner", "--exit-on-error", f"--dbname={url}", str(target)],
+        check=True,
+    )
     asyncio.run(replay(todo))
     return todo
 

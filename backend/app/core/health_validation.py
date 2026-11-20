@@ -67,7 +67,7 @@ def validate(measurement_type: str, value: float) -> tuple[bool, float | None, s
         return False, None, f"no plausible range defined for measurement type '{measurement_type}'"
     try:
         numeric = float(value)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return False, None, f"value {value!r} is not numeric"
     lo, hi = PHYSIOLOGICAL_RANGES[measurement_type]
     if numeric < lo or numeric > hi:
@@ -103,10 +103,16 @@ def compute_confidence(
     score = 0.6 * _SOURCE_TRUST.get(source, 0.4) + 0.4 * _range_position_score(measurement_type, normalized)
 
     for related_type, related_value in (related_readings or {}).items():
-        check = _CONSISTENCY_CHECKS.get((measurement_type, related_type)) or _CONSISTENCY_CHECKS.get((related_type, measurement_type))
+        check = _CONSISTENCY_CHECKS.get((measurement_type, related_type)) or _CONSISTENCY_CHECKS.get(
+            (related_type, measurement_type)
+        )
         if check is None:
             continue
-        args = (normalized, related_value) if (measurement_type, related_type) in _CONSISTENCY_CHECKS else (related_value, normalized)
+        args = (
+            (normalized, related_value)
+            if (measurement_type, related_type) in _CONSISTENCY_CHECKS
+            else (related_value, normalized)
+        )
         if not check(*args):
             score -= 0.3
 

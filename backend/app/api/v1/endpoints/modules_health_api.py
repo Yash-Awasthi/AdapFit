@@ -1,6 +1,7 @@
 """
 Module Health Check — verifies all extracted modules load correctly.
 """
+
 from __future__ import annotations
 
 from fastapi import APIRouter
@@ -12,10 +13,15 @@ router = APIRouter()
 async def modules_health() -> dict:
     modules = [
         "src.anomaly.detector",
-        "src.biometrics.signals", "src.breathing.analyzer",
-        "src.medication.tracker", "src.planner.fitness_planner",
-        "src.pose.form_checker", "src.rppg.processor", "src.sensors.ble_monitor",
-        "src.sleep.classifier", "src.tracker.workout_tracker",
+        "src.biometrics.signals",
+        "src.breathing.analyzer",
+        "src.medication.tracker",
+        "src.planner.fitness_planner",
+        "src.pose.form_checker",
+        "src.rppg.processor",
+        "src.sensors.ble_monitor",
+        "src.sleep.classifier",
+        "src.tracker.workout_tracker",
     ]
     status = {}
     for m in modules:

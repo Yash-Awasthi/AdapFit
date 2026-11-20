@@ -1,0 +1,10 @@
+{
+  "_comment": "Measured with `pytest --cov=app --cov-branch`, recorded rounded down. Raise a number when coverage rises; never lower one to make a build pass. Checked by scripts/coverage_gate.py.",
+  "total": 61.7,
+  "modules": {
+    "app/services/safety_policy.py": 100.0,
+    "app/services/daily_decision.py": 100.0,
+    "app/core/crypto.py": 100.0,
+    "app/core/rate_limiter.py": 100.0
+  }
+}

@@ -2,6 +2,7 @@
 AdapFit Self-Evolving Agent Memory System
 Learns user preferences, tracks adaptation success, and evolves recommendations over time.
 """
+
 from datetime import UTC, datetime
 from typing import Any
 
@@ -25,11 +26,13 @@ class EvolutionEngine:
             if eid:
                 prefs[eid] = min(1.0, prefs.get(eid, 0.5) + self.ACCEPT_BOOST)
         memory["exercise_preferences"] = prefs
-        memory["adaptation_history"].append({
-            "action": "workout_accepted",
-            "timestamp": datetime.now(UTC).isoformat(),
-            "exercises": [ex.get("exercise_id") for ex in workout_exercises],
-        })
+        memory["adaptation_history"].append(
+            {
+                "action": "workout_accepted",
+                "timestamp": datetime.now(UTC).isoformat(),
+                "exercises": [ex.get("exercise_id") for ex in workout_exercises],
+            }
+        )
         await storage.update_agent_memory(user_id, memory)
 
     async def record_workout_rejected(self, user_id: str, workout_exercises: list[dict], reason: str | None = None):
@@ -41,14 +44,18 @@ class EvolutionEngine:
             if eid:
                 prefs[eid] = max(0.0, prefs.get(eid, 0.5) - self.REJECT_PENALTY)
         memory["exercise_preferences"] = prefs
-        memory["adaptation_history"].append({
-            "action": "workout_rejected",
-            "timestamp": datetime.now(UTC).isoformat(),
-            "reason": reason,
-        })
+        memory["adaptation_history"].append(
+            {
+                "action": "workout_rejected",
+                "timestamp": datetime.now(UTC).isoformat(),
+                "reason": reason,
+            }
+        )
         await storage.update_agent_memory(user_id, memory)
 
-    async def record_exercise_feedback(self, user_id: str, exercise_id: str, feedback_type: str, notes: str | None = None):
+    async def record_exercise_feedback(
+        self, user_id: str, exercise_id: str, feedback_type: str, notes: str | None = None
+    ):
         memory = await storage.get_agent_memory(user_id)
         prefs = memory.get("exercise_preferences", {})
         current = prefs.get(exercise_id, 0.5)
@@ -67,12 +74,14 @@ class EvolutionEngine:
         elif feedback_type == "disliked":
             prefs[exercise_id] = max(0.0, current - self.REJECT_PENALTY)
         memory["exercise_preferences"] = prefs
-        memory["nlp_feedback_history"].append({
-            "exercise_id": exercise_id,
-            "feedback_type": feedback_type,
-            "notes": notes,
-            "timestamp": datetime.now(UTC).isoformat(),
-        })
+        memory["nlp_feedback_history"].append(
+            {
+                "exercise_id": exercise_id,
+                "feedback_type": feedback_type,
+                "notes": notes,
+                "timestamp": datetime.now(UTC).isoformat(),
+            }
+        )
         await storage.update_agent_memory(user_id, memory)
 
     async def get_personalization_vector(self, user_id: str) -> dict[str, float]:
@@ -105,9 +114,12 @@ class EvolutionEngine:
         sorted_prefs = sorted(prefs.items(), key=lambda x: x[1], reverse=True)
         return {
             "total_interactions": len(memory.get("adaptation_history", [])),
-            "acceptance_rate": memory.get("accepted_workouts", 0) / max(memory.get("accepted_workouts", 0) + memory.get("rejected_workouts", 0), 1),
+            "acceptance_rate": memory.get("accepted_workouts", 0)
+            / max(memory.get("accepted_workouts", 0) + memory.get("rejected_workouts", 0), 1),
             "favorite_exercises": [{"id": eid, "preference_score": round(score, 2)} for eid, score in sorted_prefs[:5]],
-            "least_favorite_exercises": [{"id": eid, "preference_score": round(score, 2)} for eid, score in sorted_prefs[-5:]],
+            "least_favorite_exercises": [
+                {"id": eid, "preference_score": round(score, 2)} for eid, score in sorted_prefs[-5:]
+            ],
             "pain_flagged_exercises": memory.get("pain_flags", []),
             "great_exercises": memory.get("great_exercises", []),
             "strategy_shift": await self.detect_strategy_shifts(user_id),

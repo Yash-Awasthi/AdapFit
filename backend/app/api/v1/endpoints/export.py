@@ -4,6 +4,7 @@ Data export: each record type as CSV or JSON, or everything held for the user.
 `/all` is the portability export: stored records, every per-user service's
 state, the user's records inside shared services, and the consent log.
 """
+
 from fastapi import APIRouter, HTTPException, Query, Response
 
 from app.core import durable, per_user, privacy
@@ -25,16 +26,24 @@ async def _recovery(uid: str) -> list[dict]:
 
 async def _nutrition(uid: str) -> list[dict]:
     from app.api.v1.endpoints.nutrition import meal_logs
+
     return list(meal_logs.get(uid, []))
 
 
 async def _body(uid: str) -> list[dict]:
     from app.api.v1.endpoints.body_composition import measurements
+
     return list(measurements.get(uid, []))
 
 
 async def _sleep(uid: str) -> list[dict]:
     return sleep_journal.instance_for(uid).nights(ALL_TIME)
+
+
+async def _vaccinations(uid: str) -> list[dict]:
+    from app.services.health_passport import health_passport
+
+    return health_passport.list_vaccinations(uid)
 
 
 SOURCES = {
@@ -43,6 +52,7 @@ SOURCES = {
     "nutrition": ("Nutrition Log", "Meals with macros", _nutrition),
     "body": ("Body Measurements", "Weight, body fat and circumferences", _body),
     "sleep": ("Sleep Journal", "Nights logged, with stages when a wearable measured them", _sleep),
+    "vaccinations": ("Vaccination Records", "Doses, dates and lot numbers you entered", _vaccinations),
 }
 
 
@@ -58,6 +68,7 @@ async def available_formats():
 @router.get("/all")
 async def export_all(user_id: str = Query("default")):
     from app.core import audit
+
     await audit.record("export_all", user_id=user_id)
     data = {key: await fetch(user_id) for key, (_, _, fetch) in SOURCES.items()}
     data["profile"] = await storage.get_user(user_id)
@@ -72,6 +83,7 @@ async def export_all(user_id: str = Query("default")):
 
 async def _account(uid: str):
     from app.core.auth import user_manager
+
     return await user_manager.get_user(uid)
 
 
@@ -85,6 +97,9 @@ async def export_one(
         raise HTTPException(status_code=404, detail=f"Unknown data type. Choose from {sorted(SOURCES)} or 'all'.")
     rows = await SOURCES[data_type][2](user_id)
     if format == "csv":
-        return Response(content=to_csv(rows), media_type="text/csv",
-                        headers={"Content-Disposition": f"attachment; filename=adapfit-{data_type}.csv"})
+        return Response(
+            content=to_csv(rows),
+            media_type="text/csv",
+            headers={"Content-Disposition": f"attachment; filename=adapfit-{data_type}.csv"},
+        )
     return envelope(user_id, {data_type: rows})

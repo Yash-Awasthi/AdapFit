@@ -7,6 +7,7 @@ older call sites pass the literal string "default". Postgres rejects that with
 lost write rather than an error, so the mapping happens once here instead of at
 each call site.
 """
+
 import uuid
 
 # Derived rather than random so the same identity is produced on every machine

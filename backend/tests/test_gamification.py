@@ -1,4 +1,5 @@
 """Tests for Gamification Service."""
+
 from datetime import datetime
 
 from app.services.gamification import (
@@ -22,8 +23,13 @@ from app.services.gamification import (
 
 def make_achievement(key="test", rarity=AchievementRarity.COMMON, points=100, max_level=3):
     return Achievement(
-        key=key, name=f"Test {key}", description="Desc",
-        rarity=rarity, icon="🏆", points=points, max_level=max_level,
+        key=key,
+        name=f"Test {key}",
+        description="Desc",
+        rarity=rarity,
+        icon="🏆",
+        points=points,
+        max_level=max_level,
         target_per_level=[10, 25, 50],
     )
 

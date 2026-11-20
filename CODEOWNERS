@@ -1,0 +1,25 @@
+# One reviewer per area, so a change cannot land with nobody responsible.
+# GitHub reads the last matching pattern, so the specific paths come before the catch-all.
+
+# Safety, privacy and anything that can produce a medical-sounding claim.
+/backend/app/services/safety_policy.py        @yash-awasthi
+/backend/app/services/reply_guard.py          @yash-awasthi
+/backend/app/core/privacy.py                  @yash-awasthi
+/backend/app/core/crypto.py                   @yash-awasthi
+/backend/app/core/rate_limiter.py             @yash-awasthi
+/backend/supabase/migrations/                @yash-awasthi
+/docs/method/                                 @yash-awasthi
+/docs/THREAT-MODEL.md                         @yash-awasthi
+/docs/RUNBOOK-INCIDENT.md                     @yash-awasthi
+/docs/RETENTION.md                            @yash-awasthi
+
+# Ship path: CI, release and the mobile manifest.
+/.github/workflows/                           @yash-awasthi
+/Dockerfile                                   @yash-awasthi
+/render.yaml                                  @yash-awasthi
+/mobile/app.json                              @yash-awasthi
+/mobile/eas.json                              @yash-awasthi
+/mobile/package.json                          @yash-awasthi
+
+# Default owner for everything else.
+*                                             @yash-awasthi

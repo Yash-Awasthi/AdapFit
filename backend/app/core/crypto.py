@@ -8,6 +8,7 @@ key encrypts; every key decrypts. To rotate: put a new key first and restart
 Without the variable, development generates one key into the data directory.
 Production refuses to start without it (startup_checks).
 """
+
 import base64
 import contextlib
 import os
@@ -85,7 +86,7 @@ def is_sealed(blob: bytes) -> bool:
 
 
 def key_id_of(blob: bytes) -> str:
-    return blob[5:5 + blob[4]].decode() if is_sealed(blob) else ""
+    return blob[5 : 5 + blob[4]].decode() if is_sealed(blob) else ""
 
 
 def open_sealed(blob: bytes, aad: bytes = b"") -> bytes:
@@ -93,9 +94,9 @@ def open_sealed(blob: bytes, aad: bytes = b"") -> bytes:
     if not is_sealed(blob):
         return blob
     kid_len = blob[4]
-    key_id = blob[5:5 + kid_len].decode()
+    key_id = blob[5 : 5 + kid_len].decode()
     key = dict(keyring()).get(key_id)
     if key is None:
         raise KeyError(f"encryption key {key_id!r} is not in DATA_ENCRYPTION_KEYS")
     start = 5 + kid_len
-    return AESGCM(key).decrypt(blob[start:start + _NONCE], blob[start + _NONCE:], aad)
+    return AESGCM(key).decrypt(blob[start : start + _NONCE], blob[start + _NONCE :], aad)

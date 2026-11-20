@@ -1,7 +1,8 @@
 """Pregnancy Tracker API endpoints."""
+
 from typing import Any
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from pydantic import BaseModel
 
 from app.services.pregnancy_tracker import pregnancy_tracker_service
@@ -53,7 +54,7 @@ async def kick_counter(req: KickCountRequest):
 
 
 @router.get("/kick-history/{user_id}")
-async def get_kick_history(user_id: str, limit: int = 10):
+async def get_kick_history(user_id: str, limit: int = Query(10, ge=1, le=200)):
     result = pregnancy_tracker_service.get_kick_history(user_id, limit)
     return {"success": True, "data": result}
 

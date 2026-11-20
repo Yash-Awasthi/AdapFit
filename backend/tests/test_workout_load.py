@@ -1,4 +1,5 @@
 """Training load: only measured sessions count, and ACWR follows the daily EWMA of Williams et al. 2017."""
+
 from datetime import date, timedelta
 
 from app.core.workout_metrics import acwr, acwr_ratio, session_load
@@ -7,7 +8,11 @@ TODAY = date(2026, 9, 29)
 
 
 def _log(days_ago, load=None, **kw):
-    return {"recorded_at": (TODAY - timedelta(days=days_ago)).isoformat(), **({"session_load": load} if load else {}), **kw}
+    return {
+        "recorded_at": (TODAY - timedelta(days=days_ago)).isoformat(),
+        **({"session_load": load} if load else {}),
+        **kw,
+    }
 
 
 def test_unmeasured_sessions_have_no_load():

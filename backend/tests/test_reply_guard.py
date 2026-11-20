@@ -1,4 +1,5 @@
 """Generated replies never keep a diagnosis or a medication change."""
+
 from app.services.safety_policy import screen_reply
 
 

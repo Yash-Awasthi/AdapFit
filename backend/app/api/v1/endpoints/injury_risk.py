@@ -1,6 +1,7 @@
 """
 Injury Risk Prediction API endpoints.
 """
+
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
@@ -55,13 +56,16 @@ async def get_risk_trend(user_id: str, weeks: int = 4):
 async def list_monitored_regions():
     """List all monitored body regions."""
     from app.services.injury_risk_engine import MUSCLE_VULNERABILITY
+
     regions = []
     for region, data in MUSCLE_VULNERABILITY.items():
-        regions.append({
-            "name": region,
-            "high_risk_rpe": data["high_risk_rpe"],
-            "common_exercises": data["common_in"],
-        })
+        regions.append(
+            {
+                "name": region,
+                "high_risk_rpe": data["high_risk_rpe"],
+                "common_exercises": data["common_in"],
+            }
+        )
     return {"regions": regions}
 
 

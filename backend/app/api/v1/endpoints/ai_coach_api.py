@@ -1,4 +1,5 @@
 """Coach briefing and weekly report. Questions go to /chat, which has the safety layer."""
+
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 

@@ -3,6 +3,7 @@ AdapFit's schema and merge with the existing catalog (keeping stable ids).
 
 Run from backend/:  python scripts/build_exercise_db.py
 """
+
 import json
 import re
 import unicodedata
@@ -118,18 +119,20 @@ def main():
         equipment = EQUIPMENT_MAP.get(ex.get("equipment", ""), "bodyweight")
         mechanic = ex.get("mechanic") or ("compound" if category == "strength" else "isolation")
 
-        converted.append({
-            "id": ex_id,
-            "name": name,
-            "category": category,
-            "primary_muscles": primary,
-            "secondary_muscles": secondary,
-            "equipment": equipment,
-            "mechanic": mechanic,
-            "instructions": ex.get("instructions") or [],
-            "gif_url": gif_url,
-            "axial_loading_rating": axial_rating(primary, mechanic),
-        })
+        converted.append(
+            {
+                "id": ex_id,
+                "name": name,
+                "category": category,
+                "primary_muscles": primary,
+                "secondary_muscles": secondary,
+                "equipment": equipment,
+                "mechanic": mechanic,
+                "instructions": ex.get("instructions") or [],
+                "gif_url": gif_url,
+                "axial_loading_rating": axial_rating(primary, mechanic),
+            }
+        )
 
     # Merge: existing entries first (stable ids), then new ones not duplicated by id
     merged = []

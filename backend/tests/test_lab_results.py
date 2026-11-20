@@ -1,4 +1,5 @@
 """Lab values are read against the report's range first."""
+
 from app.services.lab_results import LabResults
 
 

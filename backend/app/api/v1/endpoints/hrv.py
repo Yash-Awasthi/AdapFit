@@ -39,11 +39,13 @@ async def hrv_trend(
             wd = log.get("wearable_data", {})
             hrv = wd.get("hrv_rmssd") if isinstance(wd, dict) else None
         if hrv is not None:
-            hrv_data.append({
-                "date": log.get("log_date", ""),
-                "value": float(hrv),
-                "recovery_score": log.get("recovery_score"),
-            })
+            hrv_data.append(
+                {
+                    "date": log.get("log_date", ""),
+                    "value": float(hrv),
+                    "recovery_score": log.get("recovery_score"),
+                }
+            )
 
     if not hrv_data:
         return {
@@ -74,8 +76,7 @@ async def hrv_trend(
 
         # Generate trend line
         trend_line = [
-            {"date": hrv_data[i]["date"], "value": round(mean_val + slope * (i - x_mean), 1)}
-            for i in range(n)
+            {"date": hrv_data[i]["date"], "value": round(mean_val + slope * (i - x_mean), 1)} for i in range(n)
         ]
     else:
         trend = "insufficient_data"
@@ -152,8 +153,9 @@ async def hrv_zones(user_id: str = Query("default"), days: int = Query(14, ge=1,
 
 
 class RRRecording(BaseModel):
-    rr_intervals_ms: list[float] = Field(min_length=30, max_length=20000,
-                                         description="Beat-to-beat intervals from a chest strap or ECG")
+    rr_intervals_ms: list[float] = Field(
+        min_length=30, max_length=20000, description="Beat-to-beat intervals from a chest strap or ECG"
+    )
 
 
 @router.post("/analyze")
@@ -182,8 +184,11 @@ async def breathing_pattern(
     stress_level: float = Query(0.5, ge=0, le=1),
 ):
     pattern = HRVBiofeedbackAnalyzer.get_recommended_pattern(stress_level, goal)
-    return {**asdict(pattern), "cycle_seconds": pattern.cycle_length,
-            "breaths_per_minute": round(pattern.breaths_per_minute, 2)}
+    return {
+        **asdict(pattern),
+        "cycle_seconds": pattern.cycle_length,
+        "breaths_per_minute": round(pattern.breaths_per_minute, 2),
+    }
 
 
 class BiofeedbackBeat(BaseModel):

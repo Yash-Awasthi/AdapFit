@@ -1,0 +1,86 @@
+{
+  "_comment": "Mutation targets for scripts/mutate.py. One entry per safety-critical module with the narrowest test selection that must catch a change. A stale file path is a failure, not a skip.",
+  "targets": {
+    "safety_policy": {
+      "file": "app/services/safety_policy.py",
+      "tests": [
+        "tests/test_reply_guard_multilingual.py",
+        "tests/test_safety_policy.py"
+      ]
+    },
+    "daily_decision": {
+      "file": "app/services/daily_decision.py",
+      "tests": [
+        "tests/test_daily_decision_rules.py",
+        "tests/test_scoring_properties.py"
+      ]
+    },
+    "crypto": {
+      "file": "app/core/crypto.py",
+      "tests": [
+        "tests/test_crypto_keyring.py",
+        "tests/test_encryption.py"
+      ]
+    },
+    "rate_limiter": {
+      "file": "app/core/rate_limiter.py",
+      "tests": [
+        "tests/test_rate_limiter_buckets.py"
+      ]
+    }
+  },
+  "accepted_equivalent": [
+    {
+      "key": "rate_limiter:51:35:string",
+      "reason": "`_rule`'s default method is GET. The only method-restricted rule is POST-only, so an empty default matches exactly the same set of rules; the middleware always passes the real method (tested)."
+    },
+    {
+      "key": "rate_limiter:146:64:string",
+      "reason": "Same default as above, reached from the middleware when a scope has no method; a hand-built scope without a method behaves the same either way."
+    },
+    {
+      "key": "rate_limiter:71:79:number",
+      "reason": "sqlite3 `timeout=30` only matters when two connections contend for the file. `_SQLiteBuckets` serialises every statement behind `self._lock` and is the only writer, so no contention exists to time out."
+    },
+    {
+      "key": "safety_policy:144:40:string",
+      "reason": "The word-boundary after the `you (have|...)` group. Every match still needs the literal phrase plus a disease word later; deleting the boundary only widens it to 'you haves diabetes', which is not a sentence a model produces and is not the diagnosis risk being guarded."
+    },
+    {
+      "key": "safety_policy:204:5:string",
+      "reason": "The locale tag on a pattern only feeds `_safe_sentence` when the caller passed none. For an English pattern matched on Latin text the script fallback is 'en' too, so the tag changes nothing."
+    },
+    {
+      "key": "safety_policy:204:28:string",
+      "reason": "Same as 204:5 — second English pattern, identical fallback."
+    },
+    {
+      "key": "safety_policy:205:5:string",
+      "reason": "An empty locale tag falls through to script detection, which answers Hindi for Devanagari; a Hindi pattern cannot match non-Devanagari text, so the outcome is the same."
+    },
+    {
+      "key": "safety_policy:205:31:string",
+      "reason": "Same as 205:5 — second Hindi pattern."
+    },
+    {
+      "key": "safety_policy:206:5:string",
+      "reason": "Hinglish patterns are tagged 'en' but match Latin text; the Latin fallback is 'en', so an empty tag resolves to the same sentence."
+    },
+    {
+      "key": "safety_policy:206:37:string",
+      "reason": "Same as 206:5 — second Hinglish pattern."
+    },
+    {
+      "key": "safety_policy:209:5:string",
+      "reason": "A Japanese pattern only matches kana/kanji, and the script fallback answers 'ja'; the empty tag resolves identically (covered by the Japanese fixed-sentence test)."
+    },
+    {
+      "key": "safety_policy:209:31:string",
+      "reason": "Same as 209:5 — second Japanese pattern."
+    },
+    {
+      "key": "safety_policy:216:5:number",
+      "reason": "The Devanagari range starts at U+0900, but the first alphabetic Devanagari code point is U+0904 and the check ignores non-letters, so widening the start by one cannot change any decision."
+    }
+  ]
+}

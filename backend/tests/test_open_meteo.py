@@ -9,6 +9,7 @@ number that looks the same as a reading.
 The provider itself is stubbed: a test suite that depends on a live API fails
 for reasons that have nothing to do with the code.
 """
+
 import pytest
 
 from app.services import open_meteo
@@ -31,6 +32,7 @@ class FakeResponse:
 
 def stub_get(monkeypatch, by_url):
     """Serve a canned body per endpoint, keyed by a fragment of its URL."""
+
     async def _get(url, params):
         for fragment, payload in by_url.items():
             if fragment in url:
@@ -67,13 +69,23 @@ async def test_an_unknown_place_is_not_guessed(monkeypatch):
 
 @pytest.mark.anyio
 async def test_air_quality_returns_the_providers_numbers(monkeypatch):
-    stub_get(monkeypatch, {
-        "geocoding": {"results": [{
-            "name": "Boston", "latitude": 42.36, "longitude": -71.06,
-            "country": "United States", "timezone": "America/New_York",
-        }]},
-        "air-quality": {"current": {"time": "2026-09-22T04:00", "us_aqi": 34, "pm2_5": 4.6, "ozone": 53.0}},
-    })
+    stub_get(
+        monkeypatch,
+        {
+            "geocoding": {
+                "results": [
+                    {
+                        "name": "Boston",
+                        "latitude": 42.36,
+                        "longitude": -71.06,
+                        "country": "United States",
+                        "timezone": "America/New_York",
+                    }
+                ]
+            },
+            "air-quality": {"current": {"time": "2026-09-22T04:00", "us_aqi": 34, "pm2_5": 4.6, "ozone": 53.0}},
+        },
+    )
     result = await open_meteo.air_quality("Boston")
     assert result["status"] == "ok"
     assert result["aqi"] == 34
@@ -84,10 +96,13 @@ async def test_air_quality_returns_the_providers_numbers(monkeypatch):
 @pytest.mark.anyio
 async def test_a_location_outside_the_pollen_model_is_not_reported_as_zero(monkeypatch):
     """Telling someone with hay fever the count is zero is the failure that matters."""
-    stub_get(monkeypatch, {
-        "geocoding": {"results": [{"name": "Boston", "latitude": 42.36, "longitude": -71.06}]},
-        "air-quality": {"current": {"time": "2026-09-22T04:00", "grass_pollen": None, "birch_pollen": None}},
-    })
+    stub_get(
+        monkeypatch,
+        {
+            "geocoding": {"results": [{"name": "Boston", "latitude": 42.36, "longitude": -71.06}]},
+            "air-quality": {"current": {"time": "2026-09-22T04:00", "grass_pollen": None, "birch_pollen": None}},
+        },
+    )
     result = await open_meteo.pollen("Boston")
     assert result["status"] == "unavailable"
     assert result["reason"] == "no_coverage"
@@ -96,10 +111,13 @@ async def test_a_location_outside_the_pollen_model_is_not_reported_as_zero(monke
 
 @pytest.mark.anyio
 async def test_pollen_counts_are_returned_where_the_model_covers(monkeypatch):
-    stub_get(monkeypatch, {
-        "geocoding": {"results": [{"name": "Berlin", "latitude": 52.52, "longitude": 13.41}]},
-        "air-quality": {"current": {"time": "2026-09-22T10:00", "grass_pollen": 0.0, "ragweed_pollen": 3.0}},
-    })
+    stub_get(
+        monkeypatch,
+        {
+            "geocoding": {"results": [{"name": "Berlin", "latitude": 52.52, "longitude": 13.41}]},
+            "air-quality": {"current": {"time": "2026-09-22T10:00", "grass_pollen": 0.0, "ragweed_pollen": 3.0}},
+        },
+    )
     result = await open_meteo.pollen("Berlin")
     assert result["status"] == "ok"
     assert result["counts"] == {"grass": 0.0, "ragweed": 3.0}
@@ -107,10 +125,13 @@ async def test_pollen_counts_are_returned_where_the_model_covers(monkeypatch):
 
 @pytest.mark.anyio
 async def test_a_fetched_reading_becomes_the_advice_for_that_location(monkeypatch):
-    stub_get(monkeypatch, {
-        "geocoding": {"results": [{"name": "Boston", "latitude": 42.36, "longitude": -71.06}]},
-        "air-quality": {"current": {"time": "2026-09-22T04:00", "us_aqi": 168, "pm2_5": 90.0}},
-    })
+    stub_get(
+        monkeypatch,
+        {
+            "geocoding": {"results": [{"name": "Boston", "latitude": 42.36, "longitude": -71.06}]},
+            "air-quality": {"current": {"time": "2026-09-22T04:00", "us_aqi": 168, "pm2_5": 90.0}},
+        },
+    )
     service = EnvironmentalHealthService()
     result = await service.fetch_air_quality("Boston")
     assert result["status"] == "ok"
@@ -123,14 +144,22 @@ async def test_a_fetched_reading_becomes_the_advice_for_that_location(monkeypatc
 @pytest.mark.anyio
 async def test_species_counts_are_summed_into_the_tracked_categories(monkeypatch):
     """A species with no category would otherwise read as a zero count."""
-    stub_get(monkeypatch, {
-        "geocoding": {"results": [{"name": "Berlin", "latitude": 52.52, "longitude": 13.41}]},
-        "air-quality": {"current": {
-            "time": "2026-09-22T10:00",
-            "alder_pollen": 4.0, "birch_pollen": 6.0,
-            "grass_pollen": 0.0, "ragweed_pollen": 3.0, "mugwort_pollen": 2.0,
-        }},
-    })
+    stub_get(
+        monkeypatch,
+        {
+            "geocoding": {"results": [{"name": "Berlin", "latitude": 52.52, "longitude": 13.41}]},
+            "air-quality": {
+                "current": {
+                    "time": "2026-09-22T10:00",
+                    "alder_pollen": 4.0,
+                    "birch_pollen": 6.0,
+                    "grass_pollen": 0.0,
+                    "ragweed_pollen": 3.0,
+                    "mugwort_pollen": 2.0,
+                }
+            },
+        },
+    )
     result = await AllergyTrackerService().fetch_pollen("Berlin")
     assert result["status"] == "ok"
     levels = result["pollen_levels"]
@@ -142,11 +171,14 @@ async def test_species_counts_are_summed_into_the_tracked_categories(monkeypatch
 
 @pytest.mark.anyio
 async def test_outdoor_safety_needs_both_readings(monkeypatch):
-    stub_get(monkeypatch, {
-        "geocoding": {"results": [{"name": "Boston", "latitude": 42.36, "longitude": -71.06}]},
-        "air-quality": {"current": {"time": "2026-09-22T04:00", "us_aqi": 30}},
-        "forecast": {"current": {"time": "2026-09-22T04:00"}},  # no uv_index
-    })
+    stub_get(
+        monkeypatch,
+        {
+            "geocoding": {"results": [{"name": "Boston", "latitude": 42.36, "longitude": -71.06}]},
+            "air-quality": {"current": {"time": "2026-09-22T04:00", "us_aqi": 30}},
+            "forecast": {"current": {"time": "2026-09-22T04:00"}},  # no uv_index
+        },
+    )
     service = EnvironmentalHealthService()
     result = await service.fetch_outdoor_exercise_safety("Boston")
     assert result["status"] == "unavailable"

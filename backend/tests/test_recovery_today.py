@@ -1,4 +1,5 @@
 """The recovery dashboard explains the check-in score; it does not compute another."""
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -7,11 +8,20 @@ c = TestClient(app)
 
 
 def _checkin(uid, day, hrv):
-    return c.post("/api/v1/recovery-logs", json={
-        "user_id": uid, "log_date": f"2026-05-{day:02d}",
-        "wearable_data": {"hrv_rmssd": hrv, "sleep_duration_hours": 7.5, "sleep_efficiency_pct": 90, "resting_heart_rate": 55},
-        "subjective_checkin": {"soreness": 3, "fatigue": 3, "stress": 3},
-    })
+    return c.post(
+        "/api/v1/recovery-logs",
+        json={
+            "user_id": uid,
+            "log_date": f"2026-05-{day:02d}",
+            "wearable_data": {
+                "hrv_rmssd": hrv,
+                "sleep_duration_hours": 7.5,
+                "sleep_efficiency_pct": 90,
+                "resting_heart_rate": 55,
+            },
+            "subjective_checkin": {"soreness": 3, "fatigue": 3, "stress": 3},
+        },
+    )
 
 
 def test_no_checkin_means_no_score():

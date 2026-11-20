@@ -1,0 +1,9 @@
+{
+  "group": "coach",
+  "operations": {
+    "GET /api/v1/memory/context/{user_id}": {
+      "__schema": "any",
+      "body": null
+    }
+  }
+}

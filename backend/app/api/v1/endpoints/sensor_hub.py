@@ -16,7 +16,7 @@ import contextlib
 import json
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, Query, WebSocket, WebSocketDisconnect
 
 from app.core.dependencies import authenticate_websocket
 
@@ -68,11 +68,13 @@ async def sensor_websocket(websocket: WebSocket, user_id: str):
                 sensor_type = msg.get("sensor", "unknown")
                 _connections.setdefault(user_id, {})[sensor_type] = websocket
                 _sensor_buffers.setdefault(user_id, {}).setdefault(sensor_type, [])
-                await websocket.send_json({
-                    "type": "registered",
-                    "sensor": sensor_type,
-                    "message": f"Connected to sensor hub as {sensor_type}",
-                })
+                await websocket.send_json(
+                    {
+                        "type": "registered",
+                        "sensor": sensor_type,
+                        "message": f"Connected to sensor hub as {sensor_type}",
+                    }
+                )
 
             elif msg_type == "sensor_data":
                 sensor = msg.get("sensor", sensor_type)
@@ -94,18 +96,23 @@ async def sensor_websocket(websocket: WebSocket, user_id: str):
                 _user_biometrics[user_id] = aggregated
 
                 # Send aggregated response
-                await websocket.send_json({
-                    "type": "biometrics",
-                    "data": aggregated,
-                    "timestamp": reading["timestamp"],
-                })
+                await websocket.send_json(
+                    {
+                        "type": "biometrics",
+                        "data": aggregated,
+                        "timestamp": reading["timestamp"],
+                    }
+                )
 
                 # Broadcast to other connections for same user
-                await _broadcast_to_user(user_id, {
-                    "type": "biometrics",
-                    "data": aggregated,
-                    "timestamp": reading["timestamp"],
-                })
+                await _broadcast_to_user(
+                    user_id,
+                    {
+                        "type": "biometrics",
+                        "data": aggregated,
+                        "timestamp": reading["timestamp"],
+                    },
+                )
 
             elif msg_type == "ping":
                 await websocket.send_json({"type": "pong"})
@@ -114,11 +121,13 @@ async def sensor_websocket(websocket: WebSocket, user_id: str):
                 sensor = msg.get("sensor", "hr")
                 buffer = _sensor_buffers.get(user_id, {}).get(sensor, [])
                 limit = msg.get("limit", 50)
-                await websocket.send_json({
-                    "type": "history",
-                    "sensor": sensor,
-                    "data": buffer[-limit:],
-                })
+                await websocket.send_json(
+                    {
+                        "type": "history",
+                        "sensor": sensor,
+                        "data": buffer[-limit:],
+                    }
+                )
 
     except WebSocketDisconnect:
         pass
@@ -196,15 +205,12 @@ async def get_sensor_status(user_id: str):
         "connected_sensors": list(connections.keys()),
         "sensor_count": len(connections),
         "biometrics": biometrics,
-        "buffer_sizes": {
-            sensor: len(buf)
-            for sensor, buf in _sensor_buffers.get(user_id, {}).items()
-        },
+        "buffer_sizes": {sensor: len(buf) for sensor, buf in _sensor_buffers.get(user_id, {}).items()},
     }
 
 
 @router.get("/buffer/{user_id}")
-async def get_sensor_buffer(user_id: str, sensor: str = "hr", limit: int = 100):
+async def get_sensor_buffer(user_id: str, sensor: str = "hr", limit: int = Query(100, ge=1, le=200)):
     """Get recent sensor data buffer."""
     buffer = _sensor_buffers.get(user_id, {}).get(sensor, [])
     return {"sensor": sensor, "data": buffer[-limit:], "total": len(buffer)}

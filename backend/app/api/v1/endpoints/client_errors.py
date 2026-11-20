@@ -2,6 +2,7 @@
 
 Public, because the app can crash before sign-in; the rate limiter caps it per address.
 """
+
 import logging
 
 from fastapi import APIRouter
@@ -21,10 +22,12 @@ class ClientError(BaseModel):
 
 @router.post("/client-errors", status_code=204)
 async def report_client_error(err: ClientError):
-    logger.error("app %s %s%s: %s\n%s", err.platform, err.version, " fatal" if err.fatal else "",
-                 err.message, err.stack)
+    logger.error(
+        "app %s %s%s: %s\n%s", err.platform, err.version, " fatal" if err.fatal else "", err.message, err.stack
+    )
     try:
         import sentry_sdk
+
         with sentry_sdk.new_scope() as scope:
             scope.set_tag("source", "app")
             scope.set_tag("platform", err.platform)

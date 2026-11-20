@@ -1,4 +1,5 @@
 """Plain-text mail over SMTP; logs instead of sending when no server is configured."""
+
 import asyncio
 import logging
 import smtplib

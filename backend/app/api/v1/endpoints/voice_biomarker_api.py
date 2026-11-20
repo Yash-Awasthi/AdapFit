@@ -6,9 +6,10 @@ percentage per condition from thresholds invented in the service, beside
 correlations quoted from published instruments the code does not implement.
 They are gone rather than relabelled: there was no measurement behind them.
 """
+
 from typing import Any
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from pydantic import BaseModel
 
 from app.services.voice_biomarker import voice_biomarker_service
@@ -29,7 +30,7 @@ async def analyze_voice(req: VoiceAnalysisRequest):
 
 
 @router.get("/trend/{user_id}/{feature}")
-async def get_feature_trend(user_id: str, feature: str, limit: int = 30):
+async def get_feature_trend(user_id: str, feature: str, limit: int = Query(30, ge=1, le=200)):
     """One acoustic feature across this user's recordings."""
     result = voice_biomarker_service.get_feature_history(user_id, feature, limit)
     return {"success": True, "data": result}

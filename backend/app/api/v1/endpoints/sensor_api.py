@@ -1,6 +1,7 @@
 """
 BLE Sensor API — heart rate monitor and wearable integration.
 """
+
 from __future__ import annotations
 
 from functools import lru_cache
@@ -20,6 +21,7 @@ class HRFrameRequest(BaseModel):
 @lru_cache(maxsize=1)
 def _get_monitor():
     from src.sensors.ble_monitor import BLEHeartRateMonitor
+
     return BLEHeartRateMonitor()
 
 
@@ -42,7 +44,11 @@ async def parse_hr_frame(req: HRFrameRequest) -> dict[str, Any]:
 @router.get("/supported-sensors", summary="List supported BLE sensor types")
 async def list_sensors() -> list[dict[str, str]]:
     return [
-        {"type": "heart_rate", "protocol": "BLE Heart Rate Service (0x180D)", "devices": "Polar H10/H9, Garmin HRM, Wahoo TICKR"},
+        {
+            "type": "heart_rate",
+            "protocol": "BLE Heart Rate Service (0x180D)",
+            "devices": "Polar H10/H9, Garmin HRM, Wahoo TICKR",
+        },
         {"type": "ecg", "protocol": "Polar ECG Service", "devices": "Polar H10"},
         {"type": "ppg", "protocol": "Polar PPG Service", "devices": "Polar Verity"},
     ]

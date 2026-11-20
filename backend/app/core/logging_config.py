@@ -114,6 +114,7 @@ def get_logger(name: str) -> logging.Logger:
 
 def log_timing(logger: logging.Logger, operation: str):
     """Decorator to log operation timing."""
+
     def decorator(func: Callable):
         @wraps(func)
         def sync_wrapper(*args, **kwargs):
@@ -142,7 +143,9 @@ def log_timing(logger: logging.Logger, operation: str):
                 raise
 
         import asyncio
+
         if asyncio.iscoroutinefunction(func):
             return async_wrapper
         return sync_wrapper
+
     return decorator

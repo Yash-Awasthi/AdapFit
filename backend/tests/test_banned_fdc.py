@@ -1,4 +1,5 @@
 """Prohibited fixed dose combinations match on ingredients and, where the notification names one, the form."""
+
 from app.services.banned_fdc import check
 
 

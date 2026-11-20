@@ -7,6 +7,7 @@ shows up as one line in the diff.
 
     uv run python -m scripts.openapi_contract --write   # after an intended change
 """
+
 from __future__ import annotations
 
 import argparse

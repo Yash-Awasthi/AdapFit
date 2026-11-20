@@ -4,6 +4,7 @@ Indian Diabetes Risk Score (IDRS; Mohan et al., J Assoc Physicians India 2005).
 A validated four-question screen for Indian adults. It says whether a blood
 test is worth doing; it does not say whether someone has diabetes.
 """
+
 from typing import Literal
 
 from fastapi import APIRouter
@@ -33,9 +34,13 @@ def idrs(req: IDRSRequest) -> dict:
         "moderate": "Get a blood sugar test at your next check-up, and aim for 150 minutes of activity a week.",
         "low": "Keep active and check again in a few years or if your weight or waist goes up.",
     }[band]
-    return {"score": score, "band": band, "next_step": steps,
-            "parts": {"age": age, "waist": waist, "activity": activity, "family_history": family},
-            "note": "A screening score (IDRS). Only a blood test can show diabetes."}
+    return {
+        "score": score,
+        "band": band,
+        "next_step": steps,
+        "parts": {"age": age, "waist": waist, "activity": activity, "family_history": family},
+        "note": "A screening score (IDRS). Only a blood test can show diabetes.",
+    }
 
 
 @router.post("/idrs")

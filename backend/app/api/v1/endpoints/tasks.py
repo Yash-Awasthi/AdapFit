@@ -13,12 +13,14 @@ _applied = durable_dict("app.api.v1.endpoints.tasks._applied")
 
 # --- Batch Sync for Offline-First Client ---
 
+
 class SyncMutation(BaseModel):
     id: str | None = None  # the client's queue id, echoed back in synced_ids
     table_name: str
     record_id: str
     operation: str  # create, update, delete
     payload: dict = {}
+
 
 class BatchSyncRequest(BaseModel):
     mutations: list[SyncMutation]

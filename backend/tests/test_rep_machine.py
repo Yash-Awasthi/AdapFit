@@ -1,4 +1,5 @@
 """Tests for the form-check rep state machine and batch endpoint logic."""
+
 from app.api.v1.endpoints.form_check import RepStateMachine
 
 

@@ -7,6 +7,7 @@ from app.services.vector_store import vector_store
 
 router = APIRouter()
 
+
 @router.get("")
 async def list_exercises(
     category: str | None = Query(None, description="strength, stretching, cardio"),
@@ -24,14 +25,10 @@ async def list_exercises(
     if cached is not None:
         return cached
 
-    all_exercises = exercise_service.filter_exercises(
-        equipment_list=eq_list,
-        target_muscles=muscles,
-        category=category
-    )
+    all_exercises = exercise_service.filter_exercises(equipment_list=eq_list, target_muscles=muscles, category=category)
     total = len(all_exercises)
     start = (page - 1) * page_size
-    items = all_exercises[start:start + page_size]
+    items = all_exercises[start : start + page_size]
     result = {
         "items": items,
         "total": total,
@@ -42,12 +39,14 @@ async def list_exercises(
     cache.set(cache_key, result, ttl=120)  # Cache for 2 min
     return result
 
+
 @router.get("/{exercise_id}", response_model=ExerciseItem)
 async def get_exercise(exercise_id: str):
     ex = exercise_service.get_by_id(exercise_id)
     if not ex:
         raise HTTPException(status_code=404, detail=f"Exercise {exercise_id} not found")
     return ex
+
 
 @router.post("/search")
 async def search_exercises(req: SemanticSearchRequest):
@@ -60,6 +59,7 @@ async def search_exercises(req: SemanticSearchRequest):
         exclude_muscles=req.exclude_muscles,
     )
     return {"query": req.query, "items": results, "count": len(results)}
+
 
 @router.post("/{exercise_id}/alternatives")
 async def find_alternatives(exercise_id: str, req: ExerciseSubstitutionRequest):

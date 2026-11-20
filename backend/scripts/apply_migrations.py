@@ -12,6 +12,7 @@ cheap as well as safe.
     python -m scripts.apply_migrations            # apply what is pending
     python -m scripts.apply_migrations --list     # show status, change nothing
 """
+
 import asyncio
 import os
 import sys

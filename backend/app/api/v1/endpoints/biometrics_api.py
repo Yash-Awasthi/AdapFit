@@ -1,6 +1,7 @@
 """
 Biometrics Signal Processing API — ECG R-peak detection. HRV analysis lives under /hrv.
 """
+
 from __future__ import annotations
 
 from functools import lru_cache
@@ -13,6 +14,7 @@ router = APIRouter()
 
 # --- Response Models ---
 
+
 class ECGProcessResponse(BaseModel):
     heart_rate_bpm: float
     r_peaks_count: int
@@ -23,6 +25,7 @@ class ECGProcessResponse(BaseModel):
 
 # --- Input Validation ---
 
+
 class ECGProcessRequest(BaseModel):
     signal: list[float] = Field(min_length=100, max_length=100000)
     sampling_rate: float = Field(default=250.0, ge=50, le=1000)
@@ -30,13 +33,16 @@ class ECGProcessRequest(BaseModel):
 
 # --- Cached singletons ---
 
+
 @lru_cache(maxsize=1)
 def _get_ecg_processor():
     from src.biometrics.signals import ECGProcessor
+
     return ECGProcessor
 
 
 # --- Routes ---
+
 
 @router.post(
     "/ecg/process",

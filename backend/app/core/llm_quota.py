@@ -5,14 +5,15 @@ Every call site asks `ai_call_allowed()`, which is the AI consent check plus
 one unit of today's quota; over the cap the caller takes its rule-based
 fallback. Counts reset at UTC midnight.
 """
-import os
+
 from datetime import UTC, datetime
 
+from app.core.config import settings
 from app.core.durable import durable_dict
 from app.core.per_user import current_user_id
 from app.core.privacy import _is_account, allowed
 
-DAILY_CALLS = int(os.getenv("LLM_DAILY_CALLS", "60"))
+DAILY_CALLS = settings.LLM_DAILY_CALLS
 _used = durable_dict("app.core.llm_quota.used")  # user id -> [day, calls]
 
 

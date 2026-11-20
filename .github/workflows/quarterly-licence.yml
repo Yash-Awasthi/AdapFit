@@ -1,0 +1,26 @@
+name: Quarterly licence audit
+
+# Copyleft in shipped code fails the build (plan m6.6). The PR check runs on every
+# change; this one catches a dependency whose licence changed under a pinned version.
+on:
+  schedule:
+    - cron: '0 6 1 1,4,7,10 *'
+  workflow_dispatch:
+
+jobs:
+  licences:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scanners: license
+          format: json
+          output: licences.json
+      - name: Fails on a forbidden or weakly-copyleft licence in shipped code
+        run: python scripts/check_license_report.py licences.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: licence-report
+          path: licences.json

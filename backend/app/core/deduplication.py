@@ -75,7 +75,7 @@ class DeduplicationStore:
         if len(self._store) >= self.max_entries:
             now = time.time()
             expired = [k for k, v in self._store.items() if v.expires_at <= now]
-            for k in expired[:len(expired) // 2]:
+            for k in expired[: len(expired) // 2]:
                 del self._store[k]
 
 

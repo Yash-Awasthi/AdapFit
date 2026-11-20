@@ -1,6 +1,7 @@
 """
 Continuous Learning Feedback Loop API endpoints.
 """
+
 from typing import Any
 
 from fastapi import APIRouter
@@ -81,10 +82,7 @@ async def trigger_retrain():
         feat = learning_loop._features_to_vector(item.get("context_features", {}))
         if feat:
             features.append(feat)
-            label = learning_loop._normalize_label(
-                item.get("prediction_type", ""),
-                item.get("actual", 50)
-            )
+            label = learning_loop._normalize_label(item.get("prediction_type", ""), item.get("actual", 50))
             labels.append(label)
 
     if features:

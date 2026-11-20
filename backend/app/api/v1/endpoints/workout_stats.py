@@ -17,6 +17,7 @@ def _muscle_for(exercise_id: str, fallback: str) -> str:
         return fallback
     try:
         from app.services.exercise_service import exercise_service
+
         ex = exercise_service.get_by_id(exercise_id)
         if ex and ex.primary_muscles:
             return ex.primary_muscles[0]
@@ -144,15 +145,10 @@ async def get_workout_stats(user_id: str, days: int = Query(365, ge=7, le=730)):
                 else:
                     sets_n = sets_data if isinstance(sets_data, int) else 0
                     monthly[month_key]["volume"] += (
-                        (ex.get("actual_weight", 0) or 0) *
-                        (ex.get("actual_reps", 0) or 0) *
-                        sets_n
+                        (ex.get("actual_weight", 0) or 0) * (ex.get("actual_reps", 0) or 0) * sets_n
                     )
 
-    monthly_list = [
-        {"month": k, **v, "avg_rpe": 0}
-        for k, v in sorted(monthly.items(), reverse=True)[:6]
-    ]
+    monthly_list = [{"month": k, **v, "avg_rpe": 0} for k, v in sorted(monthly.items(), reverse=True)[:6]]
 
     # Workout frequency (day of week)
     freq: dict[str, int] = {}
@@ -211,8 +207,7 @@ async def get_personal_records(user_id: str):
     return {
         "user_id": user_id,
         "personal_records": [
-            {"exercise_id": eid, **pr}
-            for eid, pr in sorted(prs.items(), key=lambda x: x[1]["weight"], reverse=True)
+            {"exercise_id": eid, **pr} for eid, pr in sorted(prs.items(), key=lambda x: x[1]["weight"], reverse=True)
         ],
         "total_prs": len(prs),
     }

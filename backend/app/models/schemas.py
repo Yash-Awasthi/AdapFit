@@ -6,12 +6,14 @@ from pydantic import BaseModel, Field
 
 from app.core.health_validation import PHYSIOLOGICAL_RANGES
 
-T = TypeVar('T')
+T = TypeVar("T")
+
 
 class FitnessLevel(StrEnum):
     BEGINNER = "beginner"
     INTERMEDIATE = "intermediate"
     ADVANCED = "advanced"
+
 
 class PrimaryGoal(StrEnum):
     HYPERTROPHY = "hypertrophy"
@@ -20,17 +22,20 @@ class PrimaryGoal(StrEnum):
     FAT_LOSS = "fat_loss"
     GENERAL_FITNESS = "general_fitness"
 
+
 class ReadinessState(StrEnum):
     OPTIMAL = "OPTIMAL"
     MODERATE = "MODERATE"
     REDUCED = "REDUCED"
     DEPLETED = "DEPLETED"
 
+
 class ACWRStatus(StrEnum):
     UNDER_TRAINING = "UNDER_TRAINING"
     SWEET_SPOT = "SWEET_SPOT"
     CAUTION = "CAUTION"
     DANGER_ZONE = "DANGER_ZONE"
+
 
 # --- User & Baseline ---
 class UserProfileCreate(BaseModel):
@@ -40,7 +45,9 @@ class UserProfileCreate(BaseModel):
     fitness_level: FitnessLevel = Field(FitnessLevel.INTERMEDIATE, examples=["intermediate"])
     primary_goal: PrimaryGoal = Field(PrimaryGoal.HYPERTROPHY, examples=["hypertrophy"])
     preferred_days_per_week: int = Field(4, ge=1, le=7, examples=[4])
-    equipment_access: list[str] = Field(["bodyweight", "dumbbells", "barbell"], examples=[["bodyweight", "dumbbells", "barbell"]])
+    equipment_access: list[str] = Field(
+        ["bodyweight", "dumbbells", "barbell"], examples=[["bodyweight", "dumbbells", "barbell"]]
+    )
     health_connect_enabled: bool = Field(False, examples=[True])
     age: int | None = Field(None, ge=13, le=100, examples=[28])
     gender: str | None = Field(None, examples=["female"])
@@ -48,7 +55,19 @@ class UserProfileCreate(BaseModel):
     work_start: str | None = Field(None, examples=["09:00"])
     work_end: str | None = Field(None, examples=["17:00"])
 
-    model_config = {"json_schema_extra": {"examples": [{"email": "athlete@example.com", "name": "Alex Johnson", "fitness_level": "intermediate", "primary_goal": "hypertrophy"}]}}
+    model_config = {
+        "json_schema_extra": {
+            "examples": [
+                {
+                    "email": "athlete@example.com",
+                    "name": "Alex Johnson",
+                    "fitness_level": "intermediate",
+                    "primary_goal": "hypertrophy",
+                }
+            ]
+        }
+    }
+
 
 class UserProfileUpdate(BaseModel):
     name: str | None = None
@@ -62,6 +81,7 @@ class UserProfileUpdate(BaseModel):
     height_cm: float | None = Field(None, ge=100, le=250)
     work_start: str | None = None
     work_end: str | None = None
+
 
 class UserProfileResponse(BaseModel):
     id: str
@@ -78,6 +98,7 @@ class UserProfileResponse(BaseModel):
     work_start: str | None = None
     work_end: str | None = None
 
+
 class UserBaseline(BaseModel):
     user_id: str
     hrv_mean_rmssd: float = 50.0
@@ -86,14 +107,26 @@ class UserBaseline(BaseModel):
     sleep_target_hours: float = 8.0
     chronic_load_28d: float = 500.0
 
+
 # --- Telemetry & Ingestion ---
 class WearableBiometrics(BaseModel):
-    sleep_duration_hours: float | None = Field(None, ge=PHYSIOLOGICAL_RANGES["sleep_duration_hours"][0], le=PHYSIOLOGICAL_RANGES["sleep_duration_hours"][1])
-    sleep_efficiency_pct: float | None = Field(None, ge=PHYSIOLOGICAL_RANGES["sleep_efficiency_pct"][0], le=PHYSIOLOGICAL_RANGES["sleep_efficiency_pct"][1])
-    hrv_rmssd: float | None = Field(None, ge=PHYSIOLOGICAL_RANGES["hrv_rmssd"][0], le=PHYSIOLOGICAL_RANGES["hrv_rmssd"][1])
-    resting_heart_rate: int | None = Field(None, ge=PHYSIOLOGICAL_RANGES["resting_heart_rate"][0], le=PHYSIOLOGICAL_RANGES["resting_heart_rate"][1])
+    sleep_duration_hours: float | None = Field(
+        None, ge=PHYSIOLOGICAL_RANGES["sleep_duration_hours"][0], le=PHYSIOLOGICAL_RANGES["sleep_duration_hours"][1]
+    )
+    sleep_efficiency_pct: float | None = Field(
+        None, ge=PHYSIOLOGICAL_RANGES["sleep_efficiency_pct"][0], le=PHYSIOLOGICAL_RANGES["sleep_efficiency_pct"][1]
+    )
+    hrv_rmssd: float | None = Field(
+        None, ge=PHYSIOLOGICAL_RANGES["hrv_rmssd"][0], le=PHYSIOLOGICAL_RANGES["hrv_rmssd"][1]
+    )
+    resting_heart_rate: int | None = Field(
+        None, ge=PHYSIOLOGICAL_RANGES["resting_heart_rate"][0], le=PHYSIOLOGICAL_RANGES["resting_heart_rate"][1]
+    )
     steps: int | None = Field(None, ge=PHYSIOLOGICAL_RANGES["steps"][0], le=PHYSIOLOGICAL_RANGES["steps"][1])
-    active_calories: float | None = Field(None, ge=PHYSIOLOGICAL_RANGES["active_calories"][0], le=PHYSIOLOGICAL_RANGES["active_calories"][1])
+    active_calories: float | None = Field(
+        None, ge=PHYSIOLOGICAL_RANGES["active_calories"][0], le=PHYSIOLOGICAL_RANGES["active_calories"][1]
+    )
+
 
 class SubjectiveCheckin(BaseModel):
     soreness: int = Field(ge=1, le=10, description="1 (extremely sore) to 10 (fresh)")
@@ -103,15 +136,32 @@ class SubjectiveCheckin(BaseModel):
     pain_flagged: bool = False
     illness_flagged: bool = False
 
+
 class RecoveryCalculationRequest(BaseModel):
     user_id: str = Field(..., examples=["user-123"])
     log_date: str = Field(..., examples=["2026-01-15"])
-    wearable_data: WearableBiometrics | None = Field(None, examples=[{"hrv_rmssd": 48, "sleep_duration_hours": 7.5, "sleep_efficiency_pct": 88}])
+    wearable_data: WearableBiometrics | None = Field(
+        None, examples=[{"hrv_rmssd": 48, "sleep_duration_hours": 7.5, "sleep_efficiency_pct": 88}]
+    )
     subjective_checkin: SubjectiveCheckin | None = Field(None, examples=[{"soreness": 7, "fatigue": 8, "stress": 3}])
     current_acute_load: float | None = Field(None, examples=[520])
     current_chronic_load: float | None = Field(None, examples=[500])
 
-    model_config = {"json_schema_extra": {"examples": [{"user_id": "user-123", "log_date": "2026-01-15", "wearable_data": {"hrv_rmssd": 48, "sleep_duration_hours": 7.5}, "subjective_checkin": {"soreness": 7, "fatigue": 8, "stress": 3}, "current_acute_load": 520, "current_chronic_load": 500}]}}
+    model_config = {
+        "json_schema_extra": {
+            "examples": [
+                {
+                    "user_id": "user-123",
+                    "log_date": "2026-01-15",
+                    "wearable_data": {"hrv_rmssd": 48, "sleep_duration_hours": 7.5},
+                    "subjective_checkin": {"soreness": 7, "fatigue": 8, "stress": 3},
+                    "current_acute_load": 520,
+                    "current_chronic_load": 500,
+                }
+            ]
+        }
+    }
+
 
 class RecoveryMetricsBreakdown(BaseModel):
     hrv_z_score: float | None = None
@@ -119,6 +169,7 @@ class RecoveryMetricsBreakdown(BaseModel):
     subjective_score: float
     acwr: float | None = None
     acwr_status: ACWRStatus
+
 
 class RecoveryCalculationResponse(BaseModel):
     recovery_score: int = Field(ge=0, le=100)
@@ -128,6 +179,7 @@ class RecoveryCalculationResponse(BaseModel):
     ml_insights: dict[str, Any] | None = None
     agent_recommendations: dict[str, Any] | None = None
     injury_risk: dict[str, Any] | None = None
+
 
 # --- Exercise & Workout ---
 class ExerciseItem(BaseModel):
@@ -142,6 +194,7 @@ class ExerciseItem(BaseModel):
     gif_url: str | None = None
     axial_loading_rating: int = 1
 
+
 class PrescribedExercise(BaseModel):
     exercise_id: str
     name: str
@@ -153,17 +206,20 @@ class PrescribedExercise(BaseModel):
     gif_url: str | None = None
     notes: str | None = None
 
+
 class WarmupCooldownItem(BaseModel):
     name: str
     duration_sec: int | None = None
     reps: str | None = None
     sets: int | None = None
 
+
 class WorkoutGenerateRequest(BaseModel):
     user_id: str
     target_date: str
     target_duration_minutes: int = 45
     override_focus_muscle: str | None = None
+
 
 class WorkoutGenerateResponse(BaseModel):
     workout_id: str
@@ -177,6 +233,7 @@ class WorkoutGenerateResponse(BaseModel):
     ml_insights: dict[str, Any] | None = None
     agent_memory_insights: dict[str, Any] | None = None
 
+
 # --- Workout Logging & Feedback ---
 class CompletedSet(BaseModel):
     set_number: int
@@ -184,10 +241,12 @@ class CompletedSet(BaseModel):
     reps_completed: int
     rpe: float
 
+
 class CompletedExerciseLog(BaseModel):
     exercise_id: str
     name: str
     sets: list[CompletedSet]
+
 
 class WorkoutCompleteRequest(BaseModel):
     user_id: str
@@ -197,6 +256,7 @@ class WorkoutCompleteRequest(BaseModel):
     user_feedback_notes: str | None = None
     # When the session ended on the device; an offline completion syncs later than it happened.
     completed_at: datetime | None = None
+
 
 class WorkoutCompleteResponse(BaseModel):
     log_id: str
@@ -211,6 +271,7 @@ class WorkoutCompleteResponse(BaseModel):
     nlp_sentiment: dict[str, Any] | None = None
     injury_risk: dict[str, Any] | None = None
 
+
 # --- Semantic Search ---
 class SemanticSearchRequest(BaseModel):
     query: str
@@ -219,21 +280,26 @@ class SemanticSearchRequest(BaseModel):
     filter_muscles: list[str] | None = None
     exclude_muscles: list[str] | None = None
 
+
 class ExerciseSubstitutionRequest(BaseModel):
     exercise_id: str
     top_k: int = 3
     exclude_muscles: list[str] | None = None
+
 
 # --- NLP ---
 class NLPFeedbackRequest(BaseModel):
     text: str = Field(min_length=1, max_length=2000)
     exercise_id: str | None = None
 
+
 class GoalParsingRequest(BaseModel):
     text: str = Field(min_length=1, max_length=2000)
 
+
 class SentimentRequest(BaseModel):
     text: str = Field(min_length=1, max_length=2000)
+
 
 # --- Pagination ---
 class PaginatedResponse[T](BaseModel):
@@ -243,11 +309,13 @@ class PaginatedResponse[T](BaseModel):
     page_size: int
     pages: int
 
+
 # --- Errors ---
 class ErrorResponse(BaseModel):
     detail: str
     error_code: str | None = None
     suggestion: str | None = None
+
 
 # --- Agent ---
 class AgentInsightsResponse(BaseModel):

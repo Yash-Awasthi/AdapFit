@@ -7,6 +7,7 @@ is in the database rather than in the first process's memory.
 
 Run from the backend directory with the project's .env loaded.
 """
+
 import os
 import pathlib
 import sys
@@ -35,11 +36,17 @@ def main() -> int:
     with TestClient(app) as client:
         print("backend storage:", "postgres" if os.environ.get("DATABASE_URL") else "in-memory")
 
-        registered = client.post("/api/v1/auth/register", json={
-            "email": email, "username": f"pgcheck{suffix}",
-            "password": "Str0ngPassw0rd!", "display_name": "PG Check", "birth_date": "1990-01-01",
-            "consent": {"health_data": True, "ai": True, "sharing": False, "analytics": False},
-        })
+        registered = client.post(
+            "/api/v1/auth/register",
+            json={
+                "email": email,
+                "username": f"pgcheck{suffix}",
+                "password": "Str0ngPassw0rd!",
+                "display_name": "PG Check",
+                "birth_date": "1990-01-01",
+                "consent": {"health_data": True, "ai": True, "sharing": False, "analytics": False},
+            },
+        )
         assert registered.status_code == 200, registered.text
         body = registered.json()
         user_id, token = body["user"]["id"], body["tokens"]["access_token"]
@@ -47,20 +54,27 @@ def main() -> int:
         print("registered:", user_id)
 
         for day in range(1, 8):
-            response = client.post("/api/v1/recovery-logs", headers=headers, json={
-                "user_id": "someone-else",  # rebound to the caller by the middleware
-                "log_date": f"2026-05-{day:02d}",
-                "wearable_data": {
-                    "hrv_rmssd": 88, "sleep_duration_hours": 8.1,
-                    "sleep_efficiency_pct": 92, "resting_heart_rate": 49,
+            response = client.post(
+                "/api/v1/recovery-logs",
+                headers=headers,
+                json={
+                    "user_id": "someone-else",  # rebound to the caller by the middleware
+                    "log_date": f"2026-05-{day:02d}",
+                    "wearable_data": {
+                        "hrv_rmssd": 88,
+                        "sleep_duration_hours": 8.1,
+                        "sleep_efficiency_pct": 92,
+                        "resting_heart_rate": 49,
+                    },
+                    "subjective_checkin": {"soreness": 2, "fatigue": 2, "stress": 2},
                 },
-                "subjective_checkin": {"soreness": 2, "fatigue": 2, "stress": 2},
-            })
+            )
             assert response.status_code == 201, response.text
         print("logged 7 check-ins, last recovery score:", response.json()["recovery_score"])
 
-        bp = client.post("/api/v1/blood-pressure/log", headers=headers,
-                         json={"systolic": 118, "diastolic": 76, "pulse": 61})
+        bp = client.post(
+            "/api/v1/blood-pressure/log", headers=headers, json={"systolic": 118, "diastolic": 76, "pulse": 61}
+        )
         assert bp.status_code == 201, bp.text
         print("logged a blood pressure reading (feature_state)")
 
@@ -69,13 +83,19 @@ def main() -> int:
         assert profile.status_code == 201, profile.text
         for goal in ("strength", "hypertrophy", "endurance", "fat_loss", "general_fitness"):
             for level in ("beginner", "intermediate", "advanced"):
-                r = client.patch(f"/api/v1/users/{user_id}", headers=headers,
-                                 json={"primary_goal": goal, "fitness_level": level, "preferred_days_per_week": 3})
+                r = client.patch(
+                    f"/api/v1/users/{user_id}",
+                    headers=headers,
+                    json={"primary_goal": goal, "fitness_level": level, "preferred_days_per_week": 3},
+                )
                 assert r.status_code == 200, (goal, level, r.text)
         print("every goal and level the API accepts saves on Postgres")
 
-        generated = client.post("/api/v1/workouts", headers=headers,
-                                json={"user_id": "", "target_date": "2026-05-07", "target_duration_minutes": 30})
+        generated = client.post(
+            "/api/v1/workouts",
+            headers=headers,
+            json={"user_id": "", "target_date": "2026-05-07", "target_duration_minutes": 30},
+        )
         assert generated.status_code == 201, generated.text
         workout_id = generated.json()["workout_id"]
         listed = client.get("/api/v1/workouts?days=14", headers=headers).json()
@@ -107,7 +127,9 @@ def main() -> int:
 
     reread = subprocess.run(
         [sys.executable, str(pathlib.Path(__file__).with_name("reread_postgres.py")), user_id, email],
-        capture_output=True, text=True, cwd=".",
+        capture_output=True,
+        text=True,
+        cwd=".",
     )
     sys.stdout.write(reread.stdout)
     if reread.returncode != 0:

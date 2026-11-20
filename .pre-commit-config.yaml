@@ -1,0 +1,51 @@
+# Same checks as CI, run before the commit leaves the machine (plan m2.4.3).
+#
+# Deliberately local hooks: they call the tools this repository already pins
+# (`uv run ruff`, `npx biome`) instead of a separate pinned revision that drifts
+# from CI. A hook that needs the network to install itself is a hook people skip.
+default_install_hook_types: [pre-commit]
+fail_fast: false
+
+repos:
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: gitleaks (staged diff)
+        entry: gitleaks protect --staged --redact --no-banner
+        language: system
+        pass_filenames: false
+
+      - id: ruff
+        name: ruff (backend)
+        entry: bash -c 'cd backend && uv run ruff check app scripts tests'
+        language: system
+        files: ^backend/.*\.py$
+        pass_filenames: false
+
+      - id: mypy-manifest
+        name: mypy --strict (manifest files)
+        entry: bash -c 'cd backend && uv run python -m scripts.typecheck'
+        language: system
+        files: ^backend/.*\.py$
+        pass_filenames: false
+
+      - id: state-audit
+        name: durable state audit
+        entry: bash -c 'cd backend && uv run python -m scripts.audit_service_state --check'
+        language: system
+        files: ^backend/app/services/.*\.py$
+        pass_filenames: false
+
+      - id: biome
+        name: biome (mobile)
+        entry: bash -c 'cd mobile && npx biome lint --diagnostic-level=error .'
+        language: system
+        files: ^mobile/.*\.(ts|tsx|js|mjs)$
+        pass_filenames: false
+
+      - id: tsc
+        name: tsc --noEmit (mobile)
+        entry: bash -c 'cd mobile && npx tsc --noEmit'
+        language: system
+        files: ^mobile/.*\.(ts|tsx)$
+        pass_filenames: false

@@ -1,4 +1,5 @@
 """Health Connect sync: the phone posts records it read; summaries and the rest-activity rhythm come back."""
+
 from typing import Any, Literal
 
 from fastapi import APIRouter, Query
@@ -10,9 +11,22 @@ from app.services.device_data import device_data_service
 router = APIRouter()
 
 RecordType = Literal[
-    "steps", "sleep", "heart_rate", "resting_heart_rate", "hrv_rmssd", "weight", "body_fat",
-    "blood_glucose", "exercise", "active_calories", "distance", "oxygen_saturation",
-    "blood_pressure", "body_temperature", "nutrition", "menstruation_flow",
+    "steps",
+    "sleep",
+    "heart_rate",
+    "resting_heart_rate",
+    "hrv_rmssd",
+    "weight",
+    "body_fat",
+    "blood_glucose",
+    "exercise",
+    "active_calories",
+    "distance",
+    "oxygen_saturation",
+    "blood_pressure",
+    "body_temperature",
+    "nutrition",
+    "menstruation_flow",
 ]
 
 

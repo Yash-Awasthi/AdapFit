@@ -5,10 +5,10 @@ re-run the command. The scanner's definitions are in that script's docstring.
 
 | Measure | Value | Command |
 |---|---|---|
-| Service modules | 132 | `ls backend/app/services/*.py` |
+| Service modules | 135 | this scan (grouped, shims excluded) |
 | Modules holding a mutable container attribute | 70 | this scan |
-| Stateful attributes | 204 | this scan |
-| Classified `durable` | 163 | this scan |
+| Stateful attributes | 206 | this scan |
+| Classified `durable` | 165 | this scan |
 | Classified `read-only constant` | 7 | this scan |
 | Classified `cache-safe` | 10 | this scan |
 | Classified `unused` | 24 | this scan |
@@ -51,7 +51,7 @@ when a new one appears.
 | `health_chat_moderation.py` | ChatModeration | `flagged_content` (durable), `user_reports` (durable) | yes | yes | `moderation_api` |
 | `health_equity.py` | HealthEquityService | `community_profiles` (durable), `interventions` (unused), `outcomes` (durable), `resources` (durable) | yes | yes | `health_equity_api` |
 | `health_notepad.py` | HealthNotepad | `notes` (durable) | yes | yes | `notepad_api` |
-| `health_passport.py` | HealthPassportService | `certificates` (durable), `lab_results` (durable), `passports` (durable), `travel_plans` (unused), `vaccinations` (durable) | yes | yes | `health_passport_api` |
+| `health_passport.py` | HealthPassportService | `certificates` (durable), `lab_results` (durable), `passports` (durable), `travel_plans` (unused), `vaccinations` (durable) | yes | yes | `export`, `health_passport_api` |
 | `health_savings.py` | HealthSavingsService | `accounts` (durable), `receipts` (durable), `recurring` (unused), `transactions` (durable) | yes | yes | `health_savings_api` |
 | `hospital_at_home.py` | HospitalAtHomeService | `care_plans` (durable), `discharge_plans` (durable), `escalation_events` (durable), `monitoring_sessions` (durable), `patients` (durable) | yes | yes | `hospital_at_home_api` |
 | `lab_results.py` | LabResults | `readings` (durable) | yes | yes | `biomarkers_api` |
@@ -62,7 +62,7 @@ when a new one appears.
 | `medication_reminder.py` | MedicationReminderService | `_dose_logs` (durable), `_medications` (durable) | yes | yes | `medication_api` |
 | `meditation.py` | MeditationService | `_mood_logs` (durable), `_sessions` (durable) | yes | yes | `meditation_api` |
 | `ml_engine.py` | TrendCorrelationAnalyzer | `_correlation_cache` (unused) | no | no | `learning`, `trends` |
-| `peer_support.py` | PeerSupportService | `check_ins` (durable), `circles` (durable), `matches` (durable), `profiles` (durable) | yes | yes | `peer_support_api` |
+| `peer_support.py` | PeerSupportService | `check_ins` (durable), `circles` (durable), `matches` (durable), `messages` (durable), `profiles` (durable), `reports` (durable) | yes | yes | `peer_support_api` |
 | `pose_estimation.py` | PoseRepCounter | `angle_history` (cache-safe) | no | yes | `form_check` |
 | `posture_analysis.py` | PostureAnalysisService | `_alerts` (unused), `_assessments` (durable), `_posture_scores` (durable), `_session_data` (durable) | yes | yes | `posture_api` |
 | `precision_nutrition.py` | PrecisionNutritionService | `diet_plans` (durable), `food_logs` (durable), `profiles` (durable), `supplement_logs` (unused) | yes | yes | `precision_nutrition_api` |

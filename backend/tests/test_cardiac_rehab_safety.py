@@ -6,6 +6,7 @@ Age-predicted zones do not hold for heart patients, most of all on beta
 blockers. Blood pressure defaulted to "120/80" and oxygen saturation to 97,
 which silenced the alerts this service exists to raise.
 """
+
 import pytest
 
 from app.services.cardiac_rehab import CardiacRehabService
@@ -27,7 +28,9 @@ def test_age_does_not_set_a_zone(service):
 
 
 def test_prescribed_zone_wins(service):
-    zones = service.setup_program("u", {"resting_hr": 60, "prescribed_hr_min": 95, "prescribed_hr_max": 115})["heart_rate_zones"]
+    zones = service.setup_program("u", {"resting_hr": 60, "prescribed_hr_min": 95, "prescribed_hr_max": 115})[
+        "heart_rate_zones"
+    ]
     assert (zones["target_min"], zones["target_max"], zones["source"]) == (95, 115, "prescribed")
 
 

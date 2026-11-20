@@ -1,10 +1,12 @@
 """Probe all mobile-facing API endpoints. Reports status + first 200 chars."""
+
 import json
 import urllib.error
 import urllib.request
 
 BASE = "http://127.0.0.1:8000"
 USER_ID = "probe-user-1"
+
 
 def call(method, path, body=None):
     req = urllib.request.Request(BASE + path, method=method)
@@ -19,6 +21,7 @@ def call(method, path, body=None):
     except Exception as e:
         return "ERR", str(e)[:300]
 
+
 import sys
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -27,9 +30,17 @@ PROBES = [
     ("POST", "/api/v1/users", {"id": USER_ID, "email": "probe@test.com", "name": "Probe User", "gender": "female"}),
     ("GET", f"/api/v1/users/{USER_ID}", None),
     ("PATCH", f"/api/v1/users/{USER_ID}", {"gender": "female", "age": 25, "height_cm": 165}),
-    ("POST", "/api/v1/recovery-logs", {"user_id": USER_ID, "hrv_rmssd": 62, "sleep_hours": 7.5, "fatigue": 3, "soreness": 2, "stress": 3}),
+    (
+        "POST",
+        "/api/v1/recovery-logs",
+        {"user_id": USER_ID, "hrv_rmssd": 62, "sleep_hours": 7.5, "fatigue": 3, "soreness": 2, "stress": 3},
+    ),
     ("GET", f"/api/v1/recovery-logs?user_id={USER_ID}&days=28", None),
-    ("POST", "/api/v1/workouts", {"user_id": USER_ID, "goal": "hypertrophy", "equipment": ["dumbbells", "bodyweight"], "duration_min": 45}),
+    (
+        "POST",
+        "/api/v1/workouts",
+        {"user_id": USER_ID, "goal": "hypertrophy", "equipment": ["dumbbells", "bodyweight"], "duration_min": 45},
+    ),
     ("GET", f"/api/v1/workouts?user_id={USER_ID}&days=14", None),
     ("GET", "/api/v1/exercises?page=1", None),
     ("POST", "/api/v1/chat", {"user_id": USER_ID, "message": "I have knee pain, what should I do?"}),
@@ -59,7 +70,11 @@ PROBES = [
     ("GET", f"/api/v1/periodization/current?user_id={USER_ID}", None),
     ("POST", "/api/v1/body", {"user_id": USER_ID, "weight_kg": 70, "body_fat_pct": 18}),
     ("GET", f"/api/v1/health?user_id={USER_ID}", None),
-    ("POST", "/api/v1/diet", {"user_id": USER_ID, "meal_type": "breakfast", "items": [{"food": "oats", "calories": 300}]}),
+    (
+        "POST",
+        "/api/v1/diet",
+        {"user_id": USER_ID, "meal_type": "breakfast", "items": [{"food": "oats", "calories": 300}]},
+    ),
     ("GET", f"/api/v1/diet?user_id={USER_ID}", None),
     ("GET", "/api/v1/meditation", None),
     ("GET", f"/api/v1/schedule?user_id={USER_ID}", None),

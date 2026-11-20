@@ -1,6 +1,7 @@
 """
 WebSocket Camera Vitals — Real-time BPM streaming during measurement
 """
+
 import contextlib
 import json
 
@@ -16,7 +17,7 @@ router = APIRouter()
 async def websocket_bpm(websocket: WebSocket):
     """
     Real-time BPM streaming via WebSocket.
-    
+
     Client sends frame data, server responds with live BPM updates.
     Protocol:
     Client -> Server: {"type": "start", "measurement_type": "fingertip"}
@@ -31,63 +32,69 @@ async def websocket_bpm(websocket: WebSocket):
         return
 
     await websocket.accept()
-    
+
     try:
         while True:
             data = await websocket.receive_text()
             message = json.loads(data)
             msg_type = message.get("type", "")
-            
+
             if msg_type == "start":
                 result = camera_vitals_service.start_measurement()
                 await websocket.send_json({"type": "status", **result})
-            
+
             elif msg_type == "frame":
                 frame_data = {
                     "rgb_values": message.get("rgb_values"),
                     "face_detection_confidence": message.get("confidence", 0),
                 }
                 result = camera_vitals_service.process_frame(frame_data)
-                
+
                 # Send live BPM update
                 if result.get("current_bpm"):
-                    await websocket.send_json({
-                        "type": "bpm_update",
-                        "bpm": result["current_bpm"],
-                        "samples": result.get("samples_collected", 0),
-                        "elapsed": result.get("elapsed_seconds", 0),
-                    })
+                    await websocket.send_json(
+                        {
+                            "type": "bpm_update",
+                            "bpm": result["current_bpm"],
+                            "samples": result.get("samples_collected", 0),
+                            "elapsed": result.get("elapsed_seconds", 0),
+                        }
+                    )
                 else:
                     await websocket.send_json({"type": "status", **result})
-            
+
             elif msg_type == "stop":
                 reading = camera_vitals_service.get_bpm_reading()
-                await websocket.send_json({
-                    "type": "result",
-                    "bpm": reading.bpm,
-                    "confidence": reading.confidence,
-                    "signal_quality": reading.signal_quality,
-                    "hrv_estimate": reading.hrv_estimate,
-                    "respiratory_rate": reading.respiratory_rate,
-                    "duration": round(reading.measurement_duration, 1),
-                })
+                await websocket.send_json(
+                    {
+                        "type": "result",
+                        "bpm": reading.bpm,
+                        "confidence": reading.confidence,
+                        "signal_quality": reading.signal_quality,
+                        "hrv_estimate": reading.hrv_estimate,
+                        "respiratory_rate": reading.respiratory_rate,
+                        "duration": round(reading.measurement_duration, 1),
+                    }
+                )
                 break
-            
+
             elif msg_type == "fatigue":
                 landmarks = message.get("landmarks", {})
                 result = camera_vitals_service.detect_fatigue(landmarks)
-                await websocket.send_json({
-                    "type": "fatigue_result",
-                    "level": result.level.value,
-                    "score": result.score,
-                    "recommendation": result.recommendation,
-                    "micro_sleep_risk": result.micro_sleep_risk,
-                })
-            
+                await websocket.send_json(
+                    {
+                        "type": "fatigue_result",
+                        "level": result.level.value,
+                        "score": result.score,
+                        "recommendation": result.recommendation,
+                        "micro_sleep_risk": result.micro_sleep_risk,
+                    }
+                )
+
             elif msg_type == "stress":
                 result = camera_vitals_service.get_stress_indication()
                 await websocket.send_json({"type": "stress_indication", **result})
-    
+
     except WebSocketDisconnect:
         pass
     except Exception as e:

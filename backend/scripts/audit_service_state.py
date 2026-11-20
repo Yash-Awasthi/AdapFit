@@ -66,6 +66,21 @@ DOC = BACKEND.parent / "docs" / "STATE-AUDIT.md"
 ALLOWLIST = Path(__file__).resolve().parent / "state_audit_allowlist.json"
 DECISIONS = Path(__file__).resolve().parent / "state_audit_decisions.json"
 
+# Services live in five group packages (plan m3.2.3) and the flat path keeps a shim
+# that swaps sys.modules. The shim marker is how a scanner tells the two apart, so a
+# new shim needs no allowlist edit.
+SHIM_MARKER = "_sys.modules[__name__] = _impl"
+
+
+def service_files(services_dir: Path = SERVICES) -> list[Path]:
+    """Every real service module, grouped or flat, shims excluded."""
+    return sorted(
+        path
+        for path in Path(services_dir).rglob("*.py")
+        if path.name != "__init__.py" and SHIM_MARKER not in path.read_text(encoding="utf-8")
+    )
+
+
 CONTAINER_CALLS = {
     "dict",
     "list",
@@ -281,9 +296,13 @@ def _scan_class(tree: ast.ClassDef) -> dict[str, StateAttr]:
     init_ids = {id(stmt) for init in init_functions for stmt in ast.walk(init)}
 
     for node in ast.walk(tree):
-        if (isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name)
-                and node.value.id == "self"
-                and node.attr in attrs and isinstance(node.ctx, ast.Load)):
+        if (
+            isinstance(node, ast.Attribute)
+            and isinstance(node.value, ast.Name)
+            and node.value.id == "self"
+            and node.attr in attrs
+            and isinstance(node.ctx, ast.Load)
+        ):
             attrs[node.attr].referenced = True
         targets: list[ast.expr] = []
         if isinstance(node, ast.Assign):
@@ -299,15 +318,12 @@ def _scan_class(tree: ast.ClassDef) -> dict[str, StateAttr]:
                     attrs[name].mutated = True
                 if any(_mentions_user_id(key) for key in path):
                     attrs[name].user_keyed = True
-        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
-                and node.func.attr in MUTATING_METHODS):
-                name, path = _root_chain(node.func.value)
-                if name in attrs:
-                    attrs[name].mutated = True
-                    if any(_mentions_user_id(arg) for arg in node.args) or any(
-                        _mentions_user_id(key) for key in path
-                    ):
-                        attrs[name].user_keyed = True
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in MUTATING_METHODS:
+            name, path = _root_chain(node.func.value)
+            if name in attrs:
+                attrs[name].mutated = True
+                if any(_mentions_user_id(arg) for arg in node.args) or any(_mentions_user_id(key) for key in path):
+                    attrs[name].user_keyed = True
     return attrs
 
 
@@ -374,9 +390,7 @@ def scan(services_dir: Path = SERVICES, endpoints_dir: Path = ENDPOINTS) -> dict
         if path.name != "__init__.py"
     }
     report: dict[str, ServiceState] = {}
-    for path in sorted(Path(services_dir).glob("*.py")):
-        if path.name == "__init__.py":
-            continue
+    for path in service_files(services_dir):
         source = path.read_text(encoding="utf-8")
         tree = ast.parse(source, filename=str(path))
         state = ServiceState(module=path.stem, decisions=decisions)
@@ -414,7 +428,7 @@ def _totals(report: dict[str, ServiceState]) -> dict[str, int]:
 
 def render_markdown(report: dict[str, ServiceState]) -> str:
     counts = _totals(report)
-    service_files = sorted(p.stem for p in SERVICES.glob("*.py") if p.name != "__init__.py")
+    modules = [p.stem for p in service_files()]
     stateful = len(report)
     lines = [
         "# State audit — where every service keeps its records",
@@ -424,7 +438,7 @@ def render_markdown(report: dict[str, ServiceState]) -> str:
         "",
         "| Measure | Value | Command |",
         "|---|---|---|",
-        f"| Service modules | {len(service_files)} | `ls backend/app/services/*.py` |",
+        f"| Service modules | {len(modules)} | this scan (grouped, shims excluded) |",
         f"| Modules holding a mutable container attribute | {stateful} | this scan |",
         f"| Stateful attributes | {sum(counts.values())} | this scan |",
         f"| Classified `durable` | {counts['durable']} | this scan |",
@@ -493,7 +507,10 @@ def render_markdown(report: dict[str, ServiceState]) -> str:
 
 
 def _allowlist_rows(report: dict[str, ServiceState]) -> dict[str, dict[str, str]]:
-    return {module: {name: classification for name, classification, _p in state.rows()} for module, state in sorted(report.items())}
+    return {
+        module: {name: classification for name, classification, _p in state.rows()}
+        for module, state in sorted(report.items())
+    }
 
 
 def write_allowlist(report: dict[str, ServiceState]) -> None:

@@ -1,6 +1,5 @@
 """TRACK 3: Auto-scaling endpoints for in-workout dynamic fatigue management."""
 
-
 from fastapi import APIRouter
 from pydantic import BaseModel
 
@@ -31,10 +30,7 @@ class SubstitutionRequest(BaseModel):
 @router.post("/auto-scale")
 async def evaluate_auto_scale(req: AutoScaleRequest):
     """Evaluate completed sets and return scaling decisions."""
-    sets = [
-        SetRecord(weight=s.weight, reps=s.reps, rpe=s.rpe, exercise_id=s.exercise_id)
-        for s in req.completed_sets
-    ]
+    sets = [SetRecord(weight=s.weight, reps=s.reps, rpe=s.rpe, exercise_id=s.exercise_id) for s in req.completed_sets]
     result = auto_scaler.evaluate_set(
         completed_sets=sets,
         target_rpe=req.target_rpe,

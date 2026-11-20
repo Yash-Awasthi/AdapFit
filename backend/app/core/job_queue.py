@@ -33,9 +33,9 @@ class JobStatus(StrEnum):
 
 class JobPriority(StrEnum):
     CRITICAL = "critical"  # Process immediately
-    HIGH = "high"          # Within 1 second
-    NORMAL = "normal"      # Within 5 seconds
-    LOW = "low"            # Best effort
+    HIGH = "high"  # Within 1 second
+    NORMAL = "normal"  # Within 5 seconds
+    LOW = "low"  # Best effort
 
 
 @dataclass
@@ -160,9 +160,7 @@ class JobQueue:
         """Worker loop that processes jobs from the queue."""
         while self._running:
             try:
-                _, _, job_id = await asyncio.wait_for(
-                    self._queue.get(), timeout=1.0
-                )
+                _, _, job_id = await asyncio.wait_for(self._queue.get(), timeout=1.0)
             except TimeoutError:
                 continue
             except asyncio.CancelledError:
@@ -204,7 +202,7 @@ class JobQueue:
     def _handle_failure(self, job: Job):
         if job.attempts < job.max_retries:
             job.status = JobStatus.RETRYING
-            delay = min(2 ** job.attempts, 30)
+            delay = min(2**job.attempts, 30)
             asyncio.get_event_loop().call_later(
                 delay,
                 lambda: asyncio.ensure_future(self._retry(job)),
