@@ -70,6 +70,27 @@ Measure them with the keystore in hand:
 keytool -list -v -keystore mobile/adapfit-release.keystore -alias <alias>
 ```
 
+## Push credentials
+
+| File | Purpose | In git? |
+|---|---|---|
+| `google-services.json` | Expo/FCM app config for project `adapfit-push`, package `com.yash.adapfit` | no (`google-services.json` is ignored) |
+| `adapfit-push-firebase-adminsdk-*.json` | service account the server sends FCM v1 with | no (`*-firebase-adminsdk-*.json` is ignored) |
+
+The app file reaches a build as an EAS file secret, never as a commit:
+
+```bash
+eas env:create --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json --environment production
+```
+
+The server key stays on the host that runs the API. Its path goes in
+`FIREBASE_SERVICE_ACCOUNT_JSON` (see `.env.example`); on Render that variable
+holds the path of the file mounted from a secret, and the JSON itself is never
+pasted into a variable that would be echoed by a dashboard. Both files are
+ignored by `.gitignore`; `git status --porcelain --ignored` lists them as `!!`
+and `git ls-files` returns neither. The repository has no `.easignore`, so EAS
+applies `.gitignore` and uploads neither file.
+
 ## If the key is lost
 
 Google Play ties an app to its signing key. Lose it before the first upload and

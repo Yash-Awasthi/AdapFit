@@ -13,6 +13,11 @@ __pycache__/
 !debug.keystore
 mobile/keystore.properties
 google-service-account.json
+# Firebase credentials: the app config and the admin SDK key arrive through
+# EAS secrets or the environment, never through a commit.
+google-services.json
+*-firebase-adminsdk-*.json
+.firebase/
 
 # Build outputs
 mobile/.expo/

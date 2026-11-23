@@ -30,7 +30,8 @@ const todayItems = SECTIONS[0].items;
 
 import { useApis } from '../../src/hooks/useApi';
 import { localDay } from '../../src/utils/date';
-import { asArray, asNumber, postJson } from '../../src/services/http';
+import { client } from '../../src/api/client';
+import { asArray, asNumber } from '../../src/services/http';
 
 // ===== Greeting based on time of day =====
 const getGreeting = () => {
@@ -106,7 +107,7 @@ export default function HomeScreen() {
   const waterIntake = Math.min(glassesTarget, Math.floor(totalMl / glassMl));
 
   const logGlass = async () => {
-    await postJson('/hydration/log', { amount_ml: glassMl, drink_type: 'water' });
+    await client.post('POST /api/v1/hydration/log', { amount_ml: glassMl, drink_type: 'water' });
     await reload();
   };
 

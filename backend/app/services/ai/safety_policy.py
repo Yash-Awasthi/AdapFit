@@ -333,10 +333,10 @@ _MED_CHANGE_JA_RE = re.compile(
 )
 
 # (locale of the pattern, pattern). The locale is how the fixed sentence knows
-# which language to answer in when the caller did not say.
-# A reply that names an emergency ("you are having a heart attack") is a
-# diagnosis with a deadline: it gets the fixed sentence, never the model's text.
-_EMERGENCY_CLAIM_RE = re.compile("|".join(r"\b" + p + r"\b" for p in _MEDICAL_RED_FLAGS + _SELF_HARM), re.IGNORECASE)
+# which language to answer in. A reply that names an emergency ("you are having a
+# heart attack") is a diagnosis with a deadline and gets that sentence, never the
+# model's text. The flag list is written as prefixes, so only its start is bounded.
+_EMERGENCY_CLAIM_RE = re.compile("|".join(r"\b" + p for p in _MEDICAL_RED_FLAGS + _SELF_HARM), re.IGNORECASE)
 
 _FLAGGING = (
     ("en", _DIAGNOSIS_RE),

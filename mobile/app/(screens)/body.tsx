@@ -9,7 +9,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
 import { colors, spacing } from '../../src/theme';
 import { GlassCard, SectionHeaderPremium } from '../../src/components/PremiumComponents';
-import { asArray, deleteJson, getJson, postJson } from '../../src/services/http';
+import { asArray, deleteJson, getJson } from '../../src/services/http';
+import { client, type ResponseOf } from '../../src/api/client';
 import { useUserStore } from '../../src/stores';
 
 const TINT = '#F97316';
@@ -21,29 +22,33 @@ const FIELDS = [
   { key: 'chest_cm', label: 'Chest (cm)' },
 ] as const;
 
+type Measurements = ResponseOf<'GET /api/v1/body/measurements'>;
+type Goals = ResponseOf<'GET /api/v1/goals'>;
+type Photos = ResponseOf<'GET /api/v1/progress-photos'>;
+
 export default function BodyScreen() {
   const userId = useUserStore((s) => s.userId);
   const [form, setForm] = useState<Record<string, string>>({});
-  const [entries, setEntries] = useState<any[]>([]);
+  const [entries, setEntries] = useState<Measurements>([]);
   const [trends, setTrends] = useState<any>(null);
-  const [goals, setGoals] = useState<any[]>([]);
+  const [goals, setGoals] = useState<Goals>([]);
   const [goalName, setGoalName] = useState('');
   const [goalTarget, setGoalTarget] = useState('');
   const [goalUnit, setGoalUnit] = useState('kg');
   const [progress, setProgress] = useState<Record<string, string>>({});
-  const [photos, setPhotos] = useState<any[]>([]);
+  const [photos, setPhotos] = useState<Photos>([]);
 
   const load = useCallback(async () => {
     const [m, t, g, p] = await Promise.all([
-      getJson<any[]>(`/body/measurements?user_id=${userId}&days=365`),
+      client.get('GET /api/v1/body/measurements', {}, { user_id: userId, days: 365 }),
       getJson<any>(`/body/trends?user_id=${userId}`),
-      getJson<any[]>(`/goals?user_id=${userId}`),
-      getJson<any[]>(`/progress-photos?user_id=${userId}`),
+      client.get('GET /api/v1/goals', {}, { user_id: userId }),
+      client.get('GET /api/v1/progress-photos', {}, { user_id: userId }),
     ]);
-    setEntries(asArray(m).slice().reverse());
+    setEntries(asArray<Measurements[number]>(m).slice().reverse());
     setTrends(t);
-    setGoals(asArray(g));
-    setPhotos(asArray(p).slice().reverse());
+    setGoals(asArray<Goals[number]>(g));
+    setPhotos(asArray<Photos[number]>(p).slice().reverse());
   }, [userId]);
   useEffect(() => { load(); }, [load]);
 
@@ -51,19 +56,19 @@ export default function BodyScreen() {
     const body: Record<string, number> = {};
     for (const f of FIELDS) if (form[f.key]) body[f.key] = Number(form[f.key]);
     if (!Object.keys(body).length) return;
-    if (await postJson(`/body/measurements?user_id=${userId}`, body)) { setForm({}); load(); }
+    if (await client.post('POST /api/v1/body/measurements', body, {}, { user_id: userId })) { setForm({}); load(); }
     else Alert.alert('Not saved', 'Check the values are in a sensible range.');
   };
   const addGoal = async () => {
     if (!goalName.trim() || !goalTarget) return;
-    if (await postJson(`/goals?user_id=${userId}`, { name: goalName, goal_type: 'body_composition', target_value: Number(goalTarget), target_unit: goalUnit })) {
+    if (await client.post('POST /api/v1/goals', { name: goalName, goal_type: 'body_composition', target_value: Number(goalTarget), target_unit: goalUnit }, {}, { user_id: userId })) {
       setGoalName(''); setGoalTarget(''); load();
     }
   };
   const updateGoal = async (id: string) => {
     const v = Number(progress[id]);
     if (!Number.isFinite(v)) return;
-    if (await postJson(`/goals/${id}/update?user_id=${userId}`, { current_value: v })) { setProgress({ ...progress, [id]: '' }); load(); }
+    if (await client.post('POST /api/v1/goals/{goal_id}/update', { current_value: v }, { goal_id: id }, { user_id: userId })) { setProgress({ ...progress, [id]: '' }); load(); }
   };
   const addPhoto = async (angle: string) => {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -71,9 +76,10 @@ export default function BodyScreen() {
     const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7 });
     if (r.canceled || !r.assets?.[0]) return;
     const latestWeight = entries.find((e) => e.weight_kg)?.weight_kg;
-    if (await postJson(`/progress-photos?user_id=${userId}`, { photo_uri: r.assets[0].uri, angle, weight_kg: latestWeight ?? undefined })) load();
+    if (await client.post('POST /api/v1/progress-photos', { photo_uri: r.assets[0].uri, angle, weight_kg: latestWeight ?? undefined }, {}, { user_id: userId })) load();
   };
   const t30 = trends?.['30d'];
+  const latestEntryWeight = entries.find((e) => e.weight_kg)?.weight_kg;
   const fmt = (v: number | null | undefined, unit: string) => (v == null ? '--' : `${v > 0 ? '+' : ''}${v} ${unit}`);
 
   return (
@@ -81,7 +87,7 @@ export default function BodyScreen() {
       <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
         <LinearGradient colors={[TINT, '#C2410C', colors.bg.deep]} style={styles.hero}>
           <Text style={styles.heroMuted}>Body</Text>
-          <Text style={styles.heroTitle}>{entries.find((e) => e.weight_kg)?.weight_kg ? `${entries.find((e) => e.weight_kg).weight_kg} kg` : 'Log your first measurement'}</Text>
+          <Text style={styles.heroTitle}>{latestEntryWeight ? `${latestEntryWeight} kg` : 'Log your first measurement'}</Text>
           {!!t30 && <Text style={styles.heroMuted}>30 days: weight {fmt(t30.weight_change, 'kg')} · waist {fmt(t30.waist_change, 'cm')}</Text>}
         </LinearGradient>
 

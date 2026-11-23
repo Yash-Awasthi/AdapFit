@@ -12,6 +12,7 @@ from app.services.notification_scheduler import (
     get_pending_notifications,
     update_preferences,
 )
+from app.services.platform.push_notification import PushEvent, send_event
 
 router = APIRouter()
 
@@ -37,6 +38,7 @@ class PreferencesRequest(BaseModel):
     sleep_reminders: bool | None = None
     hydration: bool | None = None
     streak_alerts: bool | None = None
+    plan_ready: bool | None = None
     quiet_hours_start: str | None = None
     quiet_hours_end: str | None = None
 
@@ -87,6 +89,29 @@ async def set_preferences(request: PreferencesRequest, user_id: str = Query("def
     """Update notification preferences."""
     updates = {k: v for k, v in request.model_dump().items() if v is not None}
     return update_preferences(user_id, **updates).model_dump()
+
+
+class PushRequest(BaseModel):
+    event: PushEvent
+    title: str = Field(min_length=1, max_length=120)
+    body: str = Field(min_length=1, max_length=500)
+    token: str | None = None
+    topic: str | None = None
+    local_time: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+
+
+@router.post("/push")
+async def send_push(request: PushRequest, user_id: str = Query("default")):
+    """Send one of the three server-side events; the stored preference can suppress it."""
+    return await send_event(
+        user_id,
+        request.event,
+        request.title,
+        request.body,
+        token=request.token,
+        topic=request.topic,
+        local_clock=request.local_time,
+    )
 
 
 @router.post("/setup-defaults", status_code=201)

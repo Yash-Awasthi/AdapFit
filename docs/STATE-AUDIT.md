@@ -5,7 +5,7 @@ re-run the command. The scanner's definitions are in that script's docstring.
 
 | Measure | Value | Command |
 |---|---|---|
-| Service modules | 135 | this scan (grouped, shims excluded) |
+| Service modules | 136 | this scan (grouped, shims excluded) |
 | Modules holding a mutable container attribute | 70 | this scan |
 | Stateful attributes | 206 | this scan |
 | Classified `durable` | 165 | this scan |

@@ -16,7 +16,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { API_BASE_URL as API } from '../../src/services/config';
 import { useTheme } from '../../src/services/theme';
 import { authedFetch } from '../../src/services/authToken';
-import { getJson, postJson } from '../../src/services/http';
+import { getJson } from '../../src/services/http';
+import { client, type ResponseOf } from '../../src/api/client';
 import { useUserStore } from '../../src/stores';
 const SCREEN_WIDTH = Dimensions.get('window').width - 40;
 
@@ -62,11 +63,11 @@ function OneRepMax({ s }: { s: any }) {
   const [weight, setWeight] = useState('');
   const [reps, setReps] = useState('');
   const [body, setBody] = useState('');
-  const [out, setOut] = useState<{ estimated_1rm: number; level?: string | null; relative_strength?: number | null } | null>(null);
+  const [out, setOut] = useState<ResponseOf<'POST /api/v1/fitness/one-rm'> | null>(null);
   const run = async () => {
     const w = Number(weight), r = Number(reps), b = Number(body);
     if (!(w > 0 && r > 0 && r <= 12)) return;
-    setOut(await postJson('/fitness/one-rm', { exercise: lift, weight_kg: w, reps: r, bodyweight_kg: b > 0 ? b : undefined }));
+    setOut(await client.post('POST /api/v1/fitness/one-rm', { exercise: lift, weight_kg: w, reps: r, bodyweight_kg: b > 0 ? b : undefined }));
   };
   return (
     <View style={s.section}>

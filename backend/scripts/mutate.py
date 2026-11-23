@@ -189,6 +189,11 @@ def main() -> int:
             return 1
         source = path.read_text(encoding="utf-8")
         mutants = _mutants(ast.parse(source), source)
+        if not mutants and not args.list:
+            print(
+                f"mutate: {name}: no mutation sites in {target['file']} - a re-export shim would score 100% without testing anything"
+            )
+            return 1
         if args.list:
             print(f"{name}: {len(mutants)} mutants in {target['file']}")
             continue

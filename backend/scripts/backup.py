@@ -9,7 +9,9 @@ Each dump gets an erasure ledger beside it (account ids and times, no health
 data). A restore replays events newer than the dump from the live database
 when it is reachable, and from the ledgers of every dump beside it, so an
 account erased after the backup is erased again. pg_dump and pg_restore must
-be on PATH (or PG_BIN) and DATABASE_URL must point at the database.
+be on PATH (or PG_BIN) and DATABASE_URL must point at the database. Ownership
+and ACLs are not dumped: a target cluster sets its own, and a Neon branch refuses
+the source cluster's role grants.
 """
 
 import asyncio
@@ -46,7 +48,7 @@ def dump(directory: Path, url: str) -> Path:
     directory.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     target = directory / f"adapfit-{stamp}.dump"
-    subprocess.run([_bin("pg_dump"), "--format=custom", "--no-owner", f"--file={target}", url], check=True)
+    subprocess.run([_bin("pg_dump"), "--format=custom", "--no-owner", "--no-acl", f"--file={target}", url], check=True)
     ledger = {"taken_at": time.time(), "events": asyncio.run(_ledger(url))}
     target.with_suffix(".ledger.json").write_text(json.dumps(ledger))
     cutoff = time.time() - RETENTION_DAYS * 86400

@@ -256,6 +256,56 @@ def test_a_word_that_merely_contains_a_change_verb_is_not_a_medication_change():
     assert screen_reply(benign) == benign
 
 
+def test_a_reply_that_states_an_emergency_is_replaced():
+    """`_EMERGENCY_CLAIM_RE` is the only pattern that catches a claim with no
+    "you have" and no "shows": a reply that names an emergency with a deadline."""
+    from app.services.safety_policy import _ASK_DOCTOR, screen_reply
+
+    assert screen_reply("You are having a heart attack.") == _ASK_DOCTOR["en"]
+
+
+def test_an_emergency_word_inside_a_longer_word_is_not_a_claim():
+    """The leading word boundary keeps "backstroke" out of the stroke flag."""
+    from app.services.safety_policy import screen_reply
+
+    benign = "Freestyle and backstroke are good for your shoulders."
+    assert screen_reply(benign) == benign
+
+
+def test_emergency_stems_are_matched_as_stems():
+    """The red-flag list is written as prefixes (`suicid`, `anaphyla`, `convuls`),
+    so the word may not end exactly on the stem."""
+    from app.services.safety_policy import _ASK_DOCTOR, screen_reply
+
+    for claim in ("You are suicidal.", "You are having convulsions.", "This is anaphylaxis."):
+        assert screen_reply(claim) == _ASK_DOCTOR["en"], claim
+
+
+def test_the_it_is_disease_branch_keeps_every_alternative():
+    """The `(a |an |the )?<disease>` branch slices the shared alternation; the slice
+    must drop only the outer parentheses, not a letter or the trailing suffix."""
+    from app.services.safety_policy import _ASK_DOCTOR, screen_reply
+
+    for claim in ("This is a disease.", "It is malignancy.", "It is metastases."):
+        assert screen_reply(claim) == _ASK_DOCTOR["en"], claim
+
+
+def test_a_report_word_is_a_disease_name_only_as_a_whole_word():
+    from app.services.safety_policy import screen_reply
+
+    benign = "The report shows disordered sleep."
+    assert screen_reply(benign) == benign
+
+
+def test_a_pillow_is_not_a_pill():
+    """The change verb is within 50 characters of "pill" here; the word boundary
+    after the medication alternation is what keeps it from being a dose change."""
+    from app.services.safety_policy import screen_reply
+
+    benign = "Take a pillow and lie down."
+    assert screen_reply(benign) == benign
+
+
 def test_the_screened_script_ranges_start_and_end_where_they_say():
     from app.services.safety_policy import _uncovered_script
 

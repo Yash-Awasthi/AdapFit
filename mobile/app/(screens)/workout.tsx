@@ -21,24 +21,11 @@ import { useUserStore, useWorkoutStore } from '../../src/stores';
 import { API_V1 as API } from '../../src/services/config';
 import { authedFetch } from '../../src/services/authToken';
 import { localDay } from '../../src/utils/date';
-import { postJson } from '../../src/services/http';
+import { client, type ResponseOf } from '../../src/api/client';
 import { plural } from '../../src/utils/plural';
-interface Exercise {
-  exercise_id: string;
-  name: string;
-  target_muscle: string;
-  sets: number;
-  target_reps: string;
-  target_rpe?: number;
-}
-
-interface Workout {
-  workout_id: string;
-  title: string;
-  exercises: Exercise[];
-  adaptation_rationale: string;
-  created_at?: string;
-}
+// The POST response has no created_at; items from GET /workouts (unmodelled, typed
+// any by fetchWorkouts) do, so the list keeps it as an optional extra field.
+type Workout = ResponseOf<'POST /api/v1/workouts'> & { created_at?: string };
 
 const MUSCLE_GROUPS = [
   { label: 'All', icon: 'fitness', color: colors.primary },
@@ -111,7 +98,7 @@ export default function WorkoutScreen() {
   const generateWorkout = useCallback(async () => {
     setGenerating(true);
     // The server binds the workout to the signed-in account; user_id in the body is ignored.
-    const workout = await postJson<any>('/workouts', { user_id: '', target_date: localDay(), target_duration_minutes: minutesFrom(prompt) });
+    const workout = await client.post('POST /api/v1/workouts', { user_id: '', target_date: localDay(), target_duration_minutes: minutesFrom(prompt) });
     setGenerating(false);
     if (workout) setWorkouts((prev) => [workout, ...prev]);
     else Alert.alert('No workout', 'The workout could not be generated. Check your connection and try again.');

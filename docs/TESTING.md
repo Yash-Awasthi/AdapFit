@@ -31,25 +31,49 @@ coverage for its own sake.
 ## Mutation score (plan m2.2.2)
 
 `backend/scripts/mutate.py` (mutmut's engine, run on Windows through this wrapper)
-on 2026-11-24:
+rewrites one module in place per mutant and restores it in a `finally` block.
 
-| Module | Mutants | Killed | Survivors |
-|---|---|---|---|
-| `core/crypto.py` | 44 | 100% | 0 |
-| `core/rate_limiter.py` | 129 | 94.6% | 7 |
-| `services/safety_policy.py` | 154 | 92.2% | 12 |
-| `services/daily_decision.py` | 141 | 59.6% | 57 |
+Measured 2026-11-26, after the targets were pointed at the implementation instead
+of the re-export shims (`app/services/ai/safety_policy.py`,
+`app/services/fitness/daily_decision.py`):
 
-Survivors are either listed in `backend/scripts/mutation_targets.json` as
-`accepted_equivalent` (the mutant changes nothing observable, with the reason) or
-are the reason `daily_decision` has no 100% floor: the remaining mutations change
-weights and thresholds inside ranges the property tests only bound, not pin. The
-safety module's score is the number that matters; every survivor there is a
-comparison the tests do not reach, not an untested branch that ships unreviewed.
+| Module | Mutants | Last run | Killed | Survivors |
+|---|---|---|---|---|
+| `core/crypto.py` | 44 | 2026-11-24 | 100% | 0 |
+| `core/rate_limiter.py` | 140 | 2026-11-24 (129 then) | 94.6% | 7 |
+| `services/ai/safety_policy.py` | 195 | 2026-11-26 | 94.4% | 11 |
+| `services/fitness/daily_decision.py` | 208 | never since the move (141 then, 59.6%) | not measured | not measured |
 
-Running it writes a mutated file into `backend/app/services/`; always
-`git checkout -- backend/app/services` afterwards and check `git status` before
-trusting a test failure.
+The 2026-11-26 `safety_policy` run after the fixes below:
+`184/195 killed (94.4%) in 3169.9s`, exit 0. All 11 survivors are the 11
+`safety_policy` `accepted_equivalent` entries in
+`backend/scripts/mutation_targets.json`: nine locale tags, where a blank tag falls
+through to script detection and answers the same language, and two Devanagari range
+ends that only add unassigned or non-letter code points. None are unexplained.
+
+The previous run was `178/196 killed (90.8%)` with exit 1 and seven survivors.
+Six were test gaps, now killed by six tests in `backend/tests/test_safety_policy.py`:
+`263:18` and `263:21`, the `_DISEASE_EN[1:-1]` slice in the "it is <disease>"
+branch; `266:40` and `271:22`, trailing `\b` in the diagnosis and medication
+patterns; `339:33` and `339:42`, the `|` join and the leading `\b` of
+`_EMERGENCY_CLAIM_RE`. The seventh, `339:54`, was a pattern bug, not a missing
+test: `_EMERGENCY_CLAIM_RE` put a trailing `\b` after every red flag, but the list
+is written as prefixes (`suicid`, `anaphyla`, `convuls`), so those three could
+never match "suicidal", "anaphylaxis" or "convulsions". The trailing boundary is
+gone and the leading one stays; the mutant site went with it, which is why the
+module is 195 mutants, not 196.
+
+This is why the gate was silently green until now: both safety targets pointed at
+re-export shims, which parse to zero mutants and scored `0/0 killed (100.0%)`. A
+target with no mutation sites is now a failure, and both targets name the real
+module.
+
+`daily_decision` keeps no 100% floor: its surviving mutations change weights and
+thresholds inside ranges the property tests bound rather than pin, so the number is
+recorded, not gated.
+
+Running it rewrites the module under test; check `git status` afterwards and
+`git checkout --` it if a run was interrupted.
 
 ## Maestro pass rate and quarantine (plan m2.3.2)
 

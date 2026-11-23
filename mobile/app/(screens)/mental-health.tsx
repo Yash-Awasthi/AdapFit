@@ -16,6 +16,7 @@ import { colors, spacing } from '../../src/theme';
 import { GlassCard, ScoreRing, SectionHeaderPremium } from '../../src/components/PremiumComponents';
 import { useApis } from '../../src/hooks/useApi';
 import { asArray, getJson, postJson } from '../../src/services/http';
+import { client } from '../../src/api/client';
 import { useUserStore } from '../../src/stores';
 
 const TINT = '#8B5CF6';
@@ -146,7 +147,7 @@ export default function MindScreen() {
 
   const logMood = async () => {
     setBusy(true);
-    const r = await postJson('/mental-health', { user_id: userId, mood, energy, anxiety, notes: note.trim() || undefined, tags });
+    const r = await client.post('POST /api/v1/mental-health', { user_id: userId, mood, energy, anxiety, notes: note.trim() || undefined, tags });
     setBusy(false);
     if (!r) return Alert.alert('Not saved', 'Your check-in could not be saved.');
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);

@@ -1,15 +1,15 @@
 {
-  "_comment": "Mutation targets for scripts/mutate.py. One entry per safety-critical module with the narrowest test selection that must catch a change. A stale file path is a failure, not a skip.",
+  "_comment": "Mutation targets for scripts/mutate.py. One entry per safety-critical module with the narrowest test selection that must catch a change. A stale file path is a failure, not a skip, and each target must name the implementation: a re-export shim yields zero mutants and would otherwise score 100%.",
   "targets": {
     "safety_policy": {
-      "file": "app/services/safety_policy.py",
+      "file": "app/services/ai/safety_policy.py",
       "tests": [
         "tests/test_reply_guard_multilingual.py",
         "tests/test_safety_policy.py"
       ]
     },
     "daily_decision": {
-      "file": "app/services/daily_decision.py",
+      "file": "app/services/fitness/daily_decision.py",
       "tests": [
         "tests/test_daily_decision_rules.py",
         "tests/test_scoring_properties.py"
@@ -43,44 +43,48 @@
       "reason": "sqlite3 `timeout=30` only matters when two connections contend for the file. `_SQLiteBuckets` serialises every statement behind `self._lock` and is the only writer, so no contention exists to time out."
     },
     {
-      "key": "safety_policy:144:40:string",
-      "reason": "The word-boundary after the `you (have|...)` group. Every match still needs the literal phrase plus a disease word later; deleting the boundary only widens it to 'you haves diabetes', which is not a sentence a model produces and is not the diagnosis risk being guarded."
+      "key": "safety_policy:342:5:string",
+      "reason": "The locale tag only reaches _safe_sentence when the caller passed none; a blank tag falls through to script detection, and these patterns match Latin text, whose fallback is en."
     },
     {
-      "key": "safety_policy:204:5:string",
-      "reason": "The locale tag on a pattern only feeds `_safe_sentence` when the caller passed none. For an English pattern matched on Latin text the script fallback is 'en' too, so the tag changes nothing."
+      "key": "safety_policy:343:5:string",
+      "reason": "The locale tag only reaches _safe_sentence when the caller passed none; a blank tag falls through to script detection, and these patterns match Latin text, whose fallback is en."
     },
     {
-      "key": "safety_policy:204:28:string",
-      "reason": "Same as 204:5 — second English pattern, identical fallback."
+      "key": "safety_policy:344:5:string",
+      "reason": "The locale tag only reaches _safe_sentence when the caller passed none; a blank tag falls through to script detection, and these patterns match Latin text, whose fallback is en."
     },
     {
-      "key": "safety_policy:205:5:string",
-      "reason": "An empty locale tag falls through to script detection, which answers Hindi for Devanagari; a Hindi pattern cannot match non-Devanagari text, so the outcome is the same."
+      "key": "safety_policy:347:5:string",
+      "reason": "The locale tag only reaches _safe_sentence when the caller passed none; a blank tag falls through to script detection, and these patterns match Latin text, whose fallback is en."
     },
     {
-      "key": "safety_policy:205:31:string",
-      "reason": "Same as 205:5 — second Hindi pattern."
+      "key": "safety_policy:348:5:string",
+      "reason": "The locale tag only reaches _safe_sentence when the caller passed none; a blank tag falls through to script detection, and these patterns match Latin text, whose fallback is en."
     },
     {
-      "key": "safety_policy:206:5:string",
-      "reason": "Hinglish patterns are tagged 'en' but match Latin text; the Latin fallback is 'en', so an empty tag resolves to the same sentence."
+      "key": "safety_policy:345:5:string",
+      "reason": "The locale tag only reaches _safe_sentence when the caller passed none; a blank tag falls through to script detection, which answers hi for the Devanagari text these patterns match."
     },
     {
-      "key": "safety_policy:206:37:string",
-      "reason": "Same as 206:5 — second Hinglish pattern."
+      "key": "safety_policy:346:5:string",
+      "reason": "The locale tag only reaches _safe_sentence when the caller passed none; a blank tag falls through to script detection, which answers hi for the Devanagari text these patterns match."
     },
     {
-      "key": "safety_policy:209:5:string",
-      "reason": "A Japanese pattern only matches kana/kanji, and the script fallback answers 'ja'; the empty tag resolves identically (covered by the Japanese fixed-sentence test)."
+      "key": "safety_policy:353:5:string",
+      "reason": "The locale tag only reaches _safe_sentence when the caller passed none; a blank tag falls through to script detection, which answers ja for the kana these patterns match."
     },
     {
-      "key": "safety_policy:209:31:string",
-      "reason": "Same as 209:5 — second Japanese pattern."
+      "key": "safety_policy:354:5:string",
+      "reason": "The locale tag only reaches _safe_sentence when the caller passed none; a blank tag falls through to script detection, which answers ja for the kana these patterns match."
     },
     {
-      "key": "safety_policy:216:5:number",
-      "reason": "The Devanagari range starts at U+0900, but the first alphabetic Devanagari code point is U+0904 and the check ignores non-letters, so widening the start by one cannot change any decision."
+      "key": "safety_policy:361:5:number",
+      "reason": "U+0900 is INVERTED CANDRABINDU, a combining mark; _uncovered_script skips non-alphabetic code points, so starting the Devanagari range at 0x0901 covers the same letters."
+    },
+    {
+      "key": "safety_policy:361:13:number",
+      "reason": "0x097F is the last assigned Devanagari code point and U+0980 is unassigned, so ending the range at 0x0980 covers the same letters."
     }
   ]
 }

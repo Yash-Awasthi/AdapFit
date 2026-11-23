@@ -13,6 +13,7 @@ import { useRouter } from 'expo-router';
 import { colors, spacing, radius, typography } from '../src/theme';
 import { useUserStore } from '../src/stores';
 import { postJson } from '../src/services/http';
+import { client } from '../src/api/client';
 
 
 // ─── Step Data ────────────────────────────────────────────────
@@ -384,7 +385,7 @@ export default function OnboardingScreen() {
 
     try {
       // The account row exists from sign-up; this creates the profile and takes the name from the account.
-      const created = await postJson<any>('/users', profile);
+      const created = await client.post('POST /api/v1/users', profile);
       if (!created) throw new Error('profile not saved');
       await setUser(created);
       // The sleep target is a baseline input, not a profile field: it is what

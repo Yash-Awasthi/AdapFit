@@ -49,6 +49,7 @@ class NotificationPreference(BaseModel):
     sleep_reminders: bool = True
     hydration: bool = False
     streak_alerts: bool = True
+    plan_ready: bool = True
     quiet_hours_start: str = "22:00"  # HH:MM
     quiet_hours_end: str = "07:00"
 

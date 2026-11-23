@@ -1,5 +1,5 @@
 {
- "operations": 812,
+ "operations": 813,
  "routes": {
   "DELETE /api/v1/admin/users/{user_id}": {
    "required_body_fields": [],
@@ -2674,6 +2674,10 @@
    "response": "any"
   },
   "POST /api/v1/notepad/pin/{user_id}/{note_id}": {
+   "required_body_fields": [],
+   "response": "any"
+  },
+  "POST /api/v1/notifications/push": {
    "required_body_fields": [],
    "response": "any"
   },

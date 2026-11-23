@@ -10,6 +10,7 @@ user shares one address, so the sign-in limits would otherwise be measured.
 
 import argparse
 import asyncio
+import math
 import statistics
 import time
 import uuid
@@ -18,6 +19,14 @@ from collections import defaultdict
 import httpx
 
 PASSWORD = "Str0ngPassw0rd!"
+
+
+def percentile(values: list[float], fraction: float) -> float:
+    """Nearest-rank percentile of a sorted list, `fraction` in (0, 1]."""
+    if not values:
+        raise ValueError("no samples")
+    index = max(0, math.ceil(len(values) * fraction) - 1)
+    return values[min(index, len(values) - 1)]
 
 
 async def user_loop(client: httpx.AsyncClient, deadline: float, timings: dict, errors: dict) -> None:
@@ -101,10 +110,10 @@ async def main(base: str, users: int, seconds: int) -> int:
     print(f"{users} users, {seconds}s, {total} requests, {total / seconds:.1f} req/s")
     for name, values in timings.items():
         values.sort()
-        p95 = values[int(len(values) * 0.95) - 1] if len(values) > 1 else values[0]
         print(
             f"  {name:10} n={len(values):5}  p50={statistics.median(values) * 1000:6.0f} ms  "
-            f"p95={p95 * 1000:6.0f} ms  errors={errors[name]}"
+            f"p95={percentile(values, 0.95) * 1000:6.0f} ms  "
+            f"p99={percentile(values, 0.99) * 1000:6.0f} ms  errors={errors[name]}"
         )
     return 1 if sum(errors.values()) else 0
 

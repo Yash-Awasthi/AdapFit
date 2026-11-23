@@ -15,6 +15,7 @@ import * as Location from 'expo-location';
 import { colors, spacing } from '../../src/theme';
 import { GlassCard } from '../../src/components/PremiumComponents';
 import { asArray, getJson, postJson } from '../../src/services/http';
+import { client, type ResponseOf } from '../../src/api/client';
 import { useUserStore } from '../../src/stores';
 import { offlineProtocols } from '../../src/services/offlineSafety';
 
@@ -159,11 +160,11 @@ function FirstAid() {
 function CheckForward() {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
-  const [r, setR] = useState<any>(null);
+  const [r, setR] = useState<ResponseOf<'POST /api/v1/misinformation/check'> | null>(null);
   const run = async () => {
     if (text.trim().length < 10) return;
     setBusy(true);
-    setR(await postJson('/misinformation/check', { text }));
+    setR(await client.post('POST /api/v1/misinformation/check', { text }));
     setBusy(false);
   };
   const color = { false: '#DC2626', misleading: '#F97316', unproven: '#F59E0B', supported: '#10B981' } as Record<string, string>;

@@ -16,6 +16,7 @@ import { ScoreRing, SectionHeaderPremium, } from '../../src/components/PremiumCo
 import { useUserStore } from '../../src/stores/userStore';
 import { api } from '../../src/services/api';
 import { getJson } from '../../src/services/http';
+import { client } from '../../src/api/client';
 import { fetchHealthData } from '../../src/services/healthBridge';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -181,8 +182,8 @@ export default function DashboardScreen() {
         api.getHydrationToday(userId),
         api.getSleepAnalysis(userId, 1),
         getJson<any>('/medication/today'),
-        getJson<any>(`/challenges?user_id=${userId}`),
-        getJson<any[]>('/community/feed?limit=4'),
+        client.get('GET /api/v1/challenges', {}, { user_id: userId }),
+        client.get('GET /api/v1/community/feed', {}, { limit: 4 }),
         fetchHealthData(),
       ]);
 
@@ -223,7 +224,7 @@ export default function DashboardScreen() {
 
       // Challenges
       if (challengeRes.status === 'fulfilled' && Array.isArray(challengeRes.value)) {
-        setChallenges(challengeRes.value.filter((c: any) => c.joined).slice(0, 3).map((c: any) => ({
+        setChallenges(challengeRes.value.filter((c) => c.joined).slice(0, 3).map((c) => ({
           id: c.id, title: c.name, progress: Math.round(c.my_progress_pct ?? 0),
           daysLeft: Math.max(0, Math.ceil((new Date(c.ends_at).getTime() - Date.now()) / 86400000)),
         })));
@@ -231,7 +232,7 @@ export default function DashboardScreen() {
 
       // Activity feed
       if (activityRes.status === 'fulfilled' && Array.isArray(activityRes.value)) {
-        setActivityFeed(activityRes.value.map((s: any) => ({
+        setActivityFeed(activityRes.value.map((s) => ({
           id: s.id, title: s.title, detail: `${s.user_name} · ${s.likes} likes`, time: (s.shared_at ?? '').slice(0, 10),
           icon: 'people', color: colors.health.calm,
         })));

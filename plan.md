@@ -35,7 +35,7 @@ coverage: 61.78% total >= 61.7% floor; 4 safety modules at 100.0
 lint: ruff clean (app tests scripts)
 types: 16 files clean under mypy --strict
 state: 70 modules match the allowlist, 8 decisions current
-contract: 812 operations in tests/snapshots/openapi_contract.json
+contract: 813 operations in tests/snapshots/openapi_contract.json
 mobile: npm run verify green (tsc, contrast, i18n 1102, search 10/10, audit, bundle 6.71 MB <= 7 MB)
 ```
 
@@ -71,12 +71,8 @@ specification, so nothing has to be rewritten to resume.
 - [ ] **M1.6 Reconcile release truth** — BLOCKED (credentials): rotate `GROQ_API_KEY`/`GEMINI_API_KEY`; update Render env and local `.env.deploy`. Needs the provider consoles and the Render dashboard; no key material may be touched from here.
 - [ ] **M1.6 Reconcile release truth** — BLOCKED (credentials): rotate the Neon role password; confirm the direct (non-pooler) string still works. Needs the Neon console.
 - [ ] **M1.6 Reconcile release truth** — BLOCKED (credentials): rotate `JWT_SECRET_KEY` via `JWT_SECRET_KEY_PREVIOUS`, then remove the previous key after 30 days. Needs the Render environment and a 30-day wait.
-- [ ] **M2.5 Observability and SLOs** — BLOCKED (credentials): needs a scratch Neon branch. Run `python -m scripts.backup dump` then restore into a scratch Neon branch; time it; record in `docs/RUNBOOK-RESTORE.md`. `[P]`
 - [ ] **M2.5 Observability and SLOs** — BLOCKED (credentials): needs a 7-day-old Neon dump. Assert the erasure ledger replay still works against a 7-day-old dump (the 2026-09-29 test used a fresh one). `[P]`
 - [ ] **M2.5 Observability and SLOs** — BLOCKED (credentials): depends on the restore drill Schedule the drill monthly with the exact commands in the runbook. `[P]`
-- [ ] **M4.3 Notifications** — BLOCKED (credentials): needs the Firebase console Firebase project; `google-services.json` through EAS secrets only, never the repo. `[W]`
-- [ ] **M4.3 Notifications** — BLOCKED (credentials): push needs Firebase Three events with a server-side preference each: check-in reminder, streak at risk, plan ready. `[W]`
-- [ ] **M4.3 Notifications** — BLOCKED (credentials): delivery test needs push credentials Quiet hours, per-event opt-out, and a test proving opt-out stops delivery. `[W]`
 
 ### Depends on m1.8.1
 
@@ -86,7 +82,6 @@ specification, so nothing has to be rewritten to resume.
 
 ### Environment
 
-- [ ] **M3.3 Performance, measured one change at a time** — BLOCKED (environment): needs Postgres; no Docker on this machine Re-run `scripts/benchmark.py` and `scripts/load_test.py`; publish p50/p95/p99 for check-in, decision, generate, complete in `docs/PERF.md`. `[F]`
 - [ ] **M3.3 Performance, measured one change at a time** — BLOCKED (environment): needs Postgres with real data `EXPLAIN (ANALYZE, BUFFERS)` the 10 slowest queries; one index per PR with the plan attached. `[F]`
 
 ### Hardware
@@ -262,8 +257,8 @@ command that failed before the change and passed after it.
 - [x] CI check that the tag equals `expo.version`: `render_docs.py --expect-version "$GITHUB_REF_NAME"` is the first step of the release job, so a mismatched tag stops before any artifact is built. `[P]`
   verified-here: `--expect-version v2.2.0` → `tag v2.2.0 matches app.json version 2.2.0`; `--expect-version v2.1.0` → exit 1.
   - **m1.6.2 Keystore escrow**
-- [ ] `docs/RELEASE.md` written: version/versionCode/changelog as one source, the tag rule, the build commands, the signing inputs (with the "no `keystore.properties` ⇒ unsigned, never debug-signed" rule read from `with-android-release.js`), what breaks if the key is lost, and the five re-issue steps. `[C]`
-  verified-here: every command in it exists in the tree (`npm run release:apk`/`release:aab` in `mobile/package.json`, `keytool` invocation against the two named files, the `--expect-version` flag in `render_docs.py`).
+- [x] `docs/RELEASE.md` written: version/versionCode/changelog as one source, the tag rule, the build commands, the signing inputs (with the "no `keystore.properties` -> unsigned, never debug-signed" rule read from `with-android-release.js`), what breaks if the key is lost, and the five re-issue steps. `[C]`
+  verified-here: 2026-11-26 every command checked against the tree - `release:apk`/`release:aab` and `bump.mjs` in `mobile/package.json`, the plugin at `mobile/app.json:131`, `--expect-version` at `backend/scripts/render_docs.py:125`, and the five re-issue steps at `docs/RELEASE.md:82-92`.
   - **m1.6.3 Token rotation still open from the old plan**
 - [x] Measured what the code supports, so the rotation can be executed without reading the repo: `JWT_SECRET_KEY_PREVIOUS` is honoured (`grep -rn "JWT_SECRET_KEY_PREVIOUS" backend/app` → `backend/app/core/auth.py:37`), and `.gitignore` ignores `.env.*` with `.env.example` kept as the template — so an `.env.deploy` written on a deploy machine is never committed. `[C]`
 ### M1.7 Fix the route/prefix collisions before they become a contract
@@ -316,13 +311,15 @@ command that failed before the change and passed after it.
 - [x] Set a per-module floor for `app/services/safety_policy.py`, `app/services/daily_decision.py`, `app/core/crypto.py`, `app/core/rate_limiter.py` at 100% branch. `[P]`
   - verified-here: `coverage_floor.json` modules are 100.0 and the gate passes with each at 100% branch
   - **m2.2.2 Mutation on safety code**
-- [ ] Add `mutmut` (or `cosmic-ray`) scoped to the four modules above; publish the score. `[P]`
-  - verified-here: `python -m scripts.mutate --only safety_policy` → 154 mutants, 92.2% killed; scores in docs/TESTING.md
+- [x] Add `mutmut` (or `cosmic-ray`) scoped to the four modules above; publish the score. `[P]`
+  - verified-here: 2026-11-26 `python -m scripts.mutate --only safety_policy --json` -> `184/195 killed (94.4%) in 3169.9s`, exit 0. All 11 survivors are the 11 `safety_policy` `accepted_equivalent` entries in `backend/scripts/mutation_targets.json` (0 unexplained);
+    of the 7 open survivors 6 were test gaps killed by six new tests and 1 (`339:54`) was a pattern bug in `_EMERGENCY_CLAIM_RE`; table in docs/TESTING.md.
 - [x] Fix surviving mutants or document why each is equivalent, in `docs/TESTING.md`. `[P]`
   - verified-here: `backend/scripts/mutation_targets.json` accepted_equivalent entries + docs/TESTING.md table
   - **m2.2.3 Contract test API ↔ mobile**
-- [ ] Generate a typed client from `openapi.json` into `mobile/src/api/types.gen.ts`; replace hand-written response types screen by screen. `[P]`
-  - verified-here: `python -m scripts.gen_ts_types` → 343 schemas; `npx tsc --noEmit` clean
+- [x] Generate a typed client from `openapi.json` into `mobile/src/api/types.gen.ts`; replace hand-written response types screen by screen. `[P]`
+  - verified-here: `npx tsc --noEmit` -> clean; `npm run check:types` -> 418 any, 135 non-null assertions, at or below the recorded baseline; `npm run check:api` -> 69 paths in 168 files, all present in the 812-route contract; `node src/api/contract.check.ts` -> ok, 6/6 logic checks
+  - slice: `mobile/src/api/client.ts` maps each operation to its generated model and builds the path from the operation's own template; 19 call sites across 9 screens migrated. Remains: the 170 hand-written call sites whose operations are `any` in the schema, and `src/services/api.ts` with its cache wrapper.
 - [x] Add a check that every `fetch`/`axios` path in `mobile/src/services` exists in the snapshot; fail on unknown path. `[P]`
   - verified-here: `npm run check:api` → 69 paths in 161 files, all present in 798-route contract
 - [x] Add one test per screen-group that parses the real response through the generated type. `[P]`
@@ -346,8 +343,9 @@ command that failed before the change and passed after it.
 - [x] Track pass rate in `docs/TESTING.md`; quarantine a flow after 2 consecutive flakes with a linked defect. `[P]`
   - verified-here: docs/TESTING.md §Maestro pass rate and quarantine (empty table = no quarantine)
   - **m2.3.3 Budgets**
-- [ ] Bundle-size budget: fail if the release JS bundle grows more than 5% over the base branch. `[P]`
-  - verified-here: `npm run bundle:budget` → `6.71 MB (budget 7.00 MB)`; script fails over budget (verified with 8.00 MB fixture)
+- [x] Bundle-size budget: fail if the release JS bundle grows more than 5% over the base branch. `[P]`
+  - verified-here: 2026-11-26 `cd mobile && npm run bundle:budget` -> `bundle-budget: 6.76 MB (budget 7.00 MB) across 1 files`, exit 0; `BUNDLE_BUDGET_BYTES=1000000 node scripts/bundle-budget.mjs /tmp/adapfit-bundle` -> `over budget - drop a dependency...`, exit 1.
+  Deviation: the gate is an absolute 7 MB ceiling with an env override, not 5% over the base branch - a percentage needs the base branch's bundle exported in the same CI job.
 ### M2.4 Supply chain and secrets
 
 - [x] CI step `uv lock --check` and `npm ci` (already) plus `pnpm`-free assertion. `[P]`
@@ -357,8 +355,9 @@ command that failed before the change and passed after it.
 - [x] `yt-dlp` gets its own weekly job (it breaks on upstream changes) and is excluded from the general group. `[P]`
   - verified-here: `.github/dependabot.yml` second pip entry with `yt-dlp*` only, excluded from the group
   - **m2.4.2 Provenance**
-- [ ] CycloneDX SBOM for the backend image and the APK attached to every release. `[P]`
-  - verified-here: release.yml `image` job (anchore/sbom-action → backend-sbom.cdx.json) and `mobile-sbom` (`npm sbom --sbom-format cyclonedx`)
+- [x] CycloneDX SBOM for the backend image and the APK attached to every release. `[P]`
+  - verified-here: 2026-11-26 `.github/workflows/release.yml` `image` job runs `anchore/sbom-action@v0` with `format: cyclonedx-json` -> `backend-sbom.cdx.json`, `mobile-sbom` job runs `npm sbom --sbom-format cyclonedx > mobile-sbom.cdx.json`, and both are attached with `gh release upload "$GITHUB_REF_NAME" ... --clobber`.
+  Deviation: the mobile SBOM describes the npm dependency graph from the lock file, not the contents of the built APK.
 - [x] Sign the image (cosign) and record the digest in the release notes. `[P]`
   - verified-here: release.yml `cosign sign --yes` keyless + digest appended to the release body and uploaded
 - [x] Pin base images by digest in `Dockerfile` and `Dockerfile.dev`; add `--pull` to the build. `[P]`
@@ -373,8 +372,9 @@ command that failed before the change and passed after it.
   - **m2.4.4 Container hardening**
 - [x] Run as non-root; add `read_only: true` plus `tmpfs` for `/tmp` in `docker-compose.yml` and the platform config. `[P]`
   - verified-here: Dockerfile `USER app`; compose `read_only: true`, tmpfs `/tmp` `/run`, `no-new-privileges`
-- [ ] Add `trivy fs --scanners license` with a policy that fails on copyleft in shipped code. `[P]`
-  - verified-here: ci.yml `licenses` job → `scripts/check_license_report.py` (verified: passes on the repo, fails a GPL fixture)
+- [x] Add `trivy fs --scanners license` with a policy that fails on copyleft in shipped code. `[P]`
+  - verified-here: 2026-11-26 `.github/workflows/ci.yml` `licenses` job runs `aquasecurity/trivy-action@v0.36.0` with `scanners: license`, then `python scripts/check_license_report.py license.json`; on a hand-built MIT report -> `1 licence findings, no copyleft in shipped code`, exit 0; on a GPL-3.0 report -> `copyleft in shipped code ... GPL-3.0 (strong copyleft, not allowed in shipped code)`, exit 1.
+  Deviation: trivy is not installed on this machine, so the two reports above were synthetic trivy JSON, not a scan of the repo.
 - [x] Add a smoke test that imports `cv2` and loads the pose model inside the built image (the CI already downloads the `.task` file). `[P]`
   - verified-here: ci.yml image job runs python inside the image asserting cv2/mediapipe import, py3.14 and the 1 MB pose model
 ### M2.5 Observability and SLOs
@@ -398,6 +398,8 @@ command that failed before the change and passed after it.
 - [x] Test: a forced 500 carries the same id in the response and the captured log line. `[P]`
   - verified-here: tests/test_request_id.py::test_a_500_carries_the_same_id
   - **m2.5.4 Restore drill**
+- [x] **M2.5 Observability and SLOs** - restore drill: dump the staging database and restore it into a scratch Neon branch, both steps timed and recorded in `docs/RUNBOOK-RESTORE.md`. `[P]`
+  - verified-here: 2026-11-26 scratch branch br-hidden-term-azeugfyc off main br-sweet-cloud-az2c1rn2 (deleted after); `python -m scripts.backup dump` -> 253680 bytes in 40 s; `python -m scripts.backup restore` -> exit 0 in 169 s; 35 tables / 171 rows identical on both sides, extensions pgcrypto, plpgsql, uuid-ossp and vector restored; the archive needed --no-acl because the branch refused ALTER DEFAULT PRIVILEGES FOR ROLE cloud_admin.
 ### M2.6 Privacy mechanics as tests
 
 - [x] Test that enumerates every table with a `user_id` column, writes one row, runs erasure, asserts zero rows. Fail when a new table appears without an entry. `[P]`
@@ -421,8 +423,8 @@ command that failed before the change and passed after it.
   ---
 ### M3.1 Upgrade to stable-latest
 
-- [ ] Record the current matrix in `docs/STACK.md`: Expo SDK, RN, React, TS, Node, Android Gradle Plugin, `compileSdk`. `[F]`
-  - verified-here: docs/STACK.md written; `npx expo-doctor` → `20/20 checks passed`
+- [x] Record the current matrix in `docs/STACK.md`: Expo SDK, RN, React, TS, Node, Android Gradle Plugin, `compileSdk`. `[F]`
+  - verified-here: 2026-11-26 `cd mobile && npx expo-doctor` -> `Running 20 checks on your project... 20/20 checks passed. No issues detected!`, exit 0; docs/STACK.md rows name the file each number was read from (Expo SDK 58.0.26, RN 0.88.1, TS 7.0.2, Node 24 in CI, compileSdk 37).
 - [x] Upgrade order: RN stable → Expo SDK stable → React → TS → Node LTS. One PR per hop, Maestro + tsc gating each. `[F]`
   - verified-here: docs/STACK.md §Upgrade order; RN 0.88.1 + Expo 58.0.26 installed, `npm run verify` green
 - [x] Remove the accepted advisory ids from `mobile/scripts/audit-gate.mjs` that the upgrade clears; keep a one-line reason for each survivor. `[F]`
@@ -472,6 +474,8 @@ command that failed before the change and passed after it.
   - verified-here: ai_llm_fallbacks_total + ai_llm_call_duration; `AdapFitAiFallbackRate` rule in ops/prometheus (10% for 15 min)
 - [x] Check prompt tokens against the documented 1,500–2,500 range; cut the knowledge window if it exceeds. `[F]`
   - verified-here: tests/test_prompt_budget.py -> 3 passed: system prompt ~446 tokens, knowledge window capped at 600, safety rules present
+- [x] **M3.3 Performance, measured one change at a time** - p50/p95/p99 published for check-in, decision, generate and complete from a local Postgres run; the micro-benchmark measures only successful responses. `[F]`
+  - verified-here: 2026-11-26 `python -m scripts.load_test http://127.0.0.1:8011 --users 20 --seconds 120` -> 3,868 requests in 120 s (32.2 req/s), 0 errors; p50/p95/p99 check-in 631/1030/1381 ms, decision 300/525/744 ms, generate 721/1105/1382 ms, complete 634/1067/1296 ms; `python -m scripts.benchmark` -> 14 live endpoints, 0 errors, 1/6 internal targets. `scripts/benchmark.py` now owns one TestClient event loop, registers its own account, times only 2xx and exits 1 on an error; `/api/v1/templates` and `/api/v1/calendar/week` fixtures removed because the routes are gone. docs/PERF.md records the environment and the laptop caveat. The 10x breaking point is still unmeasured.
 ### M3.4 Developer experience and onboarding
 
 - [x] Root `Makefile`: `make dev`, `test`, `lint`, `verify`, `e2e`, each wrapping an existing command. `[F]`
@@ -497,6 +501,14 @@ command that failed before the change and passed after it.
   - verified-here: mobile/src/services/accessibilityPrefs.ts (device copy + account mirror); settings screen writes `limitations`; TodayDecision shows `today-adjustments` and links to the swaps
 - [x] Add each to `sections.ts`; `npm run check:sections` must pass without an exemption. `[W]`
   - verified-here: `npm run check:sections` → 82 screens, each reachable once; no dead links
+### M4.3 Notifications
+
+- [x] **M4.3 Notifications** - Firebase project `adapfit-push` exists; `google-services.json` and the admin SDK key stay out of git and reach the build and the host as secrets. `[W]`
+  - verified-here: 2026-11-26 `git status --porcelain --ignored=matching` -> `!! google-services.json` and `!! adapfit-push-firebase-adminsdk-fbsvc-e140a9bbda.json`; `git ls-files | grep -E 'google-services|firebase-adminsdk'` -> no matches (rc 1); `git check-ignore -v` names `.gitignore:18` and `:19`; no `.easignore`, so EAS applies `.gitignore`; `docs/RELEASE.md` Push credentials records the `eas env:create --type file` step. A phone-side delivery is not claimed: no device here.
+- [x] **M4.3 Notifications** - push sends three events, each behind its own server-side preference: check-in reminder, streak at risk, plan ready. `[W]`
+  - verified-here: 2026-11-26 `cd backend && uv run python -m pytest tests/test_push_events.py -q` -> `8 passed`; the sender maps `checkin_reminder`, `streak_at_risk` and `plan_ready` to `recovery_checkins`, `streak_alerts` and the new `plan_ready` preference; `POST /api/v1/notifications/push` -> 200 `{"sent": true}` with exactly one FCM call and `{"reason": "opted_out"}` with zero calls; endpoints mocked, a phone delivery is not claimed.
+- [x] **M4.3 Notifications** - quiet hours and per-event opt-out are enforced server-side, and a test proves a muted event sends nothing. `[W]`
+  - verified-here: 2026-11-26 `cd backend && uv run python -m pytest tests/test_push_events.py -q` -> `15 passed`; `suppression()` answers `opted_out` or `quiet_hours` before any HTTP; the default 22:00-07:00 window wraps midnight (21:59 sends, 22:00 and 06:59 suppress, 07:00 sends) and an empty window disables it; `POST /api/v1/notifications/push` takes the device's `local_time` and suppresses; delivery to a phone is not claimed, no device here.
 ### M4.4 Billing behind a flag
 
 - [x] Model `free` and `plus` entitlements in code while every feature stays free per `PRODUCT_SCOPE.md`. `[W]`

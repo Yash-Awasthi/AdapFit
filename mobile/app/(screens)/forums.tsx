@@ -14,31 +14,15 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { colors, spacing, radius } from '../../src/theme';
 import { useTabBarHeight } from '../../src/theme/layout';
-import { getJson, postJson, asArray } from '../../src/services/http';
+import { postJson, asArray } from '../../src/services/http';
+import { client, type ResponseOf } from '../../src/api/client';
 import { openModeration } from '../../src/services/moderation';
 import { useUserStore } from '../../src/stores';
 
 const CATEGORIES = ['all', 'fitness', 'nutrition', 'mental health', 'sleep', 'general'];
 
-interface Post {
-  id: string;
-  user_id: string;
-  user_name: string;
-  title: string;
-  caption: string;
-  category: string;
-  likes: number;
-  comments_count: number;
-  shared_at: string;
-}
-
-interface Comment {
-  id: string;
-  user_id: string;
-  user_name: string;
-  text: string;
-  created_at: string;
-}
+type Post = ResponseOf<'GET /api/v1/community/feed'>[number];
+type Comment = ResponseOf<'GET /api/v1/community/{share_id}/comments'>[number];
 
 function relativeTime(iso: string): string {
   const diffMs = Date.now() - new Date(iso).getTime();
@@ -68,7 +52,7 @@ function ThreadModal({ post, userId, onClose, onChanged }: {
   const [posting, setPosting] = useState(false);
 
   const load = useCallback(async () => {
-    const data = await getJson<Comment[]>(`/community/${post.id}/comments?user_id=${userId}`);
+    const data = await client.get('GET /api/v1/community/{share_id}/comments', { share_id: post.id }, { user_id: userId });
     setComments(asArray<Comment>(data));
     setLoading(false);
   }, [post.id, userId]);
@@ -79,7 +63,7 @@ function ThreadModal({ post, userId, onClose, onChanged }: {
     const body = text.trim();
     if (!body || posting) return;
     setPosting(true);
-    const created = await postJson<Comment>(`/community/${post.id}/comments?user_id=${userId}`, { text: body });
+    const created = await client.post('POST /api/v1/community/{share_id}/comments', { text: body }, { share_id: post.id }, { user_id: userId });
     if (created) {
       setText('');
       await load();
@@ -188,9 +172,9 @@ function ComposeModal({ userId, onClose, onCreated }: {
   const submit = async () => {
     if (!title.trim() || posting) return;
     setPosting(true);
-    const created = await postJson(`/community/share?user_id=${userId}`, {
+    const created = await client.post('POST /api/v1/community/share', {
       title: title.trim(), caption: body.trim(), category, is_public: true,
-    });
+    }, {}, { user_id: userId });
     setPosting(false);
     if (created) {
       onCreated();
@@ -263,7 +247,7 @@ export default function ForumsScreen() {
   const [liked, setLiked] = useState<Record<string, boolean>>({});
 
   const load = useCallback(async () => {
-    const data = await getJson<Post[]>(`/community/feed?user_id=${userId}&limit=50`);
+    const data = await client.get('GET /api/v1/community/feed', {}, { user_id: userId, limit: 50 });
     setPosts(asArray<Post>(data));
     setLoading(false);
   }, [userId]);
