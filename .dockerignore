@@ -1,6 +1,9 @@
 *
 !backend/
 !src/
+# backend/pyproject.toml depends on the root project by path (`..`), so the
+# Dockerfile copies it in before the sync.
+!pyproject.toml
 backend/.env
 backend/tests/
 backend/scratch/

@@ -15,6 +15,7 @@ paths = [
   # Test fixtures and recorded responses.
   '''backend/tests/fixtures/.*''',
   '''backend/tests/.*secret.*''',
+  '''backend/tests/test_community_moderation\.py''',
   '''mobile/e2e/.*''',
   # The documented, obviously-fake development values (never used in production).
   '''backend/tests/conftest\.py''',

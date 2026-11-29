@@ -15,8 +15,8 @@ a pinned `openapi.json` is attached to every GitHub release.
 
 ## Overview
 
-- **796** operations on **762** paths, in **130** groups
-- **343** request/response schemas
+- **813** operations on **778** paths, in **131** groups
+- **347** request/response schemas
 - Format: JSON. Base URL: `http://localhost:8000` (paths below include `/api/v1` where the router does).
 
 ## Authentication
@@ -108,7 +108,7 @@ Each group lists its operations and one example call.
 
 | Group | Operations |
 |---|---|
-| [(untagged)](#untagged) | 4 |
+| [(untagged)](#untagged) | 6 |
 | [AI Coach](#ai-coach) | 4 |
 | [AI Habit Coach](#ai-habit-coach) | 12 |
 | [AI Health Coach](#ai-health-coach) | 3 |
@@ -117,13 +117,14 @@ Each group lists its operations and one example call.
 | [Accessibility](#accessibility) | 6 |
 | [Achievements](#achievements) | 3 |
 | [Adaptive Workouts](#adaptive-workouts) | 4 |
-| [Admin Dashboard](#admin-dashboard) | 7 |
+| [Admin Dashboard](#admin-dashboard) | 8 |
 | [Allergy Tracking](#allergy-tracking) | 6 |
 | [Ambient Health](#ambient-health) | 8 |
 | [Auth](#auth) | 15 |
 | [Auto-Scaling](#auto-scaling) | 2 |
 | [BLE Sensor Integration](#ble-sensor-integration) | 3 |
 | [Background Tasks](#background-tasks) | 1 |
+| [Billing](#billing) | 2 |
 | [Biomarker Tracking](#biomarker-tracking) | 4 |
 | [Blood Pressure](#blood-pressure) | 2 |
 | [Body Composition](#body-composition) | 4 |
@@ -134,12 +135,12 @@ Each group lists its operations and one example call.
 | [Circadian Rhythm](#circadian-rhythm) | 9 |
 | [Client Errors](#client-errors) | 1 |
 | [Cognitive Training](#cognitive-training) | 6 |
-| [Community](#community) | 10 |
+| [Community](#community) | 12 |
 | [Content Hub](#content-hub) | 12 |
 | [Continuous Learning](#continuous-learning) | 9 |
-| [Conversational Memory](#conversational-memory) | 7 |
+| [Conversational Memory](#conversational-memory) | 9 |
 | [Cycle Tracking](#cycle-tracking) | 4 |
-| [Daily Decision](#daily-decision) | 2 |
+| [Daily Decision](#daily-decision) | 3 |
 | [Data Export](#data-export) | 3 |
 | [Diabetes Management](#diabetes-management) | 12 |
 | [Diet Logging](#diet-logging) | 9 |
@@ -169,7 +170,7 @@ Each group lists its operations and one example call.
 | [Health Data](#health-data) | 7 |
 | [Health Equity](#health-equity) | 9 |
 | [Health Notepad](#health-notepad) | 6 |
-| [Health Passport](#health-passport) | 9 |
+| [Health Passport](#health-passport) | 11 |
 | [Health Risk](#health-risk) | 1 |
 | [Health Savings](#health-savings) | 8 |
 | [HealthKit Bridge](#healthkit-bridge) | 6 |
@@ -189,10 +190,10 @@ Each group lists its operations and one example call.
 | [Modules Health](#modules-health) | 1 |
 | [Music Playlists](#music-playlists) | 3 |
 | [NL Workout Logging](#nl-workout-logging) | 3 |
-| [Notifications](#notifications) | 8 |
+| [Notifications](#notifications) | 9 |
 | [Nutrition](#nutrition) | 5 |
 | [Observability](#observability) | 2 |
-| [Peer Support](#peer-support) | 7 |
+| [Peer Support](#peer-support) | 11 |
 | [Periodization](#periodization) | 3 |
 | [Physical Therapy](#physical-therapy) | 10 |
 | [Posture Analysis](#posture-analysis) | 7 |
@@ -249,6 +250,8 @@ curl -X GET http://localhost:8000/
 |---|---|---|
 | GET | `/` | Root |
 | GET | `/health` | Health |
+| GET | `/health/live` | Health Live |
+| GET | `/health/ready` | Health Ready |
 | GET | `/ready` | Ready |
 | POST | `/seed-demo` | Seed Demo |
 
@@ -380,6 +383,7 @@ curl -X GET http://localhost:8000/api/v1/admin/analytics
 | Method | Path | Summary |
 |---|---|---|
 | GET | `/api/v1/admin/analytics` | Get Analytics |
+| POST | `/api/v1/admin/demo/{user_id}` | Mark Demo Account |
 | GET | `/api/v1/admin/health` | Admin Health |
 | GET | `/api/v1/admin/stats` | Get System Stats |
 | GET | `/api/v1/admin/users` | List Users |
@@ -475,6 +479,17 @@ curl -X POST http://localhost:8000/api/v1/tasks/sync/batch
 | Method | Path | Summary |
 |---|---|---|
 | POST | `/api/v1/tasks/sync/batch` | Batch Sync |
+
+### Billing
+
+```bash
+curl -X GET http://localhost:8000/api/v1/billing/entitlements
+```
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/billing/entitlements` | Get Entitlements |
+| POST | `/api/v1/billing/restore` | Restore Purchases |
 
 ### Biomarker Tracking
 
@@ -633,6 +648,8 @@ curl -X POST http://localhost:8000/api/v1/community/block/{blocked_id}
 | POST | `/api/v1/community/block/{blocked_id}` | Block User |
 | DELETE | `/api/v1/community/block/{blocked_id}` | Unblock User |
 | GET | `/api/v1/community/feed` | Get Community Feed |
+| POST | `/api/v1/community/mute/{muted_id}` | Mute User |
+| DELETE | `/api/v1/community/mute/{muted_id}` | Unmute User |
 | GET | `/api/v1/community/my-shares` | My Shares |
 | POST | `/api/v1/community/share` | Share Workout |
 | DELETE | `/api/v1/community/{share_id}` | Delete Share |
@@ -690,11 +707,13 @@ curl -X GET http://localhost:8000/api/v1/memory/context/{user_id}
 |---|---|---|
 | GET | `/api/v1/memory/context/{user_id}` | Get Memory Context |
 | GET | `/api/v1/memory/preferences/{user_id}` | Get Preferences |
+| GET | `/api/v1/memory/retention` | Memory Retention |
 | POST | `/api/v1/memory/session/end` | End Session |
 | POST | `/api/v1/memory/session/start` | Start Session |
 | POST | `/api/v1/memory/session/turn` | Add Turn |
 | GET | `/api/v1/memory/status` | Get Memory Status |
 | GET | `/api/v1/memory/topics/{user_id}` | Get Recent Topics |
+| DELETE | `/api/v1/memory/{user_id}` | Forget User |
 
 ### Cycle Tracking
 
@@ -719,6 +738,7 @@ curl -X POST http://localhost:8000/api/v1/decision/simulate
 |---|---|---|
 | POST | `/api/v1/decision/simulate` | Decision Simulate |
 | GET | `/api/v1/decision/today` | Decision Today |
+| GET | `/api/v1/decision/{day}` | Decision On Day |
 
 ### Data Export
 
@@ -1192,6 +1212,8 @@ curl -X POST http://localhost:8000/api/v1/passport/certificate/generate
 | GET | `/api/v1/passport/travel/{user_id}/{region}` | Check Travel |
 | POST | `/api/v1/passport/vaccination/add` | Add Vaccination |
 | GET | `/api/v1/passport/vaccinations/{user_id}` | Get Vaccination Status |
+| GET | `/api/v1/passport/vaccinations/{user_id}/records` | List Vaccinations |
+| DELETE | `/api/v1/passport/vaccinations/{user_id}/{record_id}` | Delete Vaccination |
 | GET | `/api/v1/passport/vaccines` | Get Vaccines |
 | GET | `/api/v1/passport/{user_id}` | Get Passport |
 
@@ -1468,6 +1490,7 @@ curl -X GET http://localhost:8000/api/v1/notifications
 | GET | `/api/v1/notifications` | List Notifications |
 | GET | `/api/v1/notifications/preferences` | Get Preferences |
 | PUT | `/api/v1/notifications/preferences` | Set Preferences |
+| POST | `/api/v1/notifications/push` | Send Push |
 | POST | `/api/v1/notifications/recovery-checkin` | Set Recovery Checkin |
 | POST | `/api/v1/notifications/setup-defaults` | Setup Default Notifications |
 | POST | `/api/v1/notifications/sleep-reminder` | Set Sleep Reminder |
@@ -1510,10 +1533,14 @@ curl -X POST http://localhost:8000/api/v1/peer-support/check-in
 | POST | `/api/v1/peer-support/check-in` | Check In |
 | POST | `/api/v1/peer-support/circle` | Create Circle |
 | POST | `/api/v1/peer-support/circle/{circle_id}/join` | Join Circle |
+| GET | `/api/v1/peer-support/circles` | List Circles |
+| GET | `/api/v1/peer-support/circles/{circle_id}/messages` | Circle Messages |
 | POST | `/api/v1/peer-support/crisis` | Escalate Crisis |
 | GET | `/api/v1/peer-support/find-peer/{user_id}` | Find Peer |
+| POST | `/api/v1/peer-support/messages` | Send Message |
 | GET | `/api/v1/peer-support/messages/{user_id}` | Get Messages |
 | POST | `/api/v1/peer-support/profile` | Create Profile |
+| POST | `/api/v1/peer-support/report` | Report Member |
 
 ### Periodization
 

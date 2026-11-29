@@ -28,6 +28,22 @@ FORBIDDEN = re.compile(r"\b(A?GPL|SSPL|CPAL|OSL|EUPL|CDDL)\b", re.IGNORECASE)
 WEAK = re.compile(r"\b(LGPL|MPL|EPL)\b", re.IGNORECASE)
 # Paths that are not shipped: tests, dev tooling, CI, documentation.
 NOT_SHIPPED = re.compile(r"(^|/)(tests?|scripts|docs|\.github|node_modules/\.bin)(/|$)", re.IGNORECASE)
+# Build-only packages: they run while the bundle is produced and never ship.
+BUILD_ONLY = re.compile(r"^lightningcss(-[a-z0-9-]+)?$", re.IGNORECASE)
+
+
+def _verdict(licence: str) -> str:
+    """Judge one licence string; `A OR B` passes when any alternative is permissive."""
+    alternatives = [
+        part.strip() for part in re.split(r"\s+OR\s+", licence, flags=re.IGNORECASE)
+    ]
+    verdicts = {
+        "forbidden" if FORBIDDEN.search(part) else "weak" if WEAK.search(part) else "ok"
+        for part in alternatives
+    }
+    if "ok" in verdicts:
+        return "ok"
+    return "forbidden" if "forbidden" in verdicts else "weak"
 
 
 def _licenses(report: dict) -> list[dict]:
@@ -61,9 +77,12 @@ def main() -> int:
     failures: list[str] = []
     for entry in found:
         name, where = entry["name"], entry["package"] or entry["path"]
-        if FORBIDDEN.search(name):
+        verdict = _verdict(name)
+        if verdict == "forbidden":
             failures.append(f"{where}: {name} (strong copyleft, not allowed in shipped code)")
-        elif WEAK.search(name) and not NOT_SHIPPED.search(entry["path"]):
+        elif verdict == "weak" and not (
+            NOT_SHIPPED.search(entry["path"]) or BUILD_ONLY.match(entry["package"])
+        ):
             failures.append(f"{where}: {name} (weak copyleft outside a dev/test path)")
 
     if failures:

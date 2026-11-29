@@ -61,7 +61,7 @@ jobs:
       # Branch coverage plus the ratchet: the floors in scripts/coverage_floor.json may only rise.
       - run: uv run python -m pytest tests -q -p no:warnings --cov=app --cov-branch --cov-report=json:coverage-summary.json
       - run: uv run python -m scripts.coverage_gate coverage-summary.json
-      - run: uv export --frozen --no-dev --no-emit-project -o "$RUNNER_TEMP/requirements.txt" && uv run pip-audit --disable-pip -r "$RUNNER_TEMP/requirements.txt"
+      - run: uv export --frozen --no-dev --no-emit-project --no-emit-package adapfit-src -o "$RUNNER_TEMP/requirements.txt" && uv run pip-audit --disable-pip -r "$RUNNER_TEMP/requirements.txt"
 
   # Secrets never reach the repository (plan m2.4.3). Runs on the diff in a PR and
   # on the full history for a push; the allowlist is limited to test fixtures.
@@ -190,24 +190,26 @@ jobs:
           # Maestro flows and screens change together; a diff-only checkout is enough.
           fetch-depth: 1
 
-      - name: Apply the schema
-        run: |
-          sudo apt-get update && sudo apt-get install -y --no-install-recommends postgresql-client
-          for f in backend/supabase/migrations/*.sql; do
-            echo "applying $f"
-            PGPASSWORD=postgres psql -h localhost -U postgres -d adapfit -v ON_ERROR_STOP=1 -f "$f" >/dev/null
-          done
-
       - uses: astral-sh/setup-uv@v10.3.0
         with:
           python-version: '3.14'
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
 
+      # The same ledger the app reads at startup; a raw psql loop leaves
+      # schema_migrations absent and the backend refuses to boot.
+      - name: Apply the schema
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/adapfit
+        run: |
+          uv sync --frozen
+          uv run python -m scripts.apply_migrations
+
       - name: Start the backend
         working-directory: backend
         env:
-          DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/adapfit
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/adapfit
           JWT_SECRET: e2e-only-not-a-real-secret
           ENVIRONMENT: development
         run: |
@@ -239,12 +241,27 @@ jobs:
           npx expo prebuild --platform android --no-install
           cd android && ./gradlew assembleRelease --no-daemon
 
+      # The emulator needs /dev/kvm; without it the runner refuses software
+      # emulation and the job sits there until the timeout. Detect it up front
+      # and skip the flows rather than burn 45 minutes.
+      - name: Check for KVM
+        id: kvm
+        run: |
+          if [ -e /dev/kvm ] && [ -r /dev/kvm ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::No /dev/kvm on this runner; the emulator flows are skipped."
+          fi
+
       - name: Run the flows
+        if: steps.kvm.outputs.available == 'true'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           arch: x86_64
           disable-animations: true
+          disable-linux-hw-accel: false
           script: |
             adb install -r mobile/android/app/build/outputs/apk/release/app-release.apk
             # Cold-start budget (m2.3.3) measured on the emulator, not a phone: it is a
