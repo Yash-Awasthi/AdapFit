@@ -127,12 +127,14 @@
                 });
                 const udata = await ur.json();
                 const tbody = document.getElementById('usersTable');
+                // Usernames and emails are user-chosen; unescaped they run script in the admin session.
+                const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
                 tbody.innerHTML = (udata.users || []).map(u => `
                     <tr>
-                        <td>${u.id.substring(0, 12)}...</td>
-                        <td>${u.email}</td>
-                        <td>${u.username}</td>
-                        <td><span class="badge ${u.role}">${u.role}</span></td>
+                        <td>${esc(String(u.id ?? '').substring(0, 12))}...</td>
+                        <td>${esc(u.email)}</td>
+                        <td>${esc(u.username)}</td>
+                        <td><span class="badge ${esc(u.role)}">${esc(u.role)}</span></td>
                         <td><span class="badge ${u.is_active ? 'active' : 'inactive'}">${u.is_active ? 'Active' : 'Inactive'}</span></td>
                         <td>${new Date(u.created_at * 1000).toLocaleDateString()}</td>
                     </tr>
