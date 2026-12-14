@@ -123,6 +123,28 @@ const withShortCmakePaths = (config) =>
     return cfg;
   });
 
+// The app module is configured before the root subprojects hook runs, so it is set in its own android block.
+// CMake 3.22's bundled ninja ignores LongPathsEnabled; 4.x honours it.
+const withShortAppCmake = (config) =>
+  withAppBuildGradle(config, (cfg) => {
+    cfg.modResults.contents = CodeGenerator.mergeContents({
+      tag: 'adapfit-windows-app-cmake',
+      src: cfg.modResults.contents,
+      newSrc: [
+        '    if (System.getProperty("os.name").toLowerCase().contains("windows")) {',
+        '        externalNativeBuild { cmake {',
+        '            buildStagingDirectory new File(System.getenv("SystemDrive") + "/cxx/app")',
+        '            version "4.1.2"',
+        '        } }',
+        '    }',
+      ].join('\n'),
+      anchor: /^android \{/m,
+      offset: 1,
+      comment: '//',
+    }).contents;
+    return cfg;
+  });
+
 const withReleaseHeap = (config) =>
   withGradleProperties(config, (cfg) => {
     const item = cfg.modResults.find((p) => p.type === 'property' && p.key === 'org.gradle.jvmargs');
@@ -133,7 +155,7 @@ const withReleaseHeap = (config) =>
   });
 
 module.exports = (config) =>
-  [withNetworkSecurityConfig, withHealthConnectQuery, withReleaseSigning, withShortCmakePaths, withReleaseHeap].reduce(
+  [withNetworkSecurityConfig, withHealthConnectQuery, withReleaseSigning, withShortCmakePaths, withShortAppCmake, withReleaseHeap].reduce(
     (cfg, plugin) => plugin(cfg),
     config,
   );
