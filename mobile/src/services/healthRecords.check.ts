@@ -1,6 +1,6 @@
 // Run: node src/services/healthRecords.check.ts
 import assert from 'node:assert/strict';
-import { toDeviceRecord } from './healthRecords.ts';
+import { changesTokenFor, toDeviceRecord } from './healthRecords.ts';
 
 const meta = (id: string) => ({ metadata: { id, dataOrigin: 'com.fitness.app' } });
 const iv = { startTime: '2026-09-28T01:00:00.000Z', endTime: '2026-09-28T01:30:00.000Z' };
@@ -24,3 +24,10 @@ assert.equal((sleep.data!.stages as any[])[0].stage, 5);
 // A record with no id cannot be de-duplicated and is dropped.
 assert.equal(toDeviceRecord('Steps', { ...iv, count: 5 }), undefined);
 console.log('healthRecords ok');
+
+assert.equal(changesTokenFor(JSON.stringify({ sig: 'A,B', token: 't1' }), 'A,B'), 't1');
+assert.equal(changesTokenFor(JSON.stringify({ sig: 'A', token: 't1' }), 'A,B'), undefined);
+assert.equal(changesTokenFor(null, 'A'), undefined);
+assert.equal(changesTokenFor('{not json', 'A'), undefined);
+assert.equal(changesTokenFor('42', 'A'), undefined);
+assert.equal(changesTokenFor(JSON.stringify({ sig: 'A', token: 7 }), 'A'), undefined);

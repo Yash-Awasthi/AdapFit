@@ -8,7 +8,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import { postJson } from './http';
-import { type DeviceRecord, HC_RECORD_TYPES, type HcType, toDeviceRecord } from './healthRecords';
+import { type DeviceRecord, changesTokenFor, HC_RECORD_TYPES, type HcType, toDeviceRecord } from './healthRecords';
 
 export { HC_RECORD_TYPES };
 
@@ -103,8 +103,7 @@ async function deletedSinceLastSync(types: Set<HcType>): Promise<{ ids: string[]
   const m = hc();
   if (!m) return { ids: [], commit: async () => {} };
   const sig = [...types].sort().join(',');
-  const stored = JSON.parse((await AsyncStorage.getItem(CHANGES_KEY)) || 'null') as { sig: string; token: string } | null;
-  let token = stored?.sig === sig ? stored.token : undefined;
+  let token = changesTokenFor(await AsyncStorage.getItem(CHANGES_KEY), sig);
   const deleted: string[] = [];
   for (;;) {
     const res: any = await m.getChanges(token ? { changesToken: token } : { recordTypes: [...types] as any });

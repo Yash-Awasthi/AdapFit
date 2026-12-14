@@ -73,3 +73,13 @@ export function toDeviceRecord(type: HcType, r: any): DeviceRecord | undefined {
   }
 }
 
+
+/** Stored changes token for this record-type signature; corrupt or stale storage means a full resync. */
+export function changesTokenFor(raw: string | null, sig: string): string | undefined {
+  try {
+    const stored = JSON.parse(raw || 'null') as { sig?: unknown; token?: unknown } | null;
+    return stored?.sig === sig && typeof stored.token === 'string' ? stored.token : undefined;
+  } catch {
+    return undefined;
+  }
+}
