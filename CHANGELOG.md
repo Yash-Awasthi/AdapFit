@@ -1,8 +1,11 @@
 # Changelog
 
-## 2.2.1 — 2026-11-25
+## 2.2.1 — 2026-12-15
 
-- verify bump
+- Health Connect sync survives a corrupt stored changes token by resyncing in full
+- Mobile dependencies aligned with Expo SDK 58; expo-modules-core patch carried to 58.2.2
+- Admin users table escapes user-chosen fields
+- Windows release builds use short CMake paths and CMake 4.1.2 for the app module
 - Android versionCode: 3
 
 One entry per release, newest first. `node mobile/scripts/bump.mjs` writes the
