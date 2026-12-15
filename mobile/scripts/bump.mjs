@@ -53,7 +53,8 @@ const today = new Date().toISOString().slice(0, 10);
 const entry = `## ${next} — ${today}\n\n- ${message}\n- Android versionCode: ${versionCode}\n\n`;
 
 const existing = existsSync(changelogPath) ? readFileSync(changelogPath, 'utf8') : '# Changelog\n\n';
-const body = existing.replace(/^# Changelog\n\n?/, '');
+// Windows checkouts carry CRLF; an LF-only match would stack a second heading.
+const body = existing.replace(/^\uFEFF?# Changelog\r?\n(\r?\n)?/, '');
 writeFileSync(changelogPath, `# Changelog\n\n${entry}${body}`);
 
 console.log(`version ${previous} -> ${next}, versionCode ${versionCode}`);
