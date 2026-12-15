@@ -1,7 +1,7 @@
 # Feature status
 
 <!-- facts:start -->
-**Current build:** mobile `2.2.1` (versionCode `3`), backend `0.1.0`.
+**Current build:** mobile `2.2.2` (versionCode `4`), backend `0.1.0`.
 
 **Current surface:** 813 API operations on 778 paths, 134 endpoint modules, 132 services, 140 test files holding 1146 test functions, 68 screen files, 17 migrations.
 
