@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.2 — 2026-12-15
+
+- Release image name lowercased so the backend image publishes
+- Android versionCode: 4
+
 ## 2.2.1 — 2026-12-15
 
 - Health Connect sync survives a corrupt stored changes token by resyncing in full
