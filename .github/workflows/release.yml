@@ -48,6 +48,8 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v7.0.1
+      # Registry names must be lowercase; the repository name is not.
+      - run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME}" >> "$GITHUB_ENV"
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:
@@ -61,22 +63,22 @@ jobs:
           context: .
           pull: true
           push: true
-          tags: ghcr.io/${{ github.repository }}:${{ github.ref_name }}
+          tags: ${{ env.IMAGE }}
       - uses: anchore/sbom-action@v0
         with:
-          image: ghcr.io/${{ github.repository }}:${{ github.ref_name }}
+          image: ${{ env.IMAGE }}
           format: cyclonedx-json
           output-file: backend-sbom.cdx.json
       # Keyless signing: the signature is bound to this workflow's OIDC identity.
       - uses: sigstore/cosign-installer@v3
-      - run: cosign sign --yes ghcr.io/${{ github.repository }}:${{ github.ref_name }}
+      - run: cosign sign --yes ${{ env.IMAGE }}
       - name: Record the digest
         run: |
           echo "${{ steps.push.outputs.digest }}" > image-digest.txt
           gh release view "$GITHUB_REF_NAME" --json body -q .body > notes.md
           {
             echo ""
-            echo "Backend image: ghcr.io/${GITHUB_REPOSITORY}:${GITHUB_REF_NAME}"
+            echo "Backend image: ${IMAGE}"
             echo "Digest: ${{ steps.push.outputs.digest }}"
           } >> notes.md
           gh release edit "$GITHUB_REF_NAME" --notes-file notes.md
