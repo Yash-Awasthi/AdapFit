@@ -81,7 +81,14 @@
   "private": true,
   "allowScripts": true,
   "overrides": {
-    "uuid": "^11.1.1"
+    "uuid": "^11.1.1",
+    "cross-spawn": "^7.1.2",
+    "react-devtools-core": {
+      "ws": "^7.5.16"
+    },
+    "react-native": {
+      "ws": "^7.5.16"
+    }
   },
   "expo": {
     "install": {
